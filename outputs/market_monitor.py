@@ -968,7 +968,7 @@ def write_pages(holds, obs, coins, readings, alerts, snap_ts, hist, series, dual
     dv = ('<h2>Rabby vs NAV (how far Rabby\'s numbers are from the issuer value)</h2><div class="tblw"><table><tr><th>Position</th><th>NAV price</th><th>Rabby price</th><th>Rabby vs NAV</th><th>Net at NAV</th><th>Net at Rabby</th><th>Rabby overstates by</th></tr>'
           + "".join(drows) + '<tr><td><b>Total</b></td><td></td><td></td><td></td><td></td><td></td><td><b>' + "{:+,.0f}".format(dsum) + '</b></td></tr></table></div>'
           + '<p class="note">We value positions at NAV (what the issuer or protocol would redeem). Rabby\'s own price is tracked next to it on every run and logged; a gap over 0.5% warns and over 2% is critical.</p>')
-    ov = tiles + f'<h2>Alerts</h2><ul class="alerts">{arows}</ul>' + mx + dv
+    ov = tiles + f'<h2>Alerts</h2><ul class="alerts">{arows}</ul>' + page_table(holds, readings, dual) + mx + dv
     (docs / "monitor.html").write_text(_page("monitor.html", "Overview", ov, snap_ts, age_h))
 
     # ---- Value over time
@@ -1785,6 +1785,77 @@ def snapshots_page(holds, hist, snap_ts, age_h):
     (ROOT / "docs" / "snapshots.html").write_text(_page("snapshots.html", "Snapshots", body, snap_ts, age_h))
 
 
+# ================================================================= Grokbot page readings (what the real page says)
+def slug(pid):
+    parts = pid.split("|")
+    if len(parts) > 3 and parts[3] == "-":
+        parts = parts[:3]
+    return "-".join(parts).lower().replace(" ", "")
+
+
+PAGE_STALE_MIN = 60
+
+
+def page_reading(h, readings):
+    r = readings.get("pos:" + slug(h["id"]))
+    if not r:
+        return None, None
+    try:
+        age = (NOW - datetime.fromisoformat(r["ts"].replace("Z", "+00:00"))).total_seconds() / 60
+    except Exception:  # noqa: BLE001
+        age = None
+    return (r.get("values") or {}), age
+
+
+def page_alerts(holds, readings, dual):
+    al = []
+    for h in holds:
+        v, age = page_reading(h, readings)
+        if v is None:
+            continue
+        nm = f"{h['protocol']} {h['chain']} {h['sup']}/{h['bor'] or '-'}"
+        if age is not None and age > PAGE_STALE_MIN:
+            al.append({"sev": "warn", "key": "pgstale:" + h["id"], "msg": f"{nm}: page reading is {age:.0f} min old"})
+        hf = f(v.get("health"))
+        if hf is not None and hf < HF_CRIT:
+            al.append({"sev": "critical", "key": "pghf:" + h["id"], "msg": f"{nm}: health {hf:.3f} on the page (< {HF_CRIT})"})
+        elif hf is not None and hf < HF_WARN:
+            al.append({"sev": "warn", "key": "pghf:" + h["id"], "msg": f"{nm}: health {hf:.3f} on the page (< {HF_WARN})"})
+        d = dual.get(h["id"]) or {}
+        pb, ps = f(v.get("borrow_apy")), f(v.get("supply_apy"))
+        if pb is not None and d.get("yz_bor") is not None and abs(pb / 100 - d["yz_bor"]) > 0.005:
+            al.append({"sev": "warn", "key": "pgbor:" + h["id"], "msg": f"{nm}: borrow APY page {pb:.2f}% vs yieldz {d['yz_bor']*100:.2f}%"})
+        if ps is not None and d.get("yz_sup") is not None and abs(ps / 100 - d["yz_sup"]) > 0.005:
+            al.append({"sev": "warn", "key": "pgsup:" + h["id"], "msg": f"{nm}: supply APY page {ps:.2f}% vs yieldz {d['yz_sup']*100:.2f}%"})
+    return al
+
+
+def page_table(holds, readings, dual):
+    rows = []
+    for h in holds:
+        v, age = page_reading(h, readings)
+        d = dual.get(h["id"]) or {}
+
+        def pc(x):
+            return "-" if x is None else "%.2f%%" % x
+
+        def yzp(x):
+            return "-" if x is None else "%.2f%%" % (x * 100)
+        if v is None:
+            rows.append('<tr><td>%s %s<div class="mut s">%s / %s</div></td><td colspan="5" class="mut">no Grokbot page reading yet (key pos:%s)</td><td>%s</td><td>%s</td><td>%s</td></tr>' % (
+                html.escape(h["protocol"]), html.escape(h["chain"]), html.escape(str(h["sup"])), html.escape(str(h["bor"] or "-")), slug(h["id"]),
+                yzp(d.get("yz_net")), yzp(d.get("yz_sup")), yzp(d.get("yz_bor"))))
+            continue
+        pn = f(v.get("net_apy"))
+        rows.append("<tr><td>%s %s<div class=\"mut s\">%s / %s</div></td><td><b>%s</b></td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (
+            html.escape(h["protocol"]), html.escape(h["chain"]), html.escape(str(h["sup"])), html.escape(str(h["bor"] or "-")),
+            pc(pn), pc(f(v.get("supply_apy"))), pc(f(v.get("borrow_apy"))), v.get("health", "-"),
+            "-" if age is None else "%.0f min" % age, yzp(d.get("yz_net")), yzp(d.get("yz_sup")), yzp(d.get("yz_bor"))))
+    return ('<h2>What the pages say vs yieldz</h2><div class="tblw"><table><tr><th>Position</th><th>Page net APY</th><th>Page supply</th><th>Page borrow</th><th>Page health</th><th>Reading age</th>'
+            '<th>yieldz net</th><th>yieldz supply</th><th>yieldz borrow</th></tr>' + "".join(rows) + '</table></div>'
+            '<p class="note">Page values are read by Grokbot from the real lending pages (watch-only). A warning fires if page and yieldz differ by more than 0.5 points.</p>')
+
+
 def main():
     MON.mkdir(parents=True, exist_ok=True)
     READINGS.mkdir(parents=True, exist_ok=True)
@@ -1811,6 +1882,8 @@ def main():
     alerts += collateral_alerts(holds, coins, yz, series)
     alerts += aum_alerts(aum, series)
     alerts += divergence_alerts(holds_nav, div)
+    _dual0 = build_dual(holds, obs, yz, compute_yields(hist, holds, obs, readings), hist)
+    alerts += page_alerts(holds, readings, _dual0)
     for _s in sorted({h["bor"] for h in holds if h.get("bor") in STABLE_DEBT}):
         _c = coins.get(_s)
         if _c and _c["price"] < 0.9975:
