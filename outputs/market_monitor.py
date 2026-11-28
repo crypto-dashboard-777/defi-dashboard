@@ -362,9 +362,21 @@ def _norm_pos(p):
     return pid, ca, cp, da, dp
 
 
+REPORTED = []
+
+
+def reported_at(t):
+    """Rabby's own reportedTotal (includes wallet balances) nearest to t, within 90 min."""
+    if not REPORTED:
+        return None
+    best = min(REPORTED, key=lambda r: abs((r[0] - t).total_seconds()))
+    return best[1] if abs((best[0] - t).total_seconds()) <= 5400 else None
+
+
 def load_hist(days=8):
     """[(datetime, {id: {net, health, ca, cp, da, dp, sup, bor}})] oldest -> newest."""
     out = []
+    REPORTED.clear()
     cutoff = NOW - timedelta(days=days, hours=2)
     for p in sorted(SNAPS.glob("2*.json")):
         try:
@@ -378,6 +390,8 @@ def load_hist(days=8):
         except Exception:  # noqa: BLE001
             continue
         m = {}
+        if d.get("reportedTotal"):
+            REPORTED.append((t, d["reportedTotal"]))
         for x in d.get("positions", []):
             if x.get("protocol") == "Merkl" or (x.get("net") or 0) < 1000:
                 continue
@@ -901,20 +915,22 @@ def _val_at(hist, pid, hrs):
     return x["net"] if x else None
 
 
-def write_pages(holds, obs, coins, readings, alerts, snap_ts, hist, series, dual=None, mx=''):
+def write_pages(holds, obs, coins, readings, alerts, snap_ts, hist, series, dual=None, mx='', holds_all=None):
     dual = dual or {}
+    holds_all = holds_all or holds
     e = html.escape
     docs = ROOT / "docs"
     age_h = (NOW - hist[-1][0]).total_seconds() / 3600.0 if hist else None
     Y = compute_yields(hist, holds, obs, readings)
-    ids = [h["id"] for h in holds]
+    ids = [h["id"] for h in holds_all]
 
     # ---- totals over time
     def tot_at(hrs):
         vals = [_val_at(hist, i, hrs) for i in ids]
-        return sum(v for v in vals if v is not None) if all(v is not None for v in vals) else None
+        pres = [v for v in vals if v is not None]
+        return sum(pres) if pres else None
     tot_now = sum(h["net"] or 0 for h in holds)
-    tot_series = [(t, sum(m[i]["net"] for i in ids if i in m)) for t, m in hist if all(i in m for i in ids)]
+    tot_series = [(t, sum(m[i]["net"] for i in ids if i in m)) for t, m in hist if any(i in m for i in ids)]
     d = lambda hrs: (tot_now / tot_at(hrs) - 1) if tot_at(hrs) else None
     wsum = sum((h["net"] or 0) for h in holds if Y[h["id"]]["roe_now"] is not None)
     w_roe = (sum((h["net"] or 0) * Y[h["id"]]["roe_now"] for h in holds if Y[h["id"]]["roe_now"] is not None) / wsum) if wsum else None
@@ -943,13 +959,13 @@ def write_pages(holds, obs, coins, readings, alerts, snap_ts, hist, series, dual
 
     # ---- Value over time
     cards = []
-    for h in holds:
+    for h in holds_all:
         pts = [(t, m[h["id"]]["net"]) for t, m in hist if h["id"] in m]
         cards.append(f'<div class="card"><div style="display:flex;justify-content:space-between"><b>{e(h["protocol"])} {e(h["chain"])}</b><b>{_usd(h["net"])}</b></div>'
                      f'<div class="mut s" style="margin-bottom:6px">{e(str(h["sup"]))} / {e(str(h["bor"] or "-"))} · 14d {_pc((h["net"]/pts[0][1]-1) if pts and pts[0][1] else None, 2)}</div>{_chart(pts, h=64)}</div>')
     hdr = "".join(f"<th>{'Now' if p == 0 else (str(p)+'h ago' if p < 168 else ('7d ago' if p == 168 else '14d ago'))}</th>" for p in VAL_POINTS)
     vrows = []
-    for h in holds:
+    for h in holds_all:
         cells = []
         for p in VAL_POINTS:
             v = _val_at(hist, h["id"], p) if p else h["net"]
@@ -1436,6 +1452,9 @@ def matrix_data(holds, hist, yz, apyh):
             t = T0 - timedelta(hours=off)
             s = _at(hist, t) if off else hist[-1]
             x = s[1].get(h["id"]) if s else None
+            if off == 0 and h.get("closed"):
+                cells[off] = {"val": 0.0, "sup": None, "bor": None, "net": None}
+                continue
             if off == 0:
                 val, L = h["net"], (h["sup_usd"] / h["net"] if h.get("net") else 1.0)
                 sup = None if z.get("supply_apy") is None else z["supply_apy"] + (z.get("supply_reward_apy") or 0.0)
@@ -1453,7 +1472,7 @@ def matrix_data(holds, hist, yz, apyh):
     return rows
 
 
-def matrix_html(rows):
+def matrix_html(rows, reported=None):
     e = html.escape
     hdr = "".join("<th>" + ("Now" if o == 0 else ("%dh ago" % o if o < 168 else ("7d ago" if o == 168 else "14d ago"))) + "</th>" for o in MATRIX_OFFSETS)
     body = []
@@ -1477,12 +1496,17 @@ def matrix_html(rows):
                 bv = "-" if c["bor"] is None else "%.2f" % (c["bor"] * 100)
                 sb = '<div class="s mut">S %s · B %s</div>' % (sv, bv)
             tds += "<td><div>" + _usd(c["val"]) + "</div>" + apy + sb + "</td>"
-        body.append('<tr><td>%s %s<div class="mut s">%s / %s</div></td>%s</tr>' % (e(h["protocol"]), e(h["chain"]), e(str(h["sup"])), e(str(h["bor"] or "-")), tds))
-    trow = "".join("<td><b>%s</b></td>" % (_usd(tot[o]) if totn[o] == len(rows) else "-") for o in MATRIX_OFFSETS)
-    return ('<h2>Value and net APY, now and in the past</h2><div class="tblw"><table><tr><th>Position</th>%s</tr>%s<tr><td><b>Total</b></td>%s</tr></table></div>'
+        closed = '<div class="s warn">closed - history kept</div>' if h.get("closed") else ""
+        body.append('<tr><td>%s %s<div class="mut s">%s / %s</div>%s</td>%s</tr>' % (e(h["protocol"]), e(h["chain"]), e(str(h["sup"])), e(str(h["bor"] or "-")), closed, tds))
+    trow = "".join("<td><b>%s</b></td>" % (_usd(tot[o]) if totn[o] else "-") for o in MATRIX_OFFSETS)
+    rrow = ""
+    if reported:
+        rrow = "<tr><td>Rabby reported total<div class=\"mut s\">includes wallet balances</div></td>" + "".join(
+            "<td>%s</td>" % (_usd(reported.get(o)) if reported.get(o) else "-") for o in MATRIX_OFFSETS) + "</tr>"
+    return ('<h2>Value and net APY, now and in the past</h2><div class="tblw"><table><tr><th>Position</th>%s</tr>%s<tr><td><b>Total of positions</b></td>%s</tr>%s</table></div>'
             '<p class="note">Each cell: net value at fund NAV (stablecoin debt valued at $1 while at or above $0.9975; below that it uses its market price), net APY at that time = leverage × supply APY − (leverage − 1) × borrow APY, '
             'and the supply (S) and borrow (B) APY used. APY includes incentives where yieldz reports them (borrow incentives lower the cost). History is yieldz.io (daily averages beyond the last day); our own per-source log starts today. '
-            'Euler and a few others have no yieldz history, so past APY shows n/a.</p>') % (hdr, "".join(body), trow)
+            'Euler and a few others have no yieldz history, so past APY shows n/a. Closed positions stay listed so past totals still add up.</p>') % (hdr, "".join(body), trow, rrow)
 
 
 def snapshots_page(holds, hist, snap_ts, age_h):
@@ -1568,8 +1592,19 @@ def main():
     dual = build_dual(holds, obs, yz, Yv, hist)
     write_logs(holds, dual, obs, yz)
     apyh = apy_histories(holds, yz)
-    mx = matrix_html(matrix_data(holds_nav, hist_nav, yz, apyh))
-    write_pages(holds_nav, obs, coins, readings, alerts, snap_ts, hist_nav, series, dual, mx)
+    cur_ids = {h["id"] for h in holds_nav}
+    closed = []
+    for _t, _m in hist_nav:
+        for _pid in _m:
+            if _pid not in cur_ids and _pid not in {c["id"] for c in closed}:
+                _pp = _pid.split("|")
+                closed.append({"id": _pid, "protocol": _pp[0], "chain": _pp[1], "sup": _pp[2], "bor": None if _pp[3] == "-" else _pp[3],
+                               "net": 0.0, "sup_usd": 0.0, "bor_usd": 0.0, "health": None, "poolId": "", "closed": True})
+    holds_all = holds_nav + closed
+    _T0 = hist_nav[-1][0] if hist_nav else NOW
+    rep = {o: reported_at(_T0 - timedelta(hours=o)) for o in MATRIX_OFFSETS}
+    mx = matrix_html(matrix_data(holds_all, hist_nav, yz, apyh), rep)
+    write_pages(holds_nav, obs, coins, readings, alerts, snap_ts, hist_nav, series, dual, mx, holds_all)
     snapshots_page(holds_nav, hist_nav, snap_ts, (NOW - hist[-1][0]).total_seconds() / 3600.0 if hist else None)
     collateral_page(holds, coins, yz, series, snap_ts, (NOW - hist[-1][0]).total_seconds() / 3600.0 if hist else None)
     if "--no-notify" not in sys.argv:
