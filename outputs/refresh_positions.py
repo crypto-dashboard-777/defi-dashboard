@@ -395,12 +395,19 @@ def append_to_xlsx(xlsx_path: Path, snapshot_time: str, source_label: str,
         "Position Count", "Lowest Health Rate", "Source",
     ]
 
+    wb = None
     if xlsx_path.exists():
-        wb = load_workbook(xlsx_path)
-        ws = wb["Positions Log"]
-        ws2 = wb["Snapshot Summary"]
-        new_workbook = False
-    else:
+        try:
+            wb = load_workbook(xlsx_path)
+            ws = wb["Positions Log"]
+            ws2 = wb["Snapshot Summary"]
+            new_workbook = False
+        except Exception as e:
+            bad = xlsx_path.with_name(xlsx_path.stem + f".corrupt-{int(time.time())}.xlsx")
+            print(f"[refresh] xlsx unreadable ({e}); moving to {bad.name} and starting fresh", file=sys.stderr)
+            os.replace(xlsx_path, bad)
+            wb = None
+    if wb is None:
         wb = Workbook()
         ws = wb.active
         ws.title = "Positions Log"
@@ -469,7 +476,9 @@ def append_to_xlsx(xlsx_path: Path, snapshot_time: str, source_label: str,
         ws.conditional_formatting.add(rng, CellIsRule(operator="greaterThanOrEqual", formula=["1.15"], fill=green))
 
     xlsx_path.parent.mkdir(parents=True, exist_ok=True)
-    wb.save(xlsx_path)
+    tmp_path = xlsx_path.with_name(xlsx_path.name + ".tmp")
+    wb.save(tmp_path)
+    os.replace(tmp_path, xlsx_path)   # atomic: a crash mid-write can't corrupt the log
     return new_workbook
 
 
@@ -1943,20 +1952,25 @@ def loopscale_positions(meta: dict | None = None) -> tuple[list[dict], float]:
     Returns (positions, total_net_usd).
     """
     url = "https://tars.loopscale.com/v1/markets/loans/info"
-    payload = json.dumps({
-        "borrowers": [SOL_WALLET],
-        "page": 0,
-        "pageSize": 50,
-    }).encode()
-    req = urllib.request.Request(
-        url, data=payload,
-        headers={"Content-Type": "application/json", "accept": "application/json", "User-Agent": UA},
-    )
-    with urllib.request.urlopen(req, timeout=30) as r:
-        data = json.loads(r.read())
-
-    # API changed response key from "loanInfos" to "items" — support both
-    loan_infos = data.get("items", data.get("loanInfos", []))
+    # API rejects pageSize > 10 with HTTP 400 (changed Nov 2026) — page through.
+    loan_infos: list = []
+    for page in range(0, 30):
+        payload = json.dumps({
+            "borrowers": [SOL_WALLET],
+            "page": page,
+            "pageSize": 10,
+        }).encode()
+        req = urllib.request.Request(
+            url, data=payload,
+            headers={"Content-Type": "application/json", "accept": "application/json", "User-Agent": UA},
+        )
+        with urllib.request.urlopen(req, timeout=30) as r:
+            data = json.loads(r.read())
+        # API changed response key from "loanInfos" to "items" — support both
+        batch = data.get("items", data.get("loanInfos", []))
+        loan_infos.extend(batch)
+        if len(batch) < 10:
+            break
     # Active = not closed AND has at least one active ledger
     active = [li for li in loan_infos
               if not li.get("loan", {}).get("closed", True) and li.get("ledgers")]
@@ -2400,15 +2414,21 @@ def main():
         print(f"[refresh] Adding OFFCHAIN_USD=${offchain:,.2f} to reported total")
         combined_total = combined_total + offchain
 
-    xlsx_path = Path(args.xlsx)
-    new_wb = append_to_xlsx(xlsx_path, snapshot_time, source_label, positions, totals, combined_total)
-    print(f"[refresh] {'Created' if new_wb else 'Appended to'} {xlsx_path}")
-
     snap = snapshot_dict(positions, totals, combined_total, snapshot_time, source_label, wallet_toks=wallet_toks)
 
+    # Snapshot first: it's the source of truth. The xlsx is a convenience log
+    # and must never be able to block it (a corrupt xlsx silently killed every
+    # refresh for 3 days once).
     snapshots_dir = Path(args.snapshots_dir)
     snap_path = save_timestamped_snapshot(snapshots_dir, snap)
     print(f"[refresh] Saved snapshot to {snap_path}")
+
+    xlsx_path = Path(args.xlsx)
+    try:
+        new_wb = append_to_xlsx(xlsx_path, snapshot_time, source_label, positions, totals, combined_total)
+        print(f"[refresh] {'Created' if new_wb else 'Appended to'} {xlsx_path}")
+    except Exception as e:
+        print(f"[refresh] xlsx log append failed (snapshot already saved): {e}", file=sys.stderr)
 
     render_and_write_dashboard(snapshots_dir, Path(args.dashboard), snap)
 

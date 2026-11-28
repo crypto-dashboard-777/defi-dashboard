@@ -1,0 +1,39 @@
+name: market-monitor
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # best-effort; GitHub may delay runs a few minutes
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: market-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run monitor
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python outputs/market_monitor.py
+      - name: Commit results
+        run: |
+          git config user.name "market-monitor"
+          git config user.email "market-monitor@users.noreply.github.com"
+          git add outputs/monitor docs/monitor.html
+          git diff --staged --quiet && exit 0
+          git commit -m "monitor: $(date -u '+%Y-%m-%d %H:%M UTC')"
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin main && git push origin HEAD:main && break
+            sleep 5
+          done
