@@ -1021,9 +1021,19 @@ def write_pages(holds, obs, coins, readings, alerts, snap_ts, hist, series, dual
             crows.append(f'<tr><td>{e(sy)}</td><td colspan="4" class="mut">not on CoinGecko</td></tr>')
     rd = "".join(f'<tr><td>{e(k)}</td><td>{e(r.get("ts", ""))}</td><td class="mut" style="white-space:normal;text-align:left">{e(json.dumps(r.get("values", {})))}</td></tr>'
                  for k, r in sorted(readings.items())) or '<tr><td colspan="3" class="mut">No Grokbot readings yet</td></tr>'
+    srows = []
+    for sy in sorted(STABLE_DEBT):
+        c = coins.get(sy)
+        if not c:
+            continue
+        par = c["price"] >= 0.9985
+        srows.append("<tr><td>%s</td><td>$%.4f</td><td>%s</td></tr>" % (e(sy), c["price"],
+                     '<span class="up">valued at $1.00</span>' if par else '<span class="dn">valued at market $%.4f (below 0.9985)</span>' % c["price"]))
+    stab = ('<h2>Stablecoin check (debt tokens, live)</h2><div class="tblw"><table><tr><th>Token</th><th>Market price</th><th>How debt is valued</th></tr>'
+            + "".join(srows) + "</table></div><p class=\"note\">Rule: at or above $0.9985 counts as $1.00; below that, the market price (CoinGecko).</p>")
     mk = (f'<h2>Lending markets</h2><div class="tblw"><table><tr><th>Position</th><th>Borrow APY</th><th>Supply APY</th><th>Utilization</th><th>Available liquidity</th><th>Market deposits</th><th>Market</th></tr>{"".join(mrows)}</table></div>'
           f'<h2>Coins</h2><div class="tblw"><table><tr><th>Asset</th><th>Price</th><th>Market cap</th><th>24h</th><th>7d</th></tr>{"".join(crows)}</table></div>'
-          f'<h2>Grokbot readings</h2><div class="tblw"><table><tr><th>Key</th><th>Time</th><th>Values</th></tr>{rd}</table></div>')
+          + stab + f'<h2>Grokbot readings</h2><div class="tblw"><table><tr><th>Key</th><th>Time</th><th>Values</th></tr>{rd}</table></div>')
     (docs / "markets.html").write_text(_page("markets.html", "Markets", mk, snap_ts, age_h))
     return Y
 
@@ -1277,24 +1287,43 @@ CG_STABLE = {"GHO": "gho", "USDT0": "usdt0", "USDC": "usd-coin", "USDT": "tether
              "RLUSD": "ripple-usd", "crvUSD": "crvusd"}
 
 
-def fetch_stable_hist(holds):
+def fetch_stable_hist(holds, coins=None):
+    """Hourly market price history for every stablecoin we owe. Rate-limit safe: retries, then disk cache, then the current price."""
     out = {}
-    for sym in sorted({h["bor"] for h in holds if h.get("bor") in MARKET_PRICED}):
-        try:
-            d = http("https://api.coingecko.com/api/v3/coins/%s/market_chart?vs_currency=usd&days=16" % CG_STABLE[sym], timeout=40)
-            out[sym] = sorted((p_[0] / 1000.0, p_[1]) for p_ in d.get("prices", []))
-        except Exception as e:  # noqa: BLE001
-            print("stable history failed", sym, e, file=sys.stderr)
-        time.sleep(1.0)
+    cdir = MON / "cache"
+    cdir.mkdir(parents=True, exist_ok=True)
+    for sym in sorted({h["bor"] for h in holds if h.get("bor") in CG_STABLE}):
+        pts, cp = None, cdir / ("stable_%s.json" % sym)
+        for attempt in range(3):
+            try:
+                d = http("https://api.coingecko.com/api/v3/coins/%s/market_chart?vs_currency=usd&days=16" % CG_STABLE[sym], timeout=40)
+                pts = sorted((q[0] / 1000.0, q[1]) for q in d.get("prices", []))
+                json.dump(pts, open(cp, "w"))
+                break
+            except Exception as e:  # noqa: BLE001
+                print("stable history", sym, "attempt", attempt + 1, "failed:", e, file=sys.stderr)
+                time.sleep(10)
+        if not pts and cp.exists():
+            try:
+                pts = [tuple(q) for q in json.load(open(cp))]
+            except Exception:  # noqa: BLE001
+                pts = None
+        cur = ((coins or {}).get(sym) or {}).get("price")
+        if cur:
+            pts = (pts or []) + [(NOW.timestamp(), cur)]  # real-time price always wins for "now"
+        if pts:
+            out[sym] = sorted(pts)
+        time.sleep(2.0)
     return out
 
 
 def debt_unit_price(sym, ts, rabby_px, stable):
-    """USD per debt token: $1.00 while the market price is >= 0.9985, else the market price. Uses CoinGecko history
-    (smooth) rather than Rabby's per-snapshot price (noisy: it flips the rule back and forth)."""
-    if sym not in MARKET_PRICED:
-        return 1.0
-    px = _interp(stable.get(sym) or [], ts) if stable else None
+    """USD per stablecoin owed, checked against the live/hourly market price: $1.00 if the price is >= 0.9985,
+    otherwise the market price. Applies to every stablecoin, no fixed list."""
+    pts = (stable or {}).get(sym) or []
+    px = _interp(pts, ts) if pts else None
+    if px is None and pts:
+        px = pts[-1][1] if ts >= pts[-1][0] else pts[0][1]
     if px is None:
         px = rabby_px or 1.0
     return 1.0 if px >= 0.9985 else px
@@ -1506,6 +1535,10 @@ def main():
     series = load_series()
     alerts = evaluate(holds, obs, coins, readings, series)
     alerts += collateral_alerts(holds, coins, yz, series)
+    for _s in sorted({h["bor"] for h in holds if h.get("bor") in STABLE_DEBT}):
+        _c = coins.get(_s)
+        if _c and _c["price"] < 0.9985:
+            alerts.append({"sev": "warn", "key": "debtpeg:" + _s, "msg": f"{_s} (debt) trades at ${_c['price']:.4f}, below 0.9985: valued at market"})
     alerts.sort(key=lambda a: {"critical": 0, "warn": 1}[a["sev"]])
 
     keep = NOW - timedelta(days=35)
@@ -1523,7 +1556,7 @@ def main():
             fh.write(json.dumps(r, separators=(",", ":")) + "\n")
     json.dump({"ts": NOW.isoformat(timespec="seconds"), "alerts": alerts}, open(MON / "alerts.json", "w"), indent=1)
     hist = load_hist(days=15)
-    stable = fetch_stable_hist(holds)
+    stable = fetch_stable_hist(holds, coins)
     holds_nav, hist_nav, basis = to_nav_basis(holds, hist, yz, stable)
     Yv = compute_yields(hist, holds, obs, readings)
     dual = build_dual(holds, obs, yz, Yv, hist)
