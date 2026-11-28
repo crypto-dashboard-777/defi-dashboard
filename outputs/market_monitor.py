@@ -839,7 +839,7 @@ h1{font-size:22px;margin:4px 0 2px}h2{font-size:15px;margin:26px 0 10px}.sub{col
 .tile .k{color:var(--mut);font-size:12px}.tile .v{font-size:22px;font-weight:650;margin-top:2px;font-variant-numeric:tabular-nums}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .tblw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}details{margin:10px 0}summary{cursor:pointer;padding:8px 2px}
 th{color:var(--mut);font-weight:500;font-size:12px;text-align:right;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 tr:last-child td{border-bottom:0}th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
@@ -850,7 +850,7 @@ tr:last-child td{border-bottom:0}th:first-child,td:first-child{text-align:left;p
 .alerts li.crit{border-left:3px solid var(--dn)}.alerts li.warn{border-left:3px solid var(--warn)}.alerts li.ok{border-left:3px solid var(--up)}
 .note{color:var(--mut);font-size:12px;margin:8px 2px}
 """
-PAGES = [("monitor.html", "Overview"), ("value.html", "Value over time"), ("returns.html", "Returns"), ("collateral.html", "Collateral"), ("markets.html", "Markets")]
+PAGES = [("monitor.html", "Overview"), ("value.html", "Value over time"), ("returns.html", "Returns"), ("collateral.html", "Collateral"), ("snapshots.html", "Snapshots"), ("markets.html", "Markets")]
 
 
 def _page(fname, title, body, snap_ts, age_h):
@@ -1272,10 +1272,38 @@ def _interp(pts, ts):
     return a0 + (a1 - a0) * (ts - t0) / ((t1 - t0) or 1)
 
 
+MARKET_PRICED = {"crvUSD"}  # only stablecoins with a real, sustained depeg use market price; the rest are $1
+CG_STABLE = {"GHO": "gho", "USDT0": "usdt0", "USDC": "usd-coin", "USDT": "tether", "PYUSD": "paypal-usd",
+             "RLUSD": "ripple-usd", "crvUSD": "crvusd"}
+
+
+def fetch_stable_hist(holds):
+    out = {}
+    for sym in sorted({h["bor"] for h in holds if h.get("bor") in MARKET_PRICED}):
+        try:
+            d = http("https://api.coingecko.com/api/v3/coins/%s/market_chart?vs_currency=usd&days=16" % CG_STABLE[sym], timeout=40)
+            out[sym] = sorted((p_[0] / 1000.0, p_[1]) for p_ in d.get("prices", []))
+        except Exception as e:  # noqa: BLE001
+            print("stable history failed", sym, e, file=sys.stderr)
+        time.sleep(1.0)
+    return out
+
+
+def debt_unit_price(sym, ts, rabby_px, stable):
+    """USD per debt token: $1.00 while the market price is >= 0.9985, else the market price. Uses CoinGecko history
+    (smooth) rather than Rabby's per-snapshot price (noisy: it flips the rule back and forth)."""
+    if sym not in MARKET_PRICED:
+        return 1.0
+    px = _interp(stable.get(sym) or [], ts) if stable else None
+    if px is None:
+        px = rabby_px or 1.0
+    return 1.0 if px >= 0.9985 else px
+
+
 STABLE_DEBT = {"USDC", "USDT", "USDT0", "GHO", "PYUSD", "RLUSD", "crvUSD", "USDe", "DAI", "USDS", "frxUSD", "AUSD"}
 
 
-def to_nav_basis(holds, hist, yz):
+def to_nav_basis(holds, hist, yz, stable=None):
     """Value every position at the issuer NAV (redeem value, no haircut). Falls back to the mark (and says so)
     when no NAV exists or the NAV and the mark disagree by more than 3% (never silently trusted)."""
     navs = {}
@@ -1292,9 +1320,13 @@ def to_nav_basis(holds, hist, yz):
             xr = _interp(navs.get(sym) or [], t.timestamp())
             y = dict(x)
             bsym = pid.split("|")[3]
-            par = bsym in STABLE_DEBT and abs((x["dp"] or 1.0) - 1.0) <= 0.0015  # at or above 0.9985 -> par ($1); below that -> market price
-            debt_v = x["da"] * (1.0 if par else x["dp"])
+            if bsym in STABLE_DEBT:
+                dpx = debt_unit_price(bsym, t.timestamp(), x["dp"], stable)
+            else:
+                dpx = x["dp"]
+            debt_v = x["da"] * dpx
             y["debt"] = debt_v
+            y["dpx"] = dpx
             if xr and x["ca"] and x["cp"] and abs(xr / x["cp"] - 1) <= 0.03:
                 y["net"] = x["ca"] * xr - debt_v
                 y["nav"] = True
@@ -1310,6 +1342,9 @@ def to_nav_basis(holds, hist, yz):
             g["sup_usd"] = x["ca"] * xr
             bsym = h["bor"] or ""
             g["bor_usd"] = x["debt"]
+            _lp = (stable or {}).get(bsym)
+            if _lp:
+                g["bor_usd"] = x["da"] * debt_unit_price(bsym, NOW.timestamp(), x["dp"], stable)
             g["net"] = g["sup_usd"] - g["bor_usd"]
             basis[h["id"]] = "fund NAV"
         else:
@@ -1415,6 +1450,45 @@ def matrix_html(rows):
             'Euler and a few others have no yieldz history, so past APY shows n/a.</p>') % (hdr, "".join(body), trow)
 
 
+def snapshots_page(holds, hist, snap_ts, age_h):
+    e = html.escape
+    import csv
+    rows_all = []
+    cutoff = (hist[-1][0] if hist else NOW) - timedelta(hours=72)
+    sections = []
+    for h in holds:
+        pid = h["id"]
+        body = []
+        for t, m in reversed(hist):
+            x = m.get(pid)
+            if not x:
+                continue
+            col_nav = (x["net"] + x["debt"]) if x.get("nav") else None
+            col_usd = col_nav if col_nav is not None else x["ca"] * x["cp"]
+            debt_usd = x.get("debt", x["da"] * x["dp"])
+            navpx = (col_nav / x["ca"]) if (col_nav is not None and x["ca"]) else None
+            dpx = x.get("dpx", x["dp"])
+            rows_all.append([pid, t.strftime("%Y-%m-%d %H:%M"), round(x["ca"], 4), round(x["cp"], 6), None if navpx is None else round(navpx, 6),
+                             round(col_usd, 2), round(x["da"], 4), round(x["dp"], 6), round(dpx, 6), round(debt_usd, 2), round(x["net"], 2), x.get("health")])
+            if t >= cutoff:
+                body.append("<tr><td>%s</td><td>%s</td><td>%.4f</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%.4f</td><td>%s</td></tr>" % (
+                    t.strftime("%m-%d %H:%M"), "{:,.0f}".format(x["ca"]), x["cp"], "-" if navpx is None else "%.4f" % navpx, _usd(col_usd),
+                    "{:,.0f}".format(x["da"]), _usd(debt_usd), dpx, "<b>%s</b>" % _usd(x["net"])))
+        sections.append("<details><summary><b>%s %s</b> <span class=\"mut\">%s / %s</span></summary><div class=\"tblw\"><table>"
+                        "<tr><th>Time (UTC)</th><th>Collateral amt</th><th>Mark px</th><th>NAV px</th><th>Collateral $</th><th>Debt amt</th><th>Debt $ (used)</th><th>Debt px used</th><th>Net</th></tr>%s</table></div></details>"
+                        % (e(h["protocol"]), e(h["chain"]), e(str(h["sup"])), e(str(h["bor"] or "-")), "".join(body)))
+    with open(ROOT / "docs" / "snapshots.csv", "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["position", "time_utc", "collateral_amount", "collateral_mark_px", "collateral_nav_px", "collateral_usd_used",
+                    "debt_amount", "debt_rabby_px", "debt_px_used", "debt_usd_used", "net_usd", "health"])
+        w.writerows(rows_all)
+    body = ('<p class="sub">Every snapshot of the last 72 hours for each position: collateral amount, collateral price (Rabby mark and fund NAV), collateral value, '
+            'debt amount, the debt price used, debt value and net. Full 15-day history for all positions: <a href="snapshots.csv">snapshots.csv</a>. '
+            "Debt in tokens keeps growing with interest; stablecoin debt is valued at $1 while the market price is at least 0.9985, else at the market price (CoinGecko hourly).</p>"
+            + "".join(sections))
+    (ROOT / "docs" / "snapshots.html").write_text(_page("snapshots.html", "Snapshots", body, snap_ts, age_h))
+
+
 def main():
     MON.mkdir(parents=True, exist_ok=True)
     READINGS.mkdir(parents=True, exist_ok=True)
@@ -1449,13 +1523,15 @@ def main():
             fh.write(json.dumps(r, separators=(",", ":")) + "\n")
     json.dump({"ts": NOW.isoformat(timespec="seconds"), "alerts": alerts}, open(MON / "alerts.json", "w"), indent=1)
     hist = load_hist(days=15)
-    holds_nav, hist_nav, basis = to_nav_basis(holds, hist, yz)
+    stable = fetch_stable_hist(holds)
+    holds_nav, hist_nav, basis = to_nav_basis(holds, hist, yz, stable)
     Yv = compute_yields(hist, holds, obs, readings)
     dual = build_dual(holds, obs, yz, Yv, hist)
     write_logs(holds, dual, obs, yz)
     apyh = apy_histories(holds, yz)
     mx = matrix_html(matrix_data(holds_nav, hist_nav, yz, apyh))
     write_pages(holds_nav, obs, coins, readings, alerts, snap_ts, hist_nav, series, dual, mx)
+    snapshots_page(holds_nav, hist_nav, snap_ts, (NOW - hist[-1][0]).total_seconds() / 3600.0 if hist else None)
     collateral_page(holds, coins, yz, series, snap_ts, (NOW - hist[-1][0]).total_seconds() / 3600.0 if hist else None)
     if "--no-notify" not in sys.argv:
         notify(alerts)
