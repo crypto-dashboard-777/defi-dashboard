@@ -1026,11 +1026,11 @@ def write_pages(holds, obs, coins, readings, alerts, snap_ts, hist, series, dual
         c = coins.get(sy)
         if not c:
             continue
-        par = c["price"] >= 0.998
+        par = c["price"] >= 0.9975
         srows.append("<tr><td>%s</td><td>$%.4f</td><td>%s</td></tr>" % (e(sy), c["price"],
-                     '<span class="up">valued at $1.00</span>' if par else '<span class="dn">valued at market $%.4f (below 0.998)</span>' % c["price"]))
+                     '<span class="up">valued at $1.00</span>' if par else '<span class="dn">valued at market $%.4f (below 0.9975)</span>' % c["price"]))
     stab = ('<h2>Stablecoin check (debt tokens, live)</h2><div class="tblw"><table><tr><th>Token</th><th>Market price</th><th>How debt is valued</th></tr>'
-            + "".join(srows) + "</table></div><p class=\"note\">Rule: at or above $0.998 counts as $1.00; below that, the market price (CoinGecko).</p>")
+            + "".join(srows) + "</table></div><p class=\"note\">Rule: at or above $0.9975 counts as $1.00; below that, the market price (CoinGecko).</p>")
     mk = (f'<h2>Lending markets</h2><div class="tblw"><table><tr><th>Position</th><th>Borrow APY</th><th>Supply APY</th><th>Utilization</th><th>Available liquidity</th><th>Market deposits</th><th>Market</th></tr>{"".join(mrows)}</table></div>'
           f'<h2>Coins</h2><div class="tblw"><table><tr><th>Asset</th><th>Price</th><th>Market cap</th><th>24h</th><th>7d</th></tr>{"".join(crows)}</table></div>'
           + stab + f'<h2>Grokbot readings</h2><div class="tblw"><table><tr><th>Key</th><th>Time</th><th>Values</th></tr>{rd}</table></div>')
@@ -1323,7 +1323,7 @@ def fetch_stable_hist(holds, coins=None):
 
 
 def debt_unit_price(sym, ts, rabby_px, stable):
-    """USD per stablecoin owed, checked against the live/hourly market price: $1.00 if the price is >= 0.998,
+    """USD per stablecoin owed, checked against the live/hourly market price: $1.00 if the price is >= 0.9975,
     otherwise the market price. Applies to every stablecoin, no fixed list."""
     pts = (stable or {}).get(sym) or []
     px = _interp(pts, ts) if pts else None
@@ -1331,7 +1331,7 @@ def debt_unit_price(sym, ts, rabby_px, stable):
         px = pts[-1][1] if ts >= pts[-1][0] else pts[0][1]
     if px is None:
         px = rabby_px or 1.0
-    return 1.0 if px >= 0.998 else px
+    return 1.0 if px >= 0.9975 else px
 
 
 STABLE_DEBT = {"USDC", "USDT", "USDT0", "GHO", "PYUSD", "RLUSD", "crvUSD", "USDe", "DAI", "USDS", "frxUSD", "AUSD"}
@@ -1480,7 +1480,7 @@ def matrix_html(rows):
         body.append('<tr><td>%s %s<div class="mut s">%s / %s</div></td>%s</tr>' % (e(h["protocol"]), e(h["chain"]), e(str(h["sup"])), e(str(h["bor"] or "-")), tds))
     trow = "".join("<td><b>%s</b></td>" % (_usd(tot[o]) if totn[o] == len(rows) else "-") for o in MATRIX_OFFSETS)
     return ('<h2>Value and net APY, now and in the past</h2><div class="tblw"><table><tr><th>Position</th>%s</tr>%s<tr><td><b>Total</b></td>%s</tr></table></div>'
-            '<p class="note">Each cell: net value at fund NAV (stablecoin debt valued at $1 while at or above $0.998; below that it uses its market price), net APY at that time = leverage × supply APY − (leverage − 1) × borrow APY, '
+            '<p class="note">Each cell: net value at fund NAV (stablecoin debt valued at $1 while at or above $0.9975; below that it uses its market price), net APY at that time = leverage × supply APY − (leverage − 1) × borrow APY, '
             'and the supply (S) and borrow (B) APY used. APY includes incentives where yieldz reports them (borrow incentives lower the cost). History is yieldz.io (daily averages beyond the last day); our own per-source log starts today. '
             'Euler and a few others have no yieldz history, so past APY shows n/a.</p>') % (hdr, "".join(body), trow)
 
@@ -1519,7 +1519,7 @@ def snapshots_page(holds, hist, snap_ts, age_h):
         w.writerows(rows_all)
     body = ('<p class="sub">Every snapshot of the last 72 hours for each position: collateral amount, collateral price (Rabby mark and fund NAV), collateral value, '
             'debt amount, the debt price used, debt value and net. Full 15-day history for all positions: <a href="snapshots.csv">snapshots.csv</a>. '
-            "Debt in tokens keeps growing with interest; stablecoin debt is valued at $1 while the market price is at least 0.998, else at the market price (CoinGecko hourly).</p>"
+            "Debt in tokens keeps growing with interest; stablecoin debt is valued at $1 while the market price is at least 0.9975, else at the market price (CoinGecko hourly).</p>"
             + "".join(sections))
     (ROOT / "docs" / "snapshots.html").write_text(_page("snapshots.html", "Snapshots", body, snap_ts, age_h))
 
@@ -1543,8 +1543,8 @@ def main():
     alerts += collateral_alerts(holds, coins, yz, series)
     for _s in sorted({h["bor"] for h in holds if h.get("bor") in STABLE_DEBT}):
         _c = coins.get(_s)
-        if _c and _c["price"] < 0.998:
-            alerts.append({"sev": "warn", "key": "debtpeg:" + _s, "msg": f"{_s} (debt) trades at ${_c['price']:.4f}, below 0.998: valued at market"})
+        if _c and _c["price"] < 0.9975:
+            alerts.append({"sev": "warn", "key": "debtpeg:" + _s, "msg": f"{_s} (debt) trades at ${_c['price']:.4f}, below 0.9975: valued at market"})
     alerts.sort(key=lambda a: {"critical": 0, "warn": 1}[a["sev"]])
 
     keep = NOW - timedelta(days=35)
