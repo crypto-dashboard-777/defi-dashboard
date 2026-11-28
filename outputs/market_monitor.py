@@ -999,7 +999,7 @@ def write_pages(holds, obs, coins, readings, alerts, snap_ts, hist, series, dual
     t_borrow = "".join(f'<tr><td>{e(h["protocol"])} {e(h["chain"])}<div class="mut s">{e(str(h["sup"]))} / {e(str(h["bor"] or "-"))}</div></td>{bw}</tr>' for h, y, src, bw, nw in rrows if h.get("bor"))
     t_net = "".join(f'<tr><td>{e(h["protocol"])} {e(h["chain"])}<div class="mut s">{e(str(h["sup"]))} / {e(str(h["bor"] or "-"))}</div></td>{nw}</tr>' for h, y, src, bw, nw in rrows)
     ret = (f'<h2>Net APY now</h2><div class="tblw"><table><tr><th>Position</th><th>Leverage</th><th>Supply APY (ours / yieldz)</th><th>Borrow APY (ours / yieldz)</th><th>Net APY (ours / yieldz)</th><th>Redeem value (fund NAV)</th></tr>{top}</table></div>'
-           f'<p class="note">Net APY = leverage × collateral yield − (leverage − 1) × borrow APY. "Ours" supply APY comes only from a fund page or a value you entered (n/a until then). "yz" is the yieldz.io number. A ! marks a gap over 0.5 points. Redeem value uses the issuer exchange rate (NAV) with no haircut; where no NAV is known it shows a dash.</p>'
+           f'<p class="note">Net APY = leverage × collateral yield − (leverage − 1) × borrow APY. "Ours" supply APY comes only from a fund page or a value you entered (n/a until then). "yz" is the yieldz.io number, including incentives (rewards) it reports. A ! marks a gap over 0.5 points. Redeem value uses the issuer exchange rate (NAV) with no haircut; where no NAV is known it shows a dash.</p>'
            f'<h2>Realized borrow APR, trailing</h2><div class="tblw"><table><tr><th>Position</th>{wh}</tr>{t_borrow}</table></div>'
            f'<p class="note">Measured from how fast your debt amount grew over each window (exact, no price noise). Deposits and repayments are excluded.</p>'
            f'<h2>Net APY at each window</h2><div class="tblw"><table><tr><th>Position</th>{wh}</tr>{t_net}</table></div>'
@@ -1081,6 +1081,7 @@ def fetch_yieldz(holds):
             if bm:
                 o["market_id"], o["chain_id"], o["proto"] = str(bm[0]["id"]), bm[0]["chain_id"], proto
                 o["borrow_apy"] = bm[0]["borrow_apy"] / 100.0
+                o["borrow_reward"] = sum((r_.get("borrow_apr") or 0.0) for r_ in (bm[0].get("rewards") or []))
                 o["util"] = bm[0]["utilization"]
                 o["liquidity_usd"] = bm[0]["liquidity_usd"]
             sup_addr = asset_addr(h["sup"], ch)
@@ -1091,6 +1092,7 @@ def fetch_yieldz(holds):
                 continue
             m = max(c, key=lambda x: x.get("total_borrow_usd") or 0)
             o["borrow_apy"] = m["borrow_apy"] / 100.0
+            o["borrow_reward"] = sum((r_.get("borrow_apr") or 0.0) for r_ in (m.get("rewards") or []))
             o["market_supply_apy"] = m["supply_apy"] / 100.0
             o["util"] = m["utilization"]
             o["liquidity_usd"] = m["liquidity_usd"]
@@ -1132,7 +1134,10 @@ def build_dual(holds, obs, yz, Y, hist):
         has_debt = bool(h.get("bor"))
         ours_sup = y.get("cy")                       # fund page / manual only (never guessed)
         ours_bor = o.get("borrow_apy") if has_debt else 0.0
-        yz_sup, yz_bor = z.get("supply_apy"), (z.get("borrow_apy") if has_debt else 0.0)
+        yz_sup = z.get("supply_apy")
+        if yz_sup is not None:
+            yz_sup = yz_sup + (z.get("supply_reward_apy") or 0.0)           # collateral incentives
+        yz_bor = ((z.get("borrow_apy") - (z.get("borrow_reward") or 0.0)) if (has_debt and z.get("borrow_apy") is not None) else (0.0 if not has_debt else None))  # borrow incentives reduce cost
         xr = z.get("exchange_rate")
         x = last.get(pid) or {}
         ca = x.get("ca") or 0.0
@@ -1400,7 +1405,7 @@ def apy_histories(holds, yz):
                 try:
                     for r in _unwrap(http(url)):
                         if r.get(key) and r.get("intrinsic_apy") is not None:
-                            sup.append((r[key] / 1000.0, (r["intrinsic_apy"] + (r.get("reward_apy") or 0) * 0) / 100.0))
+                            sup.append((r[key] / 1000.0, (r["intrinsic_apy"] + (r.get("reward_apy") or 0)) / 100.0))
                 except Exception:  # noqa: BLE001
                     pass
         if z.get("market_id") and h.get("bor"):
@@ -1409,7 +1414,7 @@ def apy_histories(holds, yz):
                 try:
                     for r in _unwrap(http(url)):
                         if r.get(key) and r.get("borrow_intrinsic_apy") is not None:
-                            bor.append((r[key] / 1000.0, r["borrow_intrinsic_apy"] / 100.0))
+                            bor.append((r[key] / 1000.0, (r["borrow_intrinsic_apy"] - (r.get("borrow_reward_apy") or 0)) / 100.0))
                 except Exception:  # noqa: BLE001
                     pass
         out[h["id"]] = {"sup": sorted(set(sup)), "bor": sorted(set(bor))}
@@ -1433,7 +1438,8 @@ def matrix_data(holds, hist, yz, apyh):
             x = s[1].get(h["id"]) if s else None
             if off == 0:
                 val, L = h["net"], (h["sup_usd"] / h["net"] if h.get("net") else 1.0)
-                sup, bor = z.get("supply_apy"), (z.get("borrow_apy") if h.get("bor") else 0.0)
+                sup = None if z.get("supply_apy") is None else z["supply_apy"] + (z.get("supply_reward_apy") or 0.0)
+                bor = ((z["borrow_apy"] - (z.get("borrow_reward") or 0.0)) if (h.get("bor") and z.get("borrow_apy") is not None) else (0.0 if not h.get("bor") else None))
             else:
                 val = x["net"] if x else None
                 debt = x.get("debt", (x.get("da", 0) * x.get("dp", 1))) if x else None
@@ -1475,7 +1481,7 @@ def matrix_html(rows):
     trow = "".join("<td><b>%s</b></td>" % (_usd(tot[o]) if totn[o] == len(rows) else "-") for o in MATRIX_OFFSETS)
     return ('<h2>Value and net APY, now and in the past</h2><div class="tblw"><table><tr><th>Position</th>%s</tr>%s<tr><td><b>Total</b></td>%s</tr></table></div>'
             '<p class="note">Each cell: net value at fund NAV (stablecoin debt valued at $1 while at or above $0.9985; below that it uses its market price), net APY at that time = leverage × supply APY − (leverage − 1) × borrow APY, '
-            'and the supply (S) and borrow (B) APY used. APY history is yieldz.io (daily averages beyond the last day); our own per-source log starts today. '
+            'and the supply (S) and borrow (B) APY used. APY includes incentives where yieldz reports them (borrow incentives lower the cost). History is yieldz.io (daily averages beyond the last day); our own per-source log starts today. '
             'Euler and a few others have no yieldz history, so past APY shows n/a.</p>') % (hdr, "".join(body), trow)
 
 

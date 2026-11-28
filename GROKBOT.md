@@ -53,11 +53,16 @@ Field names are fixed: `apy`, `nav`, `market_price`, `nav_vs_market_pct`, `tvl_u
 Use watch-only / view-address mode (no connection, no signing) with the PUBLIC addresses:
 EVM `0xe16be042f9433779909a972669be3a2003956348`, Solana `36RwE5mMFqZhkMrC445AYXSQpj8xDtRLC3QfnNx18e1F`.
 For each position the UI shows, record `health`, `ltv`, `liq_ltv`, `net_apy`, `roe`, `borrow_apy`,
-`supply_apy`, `net_value_usd`, `debt_usd`, `collateral_usd`. Keys: `pos:aave-eth-mglobal-rlusd`,
+`supply_apy`, `net_value_usd`, `debt_usd`, `collateral_usd`. Do NOT record claimable/available rewards balances (we cannot tell when they accrued). Keys: `pos:aave-eth-mglobal-rlusd`,
 `pos:aave-mantle-syrupusdt-gho`, `pos:aave-monad-syrupusdc-usdt0`, `pos:aave-plasma-susde-usdt0`,
 `pos:fluid-eth-reusd-gho`, `pos:fluid-plasma-susdai-gho`, `pos:euler-monad-yzprime-usdc`,
 `pos:morpho-eth-pt-reusd-usdc`, `pos:morpho-eth-prime-pyusd`, `pos:morpho-eth-mf-one-usdc`,
 `pos:curve-eth-sfrxusd-crvusd`, `pos:kamino-sol-onyc-usdc`, `pos:loopscale-sol` (if any).
+
+## Page rules learned from real pages
+- Record the APYs in the rows (e.g. Aave's Borrows row: the APY after incentives, 3.48%), not the page's headline "Net APY".
+  Aave's Net APY (-36.41%) counts sUSDe's own yield as zero, so it is wrong for these positions. We compute net APY ourselves.
+- Always include the collateral token's own yield from its issuer page (it is not shown on the lending page).
 
 ## Hard rules
 - Read only. No transactions, no signatures, no approvals, no deposits.
