@@ -1127,6 +1127,10 @@ def fetch_yieldz(holds):
                     o["supply_apy"] = last["intrinsic_apy"] / 100.0
                     o["supply_reward_apy"] = (last.get("reward_apy") or 0) / 100.0
                     o["exchange_rate"] = last.get("exchange_rate")
+                if h["sup"] in ONCHAIN_NAV:
+                    _oc = onchain_nav_series(h["sup"])
+                    if _oc:
+                        o["exchange_rate"] = _oc[-1][1]
             except Exception as e:  # noqa: BLE001
                 print("yieldz intrinsic failed", h["sup"], e, file=sys.stderr)
         out[h["id"]] = o
@@ -1161,7 +1165,7 @@ def build_dual(holds, obs, yz, Y, hist):
         redeem_net = None
         conflict = False
         mark_px = ((h.get("sup_usd") or 0) / ca) if ca else None
-        if xr and ca and mark_px and abs(xr / mark_px - 1) > 0.03:
+        if xr and ca and mark_px and h["sup"] not in ONCHAIN_NAV and abs(xr / mark_px - 1) > 0.03:
             conflict = True  # issuer rate and market mark disagree by >3%: do not trust either silently
         elif xr and ca:
             redeem_net = ca * xr - (h["bor_usd"] or 0.0)  # underlying ~ $1 stable
@@ -1200,7 +1204,7 @@ def write_logs(holds, dual, obs, yz):
             fh.write(json.dumps({"ts": ts, "positions": rows}, separators=(",", ":")) + "\n")
 
 
-COL_PRICE_24H, COL_MCAP_6H, COL_MCAP_24H, COL_DEP_6H, COL_DEP_24H, NAV_GAP = -0.02, -0.04, -0.08, -0.05, -0.10, 0.005
+COL_PRICE_24H, COL_MCAP_6H, COL_MCAP_24H, COL_DEP_6H, COL_DEP_24H, NAV_GAP = -0.02, -0.04, -0.08, -0.05, -0.10, 0.02
 
 
 def _ago(series, hrs):
@@ -1217,8 +1221,12 @@ def collateral_alerts(holds, coins, yz, series):
         for hrs, thr in ((6, COL_MCAP_6H), (24, COL_MCAP_24H)):
             pr = _ago(series, hrs)
             pm = (((pr or {}).get("coins") or {}).get(sym) or {}).get("mcap")
-            if c and c.get("mcap") and pm and c["mcap"] / pm - 1 <= thr:
-                al.append({"sev": "critical", "key": f"colmc{hrs}:{sym}", "msg": f"{sym}: market cap {c['mcap']/pm-1:+.1%} in {hrs}h"})
+            if c and c.get("mcap") and pm:
+                chg = c["mcap"] / pm - 1
+                if chg <= thr:
+                    al.append({"sev": "critical", "key": f"colmc{hrs}:{sym}", "msg": f"{sym}: market cap {chg:+.1%} in {hrs}h (falling)"})
+                elif chg >= -thr:
+                    al.append({"sev": "warn", "key": f"colmcup{hrs}:{sym}", "msg": f"{sym}: market cap {chg:+.1%} in {hrs}h (big jump)"})
         for hrs, thr in ((6, COL_DEP_6H), (24, COL_DEP_24H)):
             pr = _ago(series, hrs)
             pd_ = ((pr or {}).get("dep") or {}).get(sym)
@@ -1230,8 +1238,8 @@ def collateral_alerts(holds, coins, yz, series):
         xr = z.get("exchange_rate")
         if c and xr and c.get("price") and xr > 0.5:
             gap = c["price"] / xr - 1
-            if gap < -NAV_GAP:
-                al.append({"sev": "critical", "key": "nav:" + str(h["sup"]), "msg": f"{h['sup']}: market price {gap:+.2%} below NAV ({xr:.4f})"})
+            if abs(gap) > NAV_GAP:
+                al.append({"sev": "critical", "key": "nav:" + str(h["sup"]), "msg": f"{h['sup']}: market price ${c['price']:.4f} is {gap:+.2%} vs NAV {xr:.4f} (more than {NAV_GAP:.0%} away)"})
     return al
 
 
@@ -1268,9 +1276,64 @@ def collateral_page(holds, coins, yz, series, snap_ts, age_h):
     (ROOT / "docs" / "collateral.html").write_text(_page("collateral.html", "Collateral", body, snap_ts, age_h))
 
 
+# ================================================================= on-chain NAV feeds (authoritative; no guard, no Rabby)
+ETH_RPC = "https://ethereum-rpc.publicnode.com"
+ONCHAIN_NAV = {  # symbol -> (rpc, price feed). Midas token NAVs are published on-chain by Midas.
+    "mF-ONE": (ETH_RPC, "0x4386307a07c4de7ba11b4f4ec3e1f37bbe95dc99"),
+}
+
+
+def _eth_call(rpc, to, data):
+    body = {"jsonrpc": "2.0", "id": 1, "method": "eth_call", "params": [{"to": to, "data": "0x" + data}, "latest"]}
+    return http(rpc, body, timeout=40).get("result")
+
+
+def _round(h):
+    h = h[2:]
+    w = [int(h[i:i + 64], 16) for i in range(0, 320, 64)]
+    if w[1] >= 2 ** 255:
+        w[1] -= 2 ** 256
+    return w[0], w[1], w[3]  # roundId, answer, updatedAt
+
+
+def onchain_nav_series(sym):
+    """[(unix_ts, nav)] from the Midas feed, cached on disk; fetches only new rounds."""
+    if sym not in ONCHAIN_NAV:
+        return []
+    rpc, feed = ONCHAIN_NAV[sym]
+    cdir = MON / "cache"
+    cdir.mkdir(parents=True, exist_ok=True)
+    cp = cdir / ("nav_%s.json" % sym)
+    cache = {}
+    try:
+        cache = {int(k): v for k, v in json.load(open(cp)).items()}
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        dec = int(_eth_call(rpc, feed, "313ce567"), 16)
+        rid, ans, upd = _round(_eth_call(rpc, feed, "feaf968c"))
+        cache[rid] = [upd, ans / 10 ** dec]
+        lo = max(rid - 70, 1) if not cache else max(min(rid - 70, rid), 1)
+        for i in range(rid - 1, max(rid - 70, 0), -1):
+            if i in cache:
+                continue
+            r = _eth_call(rpc, feed, "9a6fc8f5" + hex(i)[2:].rjust(64, "0"))
+            if r and r != "0x":
+                a, b, d = _round(r)
+                cache[a] = [d, b / 10 ** dec]
+        json.dump({str(k): v for k, v in cache.items()}, open(cp, "w"))
+    except Exception as e:  # noqa: BLE001
+        print("onchain nav failed", sym, e, file=sys.stderr)
+    return sorted((v[0], v[1]) for v in cache.values())
+
+
 # ================================================================= redeem-value (fund NAV) history
 def nav_series(addr, sym):
     """Issuer exchange rate over time (yieldz): 30 daily points + recent intraday. [(unix_ts, rate)] sorted."""
+    if sym in ONCHAIN_NAV:
+        oc = onchain_nav_series(sym)
+        if oc:
+            return oc
     pts = []
     q = "asset_address=%s&asset_symbol=%s" % (addr, urllib.request.quote(sym))
     try:
@@ -1377,7 +1440,7 @@ def to_nav_basis(holds, hist, yz, stable=None):
             debt_v = x["da"] * dpx
             y["debt"] = debt_v
             y["dpx"] = dpx
-            if xr and x["ca"] and x["cp"] and abs(xr / x["cp"] - 1) <= 0.03:
+            if xr and x["ca"] and x["cp"] and (sym in ONCHAIN_NAV or abs(xr / x["cp"] - 1) <= 0.03):
                 y["net"] = x["ca"] * xr - debt_v
                 y["nav"] = True
             m2[pid] = y
