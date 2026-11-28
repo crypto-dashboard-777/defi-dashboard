@@ -1,3 +1,29 @@
+# Grokbot jobs (what it adds that code cannot)
+
+Code already pulls from public APIs and on-chain contracts (rates, NAVs for mF-ONE/mGLOBAL/sfrxUSD/PTs, supply/AUM).
+Grokbot is the "eyes on the real pages" layer: what the UI actually shows, which is what we trust and compare against.
+
+## Loop 1 - FAST (every 5-10 min): net APY and health of every position, as the page shows it
+Open each lending page in watch-only mode and record per position:
+`page_net_apy`, `page_supply_apy`, `page_borrow_apy` (after incentives), `health`, `ltv`, `liq_ltv`, `net_value_usd`, `debt_usd`, `collateral_usd`.
+Pages: Aave (Ethereum Horizon+Core, Mantle, Monad, Plasma), Fluid (Ethereum, Plasma, Arbitrum), Morpho (3 markets), Euler (Monad), Curve LlamaLend, Kamino, Loopscale.
+Key = `pos:<protocol>-<chain>-<collateral>-<debt>`. The monitor shows page vs ours vs yieldz and alerts if they differ by >0.5 points,
+and alerts on any health below 1.04.
+
+## Loop 2 - SLOW (every 30-60 min): the collateral token at its issuer
+For each collateral token record `nav`, `apy` (the issuer's own yield), `tvl_usd`/AUM, redemption queue and limits.
+Midas (mF-ONE, mGLOBAL), Yuzu (yzPrime), OnRe (ONyc - the only token with no NAV source yet), Maple (syrupUSDC/USDT), Ethena (sUSDe),
+USD.AI (sUSDai), Re (reUSD), Hastra (PRIME), Frax (sfrxUSD). Key = `yield:<symbol>`.
+Flag in the reading if the page's NAV differs from the last reading by more than 0.5%.
+
+## Loop 3 - DAILY: quotes at your size and opportunity scan
+On Fluid's Multiply/strategies pages enter the real size ($250K) and record the borrow rate the page QUOTES for that size, not the headline.
+Do this for: sUSDai/GHO on Plasma and Arbitrum, sUSDai/USDT0 Plasma, sUSDai/USDC and USDT on Arbitrum, and any position we are considering moving.
+Key = `quote:<protocol>-<chain>-<collateral>-<debt>-<size>`. Also record the top 10 net-APY loop strategies the page lists. Key = `scan:<protocol>-<chain>`.
+
+## Loop 4 - WATCHDOG (every 5 min, no browser)
+`python outputs/market_monitor.py` (stdlib only) so alerts do not depend on the Mac being awake. It commits its output files.
+
 # Grokbot instructions: browser readings for the DeFi monitor
 
 You run on a timer (every 30 min is enough; every 10 min for the rows marked FAST).
