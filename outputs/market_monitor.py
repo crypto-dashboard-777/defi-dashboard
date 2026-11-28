@@ -64,7 +64,7 @@ def http(url, body=None, timeout=40):
                 return json.load(r)
         except Exception as e:  # noqa: BLE001
             last = e
-            time.sleep(1.5)
+            time.sleep(8 if "429" in str(e) else 1.5)  # CoinGecko rate limit: back off
     raise last
 
 
@@ -300,6 +300,32 @@ def fetch_coins(holds):
     for s in syms - set(out):
         out[s] = None  # unlisted/unknown
     return out
+
+
+CG_PLATFORM = {"Ethereum": "ethereum", "Mantle": "mantle", "Plasma": "plasma", "Monad": "monad", "Solana": "solana", "Base": "base"}
+
+
+def coins_by_contract(holds, yz, coins):
+    """CoinGecko lookup by contract for collateral tokens the id map does not cover."""
+    for h in holds:
+        sym = h["sup"]
+        if not sym or coins.get(sym):
+            continue
+        addr = (yz.get(h["id"]) or {}).get("supply_addr")
+        plat = CG_PLATFORM.get(h["chain"])
+        if not addr or not plat:
+            continue
+        try:
+            x = http(f"https://api.coingecko.com/api/v3/coins/{plat}/contract/{addr}", timeout=25)
+            md = x.get("market_data") or {}
+            if md.get("market_cap", {}).get("usd") or md.get("current_price", {}).get("usd"):
+                coins[sym] = {"price": md["current_price"]["usd"], "mcap": md["market_cap"].get("usd") or 0,
+                              "ch24": md.get("price_change_percentage_24h"), "ch7d": md.get("price_change_percentage_7d"),
+                              "supply": md.get("circulating_supply"), "src": "coingecko-contract"}
+        except Exception:  # noqa: BLE001
+            pass
+        time.sleep(1.2)
+    return coins
 
 
 def load_readings():
@@ -627,7 +653,7 @@ def value_sections(hist, holds, series):
     trow = "".join(
         f"<td><b>{money(tot[p]) if totn[p] else '-'}</b>{'' if p == 0 or not totn[p] or not totn[0] else delta(tot[0], tot[p])}</td>" for p in POINTS)
     age = (f'{(NOW - hist[-1][0]).total_seconds()/3600:.1f}h old') if hist else 'none'
-    t1 = (f'<h2>Position value over time</h2><p class="mut">Net value (collateral minus debt), measured from the latest snapshot ({age}). Change shown vs now; '
+    t1 = (f'<h2>Position value over time</h2><p class="mut">Net value at fund NAV (what you would get redeeming today, no haircut), from snapshots ({age}). Positions without a trusted NAV fall back to the market mark. Change shown vs now; '
           f'includes any deposits or withdrawals. A dash means no snapshot near that time.</p><table><tr><th>Position</th>{hdr}<th>7d</th></tr>{"".join(body)}'
           f'<tr><td><b>Total</b></td>{trow}<td></td></tr></table>')
     rrows, totals = returns_table(hist, holds)
@@ -761,7 +787,7 @@ def compute_yields(hist, holds, obs, readings):
             sel = [i for i, t in enumerate(T) if (end - t).total_seconds() <= 14 * 86400]
             if sel and (T[sel[-1]] - T[sel[0]]).total_seconds() >= 2 * 86400:
                 sl = _slope_per_year([T[i] for i in sel], [C[i] for i in sel])
-                r["cy"], r["cy_src"] = _apy(sl), "implied 14d"
+                pass  # price-trend yield removed: only sourced numbers are shown
             # realized borrow APR per window (debt amount accrual, exact)
             for w in RET_WINDOWS:
                 tgt = end - timedelta(hours=w)
@@ -824,7 +850,7 @@ tr:last-child td{border-bottom:0}th:first-child,td:first-child{text-align:left;p
 .alerts li.crit{border-left:3px solid var(--dn)}.alerts li.warn{border-left:3px solid var(--warn)}.alerts li.ok{border-left:3px solid var(--up)}
 .note{color:var(--mut);font-size:12px;margin:8px 2px}
 """
-PAGES = [("monitor.html", "Overview"), ("value.html", "Value over time"), ("returns.html", "Returns"), ("markets.html", "Markets")]
+PAGES = [("monitor.html", "Overview"), ("value.html", "Value over time"), ("returns.html", "Returns"), ("collateral.html", "Collateral"), ("markets.html", "Markets")]
 
 
 def _page(fname, title, body, snap_ts, age_h):
@@ -875,7 +901,8 @@ def _val_at(hist, pid, hrs):
     return x["net"] if x else None
 
 
-def write_pages(holds, obs, coins, readings, alerts, snap_ts, hist, series):
+def write_pages(holds, obs, coins, readings, alerts, snap_ts, hist, series, dual=None):
+    dual = dual or {}
     e = html.escape
     docs = ROOT / "docs"
     age_h = (NOW - hist[-1][0]).total_seconds() / 3600.0 if hist else None
@@ -953,13 +980,28 @@ def write_pages(holds, obs, coins, readings, alerts, snap_ts, hist, series):
         bw = "".join("<td>" + (_pc(y["by_win"].get(w), 1, False) if h.get("bor") else dash) + "</td>" for w in RET_WINDOWS)
         nw = "".join(f"<td>{_pc(y['roe_win'].get(w), 1)}</td>" for w in RET_WINDOWS)
         rrows.append((h, y, src, bw, nw))
-    top = "".join(f'<tr><td>{e(h["protocol"])} {e(h["chain"])}<div class="mut s">{e(str(h["sup"]))} / {e(str(h["bor"] or "-"))}</div></td>'
-                  f'<td>{y["L"]:.2f}x</td><td>{_pc(y["cy"], 2, False)}{src}</td><td>{_pc(y["by_now"], 2, False) if h.get("bor") else "-"}</td>'
-                  f'<td>{_pc(y["spread"], 2)}</td><td><b>{_pc(y["roe_now"], 1)}</b></td></tr>' for h, y, src, bw, nw in rrows)
+    def two(a, b, d=2):
+        fa = '<span class="mut">n/a</span>' if a is None else f"{a*100:.{d}f}%"
+        fb = '<span class="mut">n/a</span>' if b is None else f"{b*100:.{d}f}%"
+        gap = ""
+        if a is not None and b is not None and abs(a - b) > 0.005:
+            gap = ' <span class="warn" title="sources differ by more than 0.5 points">!</span>'
+        return f'<div>{fa}</div><div class="s mut">yz {fb}{gap}</div>'
+    top = ""
+    for h, y, src, bw, nw in rrows:
+        dd = dual.get(h["id"], {})
+        srcl = f'<div class="s mut">{e(str(dd.get("ours_sup_src") or "no fund-page yield yet"))}</div>'
+        redeem = dd.get("redeem_net")
+        mark = dd.get("mark_net")
+        rv = (('<span class="warn">NAV conflict</span><div class="s mut">' + dd["nav_conflict"] + "</div>") if dd.get("nav_conflict") else "-" if redeem is None else _usd(redeem) + '<div class="s">' + _pc((redeem / mark - 1) if mark else None, 2) + " vs mark</div>")
+        top += (f'<tr><td>{e(h["protocol"])} {e(h["chain"])}<div class="mut s">{e(str(h["sup"]))} / {e(str(h["bor"] or "-"))}</div></td>'
+                f'<td>{y["L"]:.2f}x</td><td>{two(dd.get("ours_sup"), dd.get("yz_sup"))}{srcl}</td>'
+                f'<td>{two(dd.get("ours_bor"), dd.get("yz_bor")) if h.get("bor") else "-"}</td>'
+                f'<td><b>{two(dd.get("ours_net"), dd.get("yz_net"), 1)}</b></td><td>{rv}</td></tr>')
     t_borrow = "".join(f'<tr><td>{e(h["protocol"])} {e(h["chain"])}<div class="mut s">{e(str(h["sup"]))} / {e(str(h["bor"] or "-"))}</div></td>{bw}</tr>' for h, y, src, bw, nw in rrows if h.get("bor"))
     t_net = "".join(f'<tr><td>{e(h["protocol"])} {e(h["chain"])}<div class="mut s">{e(str(h["sup"]))} / {e(str(h["bor"] or "-"))}</div></td>{nw}</tr>' for h, y, src, bw, nw in rrows)
-    ret = (f'<h2>Net APY now</h2><div class="tblw"><table><tr><th>Position</th><th>Leverage</th><th>Collateral yield</th><th>Borrow APY (live)</th><th>Spread</th><th>Net APY (ROE)</th></tr>{top}</table></div>'
-           f'<p class="note">Net APY = leverage × collateral yield − (leverage − 1) × borrow APY. Collateral yield comes from the fund page (Grokbot) when available; otherwise it is the smoothed 14-day price trend of the collateral token ("implied"), which can lag a token whose price updates by oracle.</p>'
+    ret = (f'<h2>Net APY now</h2><div class="tblw"><table><tr><th>Position</th><th>Leverage</th><th>Supply APY (ours / yieldz)</th><th>Borrow APY (ours / yieldz)</th><th>Net APY (ours / yieldz)</th><th>Redeem value (fund NAV)</th></tr>{top}</table></div>'
+           f'<p class="note">Net APY = leverage × collateral yield − (leverage − 1) × borrow APY. "Ours" supply APY comes only from a fund page or a value you entered (n/a until then). "yz" is the yieldz.io number. A ! marks a gap over 0.5 points. Redeem value uses the issuer exchange rate (NAV) with no haircut; where no NAV is known it shows a dash.</p>'
            f'<h2>Realized borrow APR, trailing</h2><div class="tblw"><table><tr><th>Position</th>{wh}</tr>{t_borrow}</table></div>'
            f'<p class="note">Measured from how fast your debt amount grew over each window (exact, no price noise). Deposits and repayments are excluded.</p>'
            f'<h2>Net APY at each window</h2><div class="tblw"><table><tr><th>Position</th>{wh}</tr>{t_net}</table></div>'
@@ -988,6 +1030,286 @@ def write_pages(holds, obs, coins, readings, alerts, snap_ts, hist, series):
     return Y
 
 
+# ================================================================= yieldz source (independent of ours)
+YZ = "https://yieldz.io/api"
+YZ_PROTO = {"Aave V3": "aave_v3", "Morpho": "morpho", "Fluid": "fluid", "Euler": "euler",
+            "Curve LlamaLend": "llamalend", "Kamino": "kamino"}
+
+
+def fetch_yieldz(holds):
+    """Per position: yieldz borrow/supply APY, collateral intrinsic APY (+rewards) and the issuer exchange rate (NAV)."""
+    out = {}
+    try:
+        mk = http(YZ + "/markets", timeout=90)["data"]
+    except Exception as e:  # noqa: BLE001
+        print("yieldz markets failed:", e, file=sys.stderr)
+        return out
+
+    dep = {}
+    for m in mk:
+        a = m.get("collateral_asset") or (m.get("loan_asset") if m["protocol"] == "aave_v3" else None)
+        if a:
+            dep[a["symbol"]] = dep.get(a["symbol"], 0.0) + (m.get("total_supply_usd") or 0.0)
+    out["__dep__"] = dep
+
+    def asset_addr(sym, chain):
+        for m in mk:
+            if m["chain_name"] != chain:
+                continue
+            for k in ("collateral_asset", "loan_asset"):
+                a = m.get(k)
+                if a and a["symbol"] == sym:
+                    return a["address"]
+        return None
+
+    for h in holds:
+        proto = YZ_PROTO.get(h["protocol"])
+        if not proto or not h["sup"]:
+            continue
+        ch = h["chain"]
+        o = {}
+        if proto == "aave_v3":
+            bm = [m for m in mk if m["protocol"] == proto and m["chain_name"] == ch and (m["loan_asset"] or {}).get("symbol") == h["bor"]]
+            if bm:
+                o["borrow_apy"] = bm[0]["borrow_apy"] / 100.0
+                o["util"] = bm[0]["utilization"]
+                o["liquidity_usd"] = bm[0]["liquidity_usd"]
+            sup_addr = asset_addr(h["sup"], ch)
+        else:
+            c = [m for m in mk if m["protocol"] == proto and m["chain_name"] == ch
+                 and (m.get("collateral_asset") or {}).get("symbol") == h["sup"] and (m.get("loan_asset") or {}).get("symbol") == h["bor"]]
+            if not c:
+                continue
+            m = max(c, key=lambda x: x.get("total_borrow_usd") or 0)
+            o["borrow_apy"] = m["borrow_apy"] / 100.0
+            o["market_supply_apy"] = m["supply_apy"] / 100.0
+            o["util"] = m["utilization"]
+            o["liquidity_usd"] = m["liquidity_usd"]
+            o["market_id"] = str(m["id"])
+            sup_addr = m["collateral_asset"]["address"]
+            ci = (m.get("protocol_data") or {}).get("collateral_intrinsic_apy_percent")
+            if ci is not None:
+                o["supply_apy"] = ci / 100.0
+        if sup_addr:
+            o["supply_addr"] = sup_addr
+            try:
+                q = "asset_address=%s&asset_symbol=%s" % (sup_addr, urllib.request.quote(h["sup"]))
+                pts = http(YZ + "/intrinsic-apy/intraday?" + q)["data"]
+                if pts:
+                    last = pts[-1]
+                    o["supply_apy"] = last["intrinsic_apy"] / 100.0
+                    o["supply_reward_apy"] = (last.get("reward_apy") or 0) / 100.0
+                    o["exchange_rate"] = last.get("exchange_rate")
+            except Exception as e:  # noqa: BLE001
+                print("yieldz intrinsic failed", h["sup"], e, file=sys.stderr)
+        out[h["id"]] = o
+    return out
+
+
+def net_apy(L, sup, bor):
+    if sup is None or bor is None:
+        return None
+    return L * sup - (L - 1) * bor
+
+
+def build_dual(holds, obs, yz, Y, hist):
+    """Returns {id: {...ours/yieldz supply, borrow, net; redeem value}} and the log rows."""
+    last = hist[-1][1] if hist else {}
+    dual = {}
+    for h in holds:
+        pid = h["id"]
+        y, z, o = Y.get(pid, {}), yz.get(pid, {}), obs.get(pid, {})
+        L = y.get("L", 1.0)
+        has_debt = bool(h.get("bor"))
+        ours_sup = y.get("cy")                       # fund page / manual only (never guessed)
+        ours_bor = o.get("borrow_apy") if has_debt else 0.0
+        yz_sup, yz_bor = z.get("supply_apy"), (z.get("borrow_apy") if has_debt else 0.0)
+        xr = z.get("exchange_rate")
+        x = last.get(pid) or {}
+        ca = x.get("ca") or 0.0
+        mark_net = h["net"] or 0.0
+        redeem_net = None
+        conflict = False
+        mark_px = ((h.get("sup_usd") or 0) / ca) if ca else None
+        if xr and ca and mark_px and abs(xr / mark_px - 1) > 0.03:
+            conflict = True  # issuer rate and market mark disagree by >3%: do not trust either silently
+        elif xr and ca:
+            redeem_net = ca * xr - (h["bor_usd"] or 0.0)  # underlying ~ $1 stable
+        dual[pid] = {
+            "L": L, "ours_sup": ours_sup, "ours_sup_src": y.get("cy_src"), "ours_bor": ours_bor,
+            "ours_net": net_apy(L, ours_sup, ours_bor), "yz_sup": yz_sup, "yz_bor": yz_bor, "yz_net": net_apy(L, yz_sup, yz_bor),
+            "yz_sup_reward": z.get("supply_reward_apy"), "exchange_rate": xr, "mark_net": mark_net, "redeem_net": redeem_net,
+            "nav_conflict": (f"yz NAV {xr:.4f} vs mark {mark_px:.4f}" if conflict else None),
+        }
+    return dual
+
+
+def write_logs(holds, dual, obs, yz):
+    """Permanent append-only logs, one file per month per source. Never trimmed."""
+    d = MON / "log"
+    d.mkdir(parents=True, exist_ok=True)
+    ym = NOW.strftime("%Y-%m")
+    ts = NOW.isoformat(timespec="seconds")
+
+    def rnd(v):
+        return round(v, 6) if isinstance(v, float) else v
+    ours, yzr = {}, {}
+    for h in holds:
+        pid = h["id"]
+        dd = dual[pid]
+        ours[pid] = {k: rnd(v) for k, v in {"supply_apy": dd["ours_sup"], "supply_src": dd["ours_sup_src"], "borrow_apy": dd["ours_bor"],
+                                             "net_apy": dd["ours_net"], "leverage": dd["L"], "mark_net_usd": dd["mark_net"],
+                                             "redeem_net_usd": dd["redeem_net"], "health": h.get("health"),
+                                             "util": (obs.get(pid) or {}).get("utilization")}.items() if v is not None}
+        z = yz.get(pid) or {}
+        yzr[pid] = {k: rnd(v) for k, v in {"supply_apy": dd["yz_sup"], "supply_reward_apy": dd["yz_sup_reward"], "borrow_apy": dd["yz_bor"],
+                                           "net_apy": dd["yz_net"], "leverage": dd["L"], "exchange_rate": dd["exchange_rate"],
+                                           "util": z.get("util"), "liquidity_usd": z.get("liquidity_usd")}.items() if v is not None}
+    for name, rows in (("ours", ours), ("yieldz", yzr)):
+        with open(d / f"{name}-{ym}.jsonl", "a") as fh:
+            fh.write(json.dumps({"ts": ts, "positions": rows}, separators=(",", ":")) + "\n")
+
+
+COL_PRICE_24H, COL_MCAP_6H, COL_MCAP_24H, COL_DEP_6H, COL_DEP_24H, NAV_GAP = -0.02, -0.04, -0.08, -0.05, -0.10, 0.005
+
+
+def _ago(series, hrs):
+    return nearest_before(series, hrs)
+
+
+def collateral_alerts(holds, coins, yz, series):
+    al = []
+    dep = yz.get("__dep__") or {}
+    for sym in sorted({h["sup"] for h in holds if h["sup"]}):
+        c = coins.get(sym)
+        if c and c.get("ch24") is not None and c["ch24"] / 100 <= COL_PRICE_24H:
+            al.append({"sev": "critical", "key": "colpx:" + sym, "msg": f"{sym}: price {c['ch24']:+.1f}% in 24h (collateral) - consider leaving"})
+        for hrs, thr in ((6, COL_MCAP_6H), (24, COL_MCAP_24H)):
+            pr = _ago(series, hrs)
+            pm = (((pr or {}).get("coins") or {}).get(sym) or {}).get("mcap")
+            if c and c.get("mcap") and pm and c["mcap"] / pm - 1 <= thr:
+                al.append({"sev": "critical", "key": f"colmc{hrs}:{sym}", "msg": f"{sym}: market cap {c['mcap']/pm-1:+.1%} in {hrs}h"})
+        for hrs, thr in ((6, COL_DEP_6H), (24, COL_DEP_24H)):
+            pr = _ago(series, hrs)
+            pd_ = ((pr or {}).get("dep") or {}).get(sym)
+            if dep.get(sym) and pd_ and pd_ > 100000 and dep[sym] / pd_ - 1 <= thr:
+                al.append({"sev": "critical", "key": f"coldep{hrs}:{sym}", "msg": f"{sym}: deposits across lending markets {dep[sym]/pd_-1:+.1%} in {hrs}h - money leaving"})
+    for h in holds:
+        z = yz.get(h["id"]) or {}
+        c = coins.get(h["sup"])
+        xr = z.get("exchange_rate")
+        if c and xr and c.get("price") and xr > 0.5:
+            gap = c["price"] / xr - 1
+            if gap < -NAV_GAP:
+                al.append({"sev": "critical", "key": "nav:" + str(h["sup"]), "msg": f"{h['sup']}: market price {gap:+.2%} below NAV ({xr:.4f})"})
+    return al
+
+
+def collateral_page(holds, coins, yz, series, snap_ts, age_h):
+    e = html.escape
+    dep = yz.get("__dep__") or {}
+    rows = []
+    for sym in sorted({h["sup"] for h in holds if h["sup"]}):
+        c = coins.get(sym)
+        z = next((yz.get(h["id"]) for h in holds if h["sup"] == sym and yz.get(h["id"])), {}) or {}
+        xr = z.get("exchange_rate")
+
+        def dl(cur, key, hrs, sub):
+            pr = _ago(series, hrs)
+            pv = (((pr or {}).get(sub) or {}).get(sym) if sub == "dep" else (((pr or {}).get("coins") or {}).get(sym) or {}).get("mcap"))
+            return _pc((cur / pv - 1) if cur and pv else None, 1)
+        mc = c["mcap"] if c and c.get("mcap") else None
+        gap = (c["price"] / xr - 1) if c and xr and c.get("price") and xr > 0.5 else None
+        mcs = "".join(f"<td>{dl(mc, 'mcap', hrs, 'coins')}</td>" for hrs in (6, 12, 24, 72))
+        dps = "".join(f"<td>{dl(dep.get(sym), 'dep', hrs, 'dep')}</td>" for hrs in (6, 12, 24, 72))
+        px = f"${c['price']:.4f}" if c else "-"
+        nolist = "" if c else '<div class="s mut">not on CoinGecko</div>'
+        ch24 = _pc((c["ch24"] or 0) / 100 if c and c.get("ch24") is not None else None, 2)
+        ch7d = _pc((c["ch7d"] or 0) / 100 if c and c.get("ch7d") is not None else None, 2)
+        xrs = ("%.4f" % xr) if xr else "-"
+        rows.append("<tr><td><b>" + e(sym) + "</b>" + nolist + "</td><td>" + px + "</td><td>" + ch24 + "</td><td>" + ch7d + "</td><td>" + fm(mc) + "</td>"
+                    + mcs + "<td>" + fm(dep.get(sym)) + "</td>" + dps + "<td>" + xrs + "</td><td>" + _pc(gap, 2) + "</td></tr>")
+    body = ("<p class=\"sub\">Every collateral coin you hold. Red flags: price down fast, market cap shrinking, deposits leaving lending markets, "
+            "or market price falling below NAV. Change columns fill in as history accrues (history starts today).</p>"
+            '<div class="tblw"><table><tr><th>Collateral</th><th>Price</th><th>24h</th><th>7d</th><th>Market cap</th>'
+            "<th>Cap 6h</th><th>12h</th><th>24h</th><th>72h</th><th>Lending deposits</th><th>Dep 6h</th><th>12h</th><th>24h</th><th>72h</th><th>NAV</th><th>Price vs NAV</th></tr>"
+            + "".join(rows) + "</table></div>"
+            '<p class="note">Market cap from CoinGecko where the token is listed (by id, or by contract address). "Lending deposits" is the total of that coin deposited across all markets on yieldz, a proxy for demand when no market cap exists. NAV is the issuer exchange rate from yieldz.</p>')
+    (ROOT / "docs" / "collateral.html").write_text(_page("collateral.html", "Collateral", body, snap_ts, age_h))
+
+
+# ================================================================= redeem-value (fund NAV) history
+def nav_series(addr, sym):
+    """Issuer exchange rate over time (yieldz): 30 daily points + recent intraday. [(unix_ts, rate)] sorted."""
+    pts = []
+    q = "asset_address=%s&asset_symbol=%s" % (addr, urllib.request.quote(sym))
+    try:
+        hh = http(YZ + "/intrinsic-apy/history?" + q + "&days=30")
+        hh = hh.get("data", []) if isinstance(hh, dict) else hh
+        for r in hh:
+            if isinstance(r, dict) and r.get("exchange_rate"):
+                pts.append((r["day_start"] / 1000.0, r["exchange_rate"]))
+    except Exception as e:  # noqa: BLE001
+        print("nav history failed", sym, e, file=sys.stderr)
+    try:
+        for r in http(YZ + "/intrinsic-apy/intraday?" + q)["data"]:
+            if r.get("exchange_rate"):
+                pts.append((r["sampled_at"] / 1000.0, r["exchange_rate"]))
+    except Exception as e:  # noqa: BLE001
+        print("nav intraday failed", sym, e, file=sys.stderr)
+    return sorted(set(pts))
+
+
+def _interp(pts, ts):
+    import bisect
+    if not pts:
+        return None
+    i = bisect.bisect(pts, (ts, 1e18))
+    if i == 0:
+        return pts[0][1] if pts[0][0] - ts < 2 * 86400 else None
+    if i >= len(pts):
+        return pts[-1][1] if ts - pts[-1][0] < 2 * 86400 else None
+    (t0, a0), (t1, a1) = pts[i - 1], pts[i]
+    return a0 + (a1 - a0) * (ts - t0) / ((t1 - t0) or 1)
+
+
+def to_nav_basis(holds, hist, yz):
+    """Value every position at the issuer NAV (redeem value, no haircut). Falls back to the mark (and says so)
+    when no NAV exists or the NAV and the mark disagree by more than 3% (never silently trusted)."""
+    navs = {}
+    for h in holds:
+        a = (yz.get(h["id"]) or {}).get("supply_addr")
+        if a and h["sup"] not in navs:
+            navs[h["sup"]] = nav_series(a, h["sup"])
+    basis = {}
+    hist2 = []
+    for t, m in hist:
+        m2 = {}
+        for pid, x in m.items():
+            sym = pid.split("|")[2]
+            xr = _interp(navs.get(sym) or [], t.timestamp())
+            y = dict(x)
+            if xr and x["ca"] and x["cp"] and abs(xr / x["cp"] - 1) <= 0.03:
+                y["net"] = x["ca"] * xr - x["da"] * x["dp"]
+                y["nav"] = True
+            m2[pid] = y
+        hist2.append((t, m2))
+    holds2 = []
+    last = hist2[-1][1] if hist2 else {}
+    for h in holds:
+        g = dict(h)
+        x = last.get(h["id"])
+        if x and x.get("nav"):
+            xr = _interp(navs.get(h["sup"]) or [], NOW.timestamp()) or (x["net"] + x["da"] * x["dp"]) / x["ca"]
+            g["sup_usd"] = x["ca"] * xr
+            g["net"] = g["sup_usd"] - (h["bor_usd"] or 0.0)
+            basis[h["id"]] = "fund NAV"
+        else:
+            basis[h["id"]] = "market mark"
+        holds2.append(g)
+    return holds2, hist2, basis
+
+
 def main():
     MON.mkdir(parents=True, exist_ok=True)
     READINGS.mkdir(parents=True, exist_ok=True)
@@ -999,9 +1321,13 @@ def main():
         except Exception as e:  # noqa: BLE001
             print(fn.__name__, "failed:", e, file=sys.stderr)
     coins = fetch_coins(holds)
+    yz = fetch_yieldz(holds)
+    coins = coins_by_contract(holds, yz, coins)
     readings = load_readings()
     series = load_series()
     alerts = evaluate(holds, obs, coins, readings, series)
+    alerts += collateral_alerts(holds, coins, yz, series)
+    alerts.sort(key=lambda a: {"critical": 0, "warn": 1}[a["sev"]])
 
     keep = NOW - timedelta(days=35)
     series = [r for r in series if datetime.fromisoformat(r["ts"]) >= keep]
@@ -1011,13 +1337,19 @@ def main():
     series.append({"ts": NOW.isoformat(timespec="seconds"),
                    "obs": {k: rnd(v) for k, v in obs.items()},
                    "coins": {k: ({"price": v["price"], "mcap": v["mcap"]} if v else None) for k, v in coins.items()},
-                   "health": {h["id"]: h["health"] for h in holds if h.get("health")}})
+                   "health": {h["id"]: h["health"] for h in holds if h.get("health")},
+                   "dep": {k: round(v) for k, v in (yz.get("__dep__") or {}).items() if k in {h["sup"] for h in holds}}})
     with open(MON / "series.jsonl", "w") as fh:
         for r in series:
             fh.write(json.dumps(r, separators=(",", ":")) + "\n")
     json.dump({"ts": NOW.isoformat(timespec="seconds"), "alerts": alerts}, open(MON / "alerts.json", "w"), indent=1)
     hist = load_hist(days=15)
-    write_pages(holds, obs, coins, readings, alerts, snap_ts, hist, series)
+    holds_nav, hist_nav, basis = to_nav_basis(holds, hist, yz)
+    Yv = compute_yields(hist, holds, obs, readings)
+    dual = build_dual(holds, obs, yz, Yv, hist)
+    write_logs(holds, dual, obs, yz)
+    write_pages(holds_nav, obs, coins, readings, alerts, snap_ts, hist_nav, series, dual)
+    collateral_page(holds, coins, yz, series, snap_ts, (NOW - hist[-1][0]).total_seconds() / 3600.0 if hist else None)
     if "--no-notify" not in sys.argv:
         notify(alerts)
     print(f"monitor ok: {len(obs)}/{len(holds)} markets, {len(coins)} coins, {len(readings)} readings, {len(alerts)} alerts")
