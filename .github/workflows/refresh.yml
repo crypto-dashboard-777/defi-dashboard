@@ -61,7 +61,7 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add docs/index.html docs/history.html docs/monitor.html docs/value.html docs/returns.html docs/collateral.html docs/snapshots.html docs/snapshots.csv docs/markets.html outputs/monitor outputs/snapshots/ outputs/debank_positions_log.xlsx
+          git add monitor.html value.html returns.html collateral.html markets.html snapshots.html snapshots.csv docs/index.html docs/history.html docs/monitor.html docs/value.html docs/returns.html docs/collateral.html docs/snapshots.html docs/snapshots.csv docs/markets.html outputs/monitor outputs/snapshots/ outputs/debank_positions_log.xlsx
           git diff --staged --quiet || git commit -m "refresh: $(date -u '+%Y-%m-%d %H:%M UTC')"
           git fetch origin main
           git rebase origin/main

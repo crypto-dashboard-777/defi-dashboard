@@ -1853,6 +1853,13 @@ def main():
     write_pages(holds_nav, obs, coins, readings, alerts, snap_ts, hist_nav, series, dual, mx, holds_all, div)
     snapshots_page(holds_nav, hist_nav, snap_ts, (NOW - hist[-1][0]).total_seconds() / 3600.0 if hist else None)
     collateral_page(holds, coins, yz, series, snap_ts, (NOW - hist[-1][0]).total_seconds() / 3600.0 if hist else None, aum)
+    # GitHub Pages serves the repo root, so publish copies there too
+    import shutil
+    for _f in ("monitor.html", "value.html", "returns.html", "collateral.html", "markets.html", "snapshots.html", "snapshots.csv"):
+        try:
+            shutil.copy(ROOT / "docs" / _f, ROOT / _f)
+        except Exception as e:  # noqa: BLE001
+            print("publish copy failed", _f, e, file=sys.stderr)
     if "--no-notify" not in sys.argv:
         notify(alerts)
     print(f"monitor ok: {len(obs)}/{len(holds)} markets, {len(coins)} coins, {len(readings)} readings, {len(alerts)} alerts")
