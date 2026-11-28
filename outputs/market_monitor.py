@@ -901,7 +901,7 @@ def _val_at(hist, pid, hrs):
     return x["net"] if x else None
 
 
-def write_pages(holds, obs, coins, readings, alerts, snap_ts, hist, series, dual=None):
+def write_pages(holds, obs, coins, readings, alerts, snap_ts, hist, series, dual=None, mx=''):
     dual = dual or {}
     e = html.escape
     docs = ROOT / "docs"
@@ -938,9 +938,7 @@ def write_pages(holds, obs, coins, readings, alerts, snap_ts, hist, series, dual
         rows.append(f'<tr><td>{e(h["protocol"])} {e(h["chain"])}<div class="mut s">{e(str(h["sup"]))} / {e(str(h["bor"] or "-"))}</div></td>'
                     f'<td>{_usd(h["net"])}</td><td>{_pc(d24, 2)}</td><td class="{hc}">{hf if hf else "-"}</td><td>{y["L"]:.1f}x</td>'
                     f'<td>{_pc(y["roe_now"], 1)}</td><td>{fp(o.get("borrow_apy"))}</td><td>{fp(o.get("utilization"), 0)}</td></tr>')
-    ov = (tiles + f'<h2>Alerts</h2><ul class="alerts">{arows}</ul>'
-          f'<h2>Positions</h2><div class="tblw"><table><tr><th>Position</th><th>Net value</th><th>24h</th><th>Health</th><th>Leverage</th><th>Net APY now</th><th>Borrow APY</th><th>Util</th></tr>{"".join(rows)}</table></div>'
-          f'<p class="note">Net APY = leverage × collateral yield − (leverage − 1) × borrow APY. Details on the Returns page.</p>')
+    ov = tiles + f'<h2>Alerts</h2><ul class="alerts">{arows}</ul>' + mx
     (docs / "monitor.html").write_text(_page("monitor.html", "Overview", ov, snap_ts, age_h))
 
     # ---- Value over time
@@ -1071,6 +1069,7 @@ def fetch_yieldz(holds):
         if proto == "aave_v3":
             bm = [m for m in mk if m["protocol"] == proto and m["chain_name"] == ch and (m["loan_asset"] or {}).get("symbol") == h["bor"]]
             if bm:
+                o["market_id"], o["chain_id"], o["proto"] = str(bm[0]["id"]), bm[0]["chain_id"], proto
                 o["borrow_apy"] = bm[0]["borrow_apy"] / 100.0
                 o["util"] = bm[0]["utilization"]
                 o["liquidity_usd"] = bm[0]["liquidity_usd"]
@@ -1085,7 +1084,7 @@ def fetch_yieldz(holds):
             o["market_supply_apy"] = m["supply_apy"] / 100.0
             o["util"] = m["utilization"]
             o["liquidity_usd"] = m["liquidity_usd"]
-            o["market_id"] = str(m["id"])
+            o["market_id"], o["chain_id"], o["proto"] = str(m["id"]), m["chain_id"], proto
             sup_addr = m["collateral_asset"]["address"]
             ci = (m.get("protocol_data") or {}).get("collateral_intrinsic_apy_percent")
             if ci is not None:
@@ -1273,6 +1272,9 @@ def _interp(pts, ts):
     return a0 + (a1 - a0) * (ts - t0) / ((t1 - t0) or 1)
 
 
+STABLE_DEBT = {"USDC", "USDT", "USDT0", "GHO", "PYUSD", "RLUSD", "crvUSD", "USDe", "DAI", "USDS", "frxUSD", "AUSD"}
+
+
 def to_nav_basis(holds, hist, yz):
     """Value every position at the issuer NAV (redeem value, no haircut). Falls back to the mark (and says so)
     when no NAV exists or the NAV and the mark disagree by more than 3% (never silently trusted)."""
@@ -1289,8 +1291,12 @@ def to_nav_basis(holds, hist, yz):
             sym = pid.split("|")[2]
             xr = _interp(navs.get(sym) or [], t.timestamp())
             y = dict(x)
+            bsym = pid.split("|")[3]
+            par = bsym in STABLE_DEBT and abs((x["dp"] or 1.0) - 1.0) <= 0.0015  # at or above 0.9985 -> par ($1); below that -> market price
+            debt_v = x["da"] * (1.0 if par else x["dp"])
+            y["debt"] = debt_v
             if xr and x["ca"] and x["cp"] and abs(xr / x["cp"] - 1) <= 0.03:
-                y["net"] = x["ca"] * xr - x["da"] * x["dp"]
+                y["net"] = x["ca"] * xr - debt_v
                 y["nav"] = True
             m2[pid] = y
         hist2.append((t, m2))
@@ -1302,12 +1308,111 @@ def to_nav_basis(holds, hist, yz):
         if x and x.get("nav"):
             xr = _interp(navs.get(h["sup"]) or [], NOW.timestamp()) or (x["net"] + x["da"] * x["dp"]) / x["ca"]
             g["sup_usd"] = x["ca"] * xr
-            g["net"] = g["sup_usd"] - (h["bor_usd"] or 0.0)
+            bsym = h["bor"] or ""
+            g["bor_usd"] = x["debt"]
+            g["net"] = g["sup_usd"] - g["bor_usd"]
             basis[h["id"]] = "fund NAV"
         else:
             basis[h["id"]] = "market mark"
         holds2.append(g)
     return holds2, hist2, basis
+
+
+# ================================================================= APY history + time matrix
+def _unwrap(r):
+    return r.get("data", []) if isinstance(r, dict) else (r or [])
+
+
+def apy_histories(holds, yz):
+    """{id: {"sup": [(ts, apy)], "bor": [(ts, apy)]}} (fractions) from yieldz history; empty where yieldz has none."""
+    out = {}
+    for h in holds:
+        z = yz.get(h["id"]) or {}
+        sup, bor = [], []
+        addr = z.get("supply_addr")
+        if addr:
+            q = "asset_address=%s&asset_symbol=%s" % (addr, urllib.request.quote(h["sup"]))
+            for url, key in ((YZ + "/intrinsic-apy/history?" + q + "&days=30", "day_start"), (YZ + "/intrinsic-apy/intraday?" + q, "sampled_at")):
+                try:
+                    for r in _unwrap(http(url)):
+                        if r.get(key) and r.get("intrinsic_apy") is not None:
+                            sup.append((r[key] / 1000.0, (r["intrinsic_apy"] + (r.get("reward_apy") or 0) * 0) / 100.0))
+                except Exception:  # noqa: BLE001
+                    pass
+        if z.get("market_id") and h.get("bor"):
+            base = f"{YZ}/markets/{z['chain_id']}/{z['market_id']}"
+            for url, key in ((base + "/apy-history?days=30&protocol=" + z["proto"], "day_start"), (base + "/apy-intraday?protocol=" + z["proto"], "sampled_at")):
+                try:
+                    for r in _unwrap(http(url)):
+                        if r.get(key) and r.get("borrow_intrinsic_apy") is not None:
+                            bor.append((r[key] / 1000.0, r["borrow_intrinsic_apy"] / 100.0))
+                except Exception:  # noqa: BLE001
+                    pass
+        out[h["id"]] = {"sup": sorted(set(sup)), "bor": sorted(set(bor))}
+    return out
+
+
+MATRIX_OFFSETS = [0, 12, 24, 36, 48, 72, 168, 336]
+
+
+def matrix_data(holds, hist, yz, apyh):
+    """Per position and time offset: value (fund NAV), supply APY, borrow APY, net APY."""
+    rows = []
+    T0 = hist[-1][0] if hist else NOW
+    for h in holds:
+        z = yz.get(h["id"]) or {}
+        ah = apyh.get(h["id"]) or {"sup": [], "bor": []}
+        cells = {}
+        for off in MATRIX_OFFSETS:
+            t = T0 - timedelta(hours=off)
+            s = _at(hist, t) if off else hist[-1]
+            x = s[1].get(h["id"]) if s else None
+            if off == 0:
+                val, L = h["net"], (h["sup_usd"] / h["net"] if h.get("net") else 1.0)
+                sup, bor = z.get("supply_apy"), (z.get("borrow_apy") if h.get("bor") else 0.0)
+            else:
+                val = x["net"] if x else None
+                debt = x.get("debt", (x.get("da", 0) * x.get("dp", 1))) if x else None
+                L = ((x["net"] + debt) / x["net"]) if x and x["net"] else None
+                ts = t.timestamp()
+                sup = _interp(ah["sup"], ts)
+                bor = _interp(ah["bor"], ts) if h.get("bor") else 0.0
+            net = None if (L is None or sup is None or bor is None) else L * sup - (L - 1) * bor
+            cells[off] = {"val": val, "sup": sup, "bor": bor, "net": net}
+        rows.append((h, cells))
+    return rows
+
+
+def matrix_html(rows):
+    e = html.escape
+    hdr = "".join("<th>" + ("Now" if o == 0 else ("%dh ago" % o if o < 168 else ("7d ago" if o == 168 else "14d ago"))) + "</th>" for o in MATRIX_OFFSETS)
+    body = []
+    tot = {o: 0.0 for o in MATRIX_OFFSETS}
+    totn = {o: 0 for o in MATRIX_OFFSETS}
+    for h, cells in rows:
+        tds = ""
+        for o in MATRIX_OFFSETS:
+            c = cells[o]
+            if c["val"] is not None:
+                tot[o] += c["val"]
+                totn[o] += 1
+            if c["net"] is None:
+                apy = '<div class="mut">APY n/a</div>'
+            else:
+                cls = "up" if c["net"] >= 0 else "dn"
+                apy = '<div class="%s"><b>%+.1f%%</b></div>' % (cls, c["net"] * 100)
+            sb = ""
+            if c["sup"] is not None or c["bor"] is not None:
+                sv = "-" if c["sup"] is None else "%.2f" % (c["sup"] * 100)
+                bv = "-" if c["bor"] is None else "%.2f" % (c["bor"] * 100)
+                sb = '<div class="s mut">S %s · B %s</div>' % (sv, bv)
+            tds += "<td><div>" + _usd(c["val"]) + "</div>" + apy + sb + "</td>"
+        body.append('<tr><td>%s %s<div class="mut s">%s / %s</div></td>%s</tr>' % (e(h["protocol"]), e(h["chain"]), e(str(h["sup"])), e(str(h["bor"] or "-")), tds))
+    trow = "".join("<td><b>%s</b></td>" % (_usd(tot[o]) if totn[o] == len(rows) else "-") for o in MATRIX_OFFSETS)
+    return ('<h2>Value and net APY, now and in the past</h2><div class="tblw"><table><tr><th>Position</th>%s</tr>%s<tr><td><b>Total</b></td>%s</tr></table></div>'
+            '<p class="note">Each cell: net value at fund NAV (stablecoin debt valued at $1 while at or above $0.9985; below that it uses its market price), net APY at that time = leverage × supply APY − (leverage − 1) × borrow APY, '
+            'and the supply (S) and borrow (B) APY used. APY history is yieldz.io (daily averages beyond the last day); our own per-source log starts today. '
+            'Euler and a few others have no yieldz history, so past APY shows n/a.</p>') % (hdr, "".join(body), trow)
 
 
 def main():
@@ -1348,7 +1453,9 @@ def main():
     Yv = compute_yields(hist, holds, obs, readings)
     dual = build_dual(holds, obs, yz, Yv, hist)
     write_logs(holds, dual, obs, yz)
-    write_pages(holds_nav, obs, coins, readings, alerts, snap_ts, hist_nav, series, dual)
+    apyh = apy_histories(holds, yz)
+    mx = matrix_html(matrix_data(holds_nav, hist_nav, yz, apyh))
+    write_pages(holds_nav, obs, coins, readings, alerts, snap_ts, hist_nav, series, dual, mx)
     collateral_page(holds, coins, yz, series, snap_ts, (NOW - hist[-1][0]).total_seconds() / 3600.0 if hist else None)
     if "--no-notify" not in sys.argv:
         notify(alerts)
