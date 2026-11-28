@@ -49,6 +49,16 @@ Field names are fixed: `apy`, `nav`, `market_price`, `nav_vs_market_pct`, `tvl_u
 `utilization`, `health`, `ltv`, `liq_ltv`, `available_liquidity`, `borrowable_usd`,
 `days_to_maturity`, `pt_price`, `liquidity_usd`. Use percent numbers for APY/utilization (5.12 = 5.12%).
 
+## Watch-only wallet readings (position-level, from the real UIs)
+Use watch-only / view-address mode (no connection, no signing) with the PUBLIC addresses:
+EVM `0xe16be042f9433779909a972669be3a2003956348`, Solana `36RwE5mMFqZhkMrC445AYXSQpj8xDtRLC3QfnNx18e1F`.
+For each position the UI shows, record `health`, `ltv`, `liq_ltv`, `net_apy`, `roe`, `borrow_apy`,
+`supply_apy`, `net_value_usd`, `debt_usd`, `collateral_usd`. Keys: `pos:aave-eth-mglobal-rlusd`,
+`pos:aave-mantle-syrupusdt-gho`, `pos:aave-monad-syrupusdc-usdt0`, `pos:aave-plasma-susde-usdt0`,
+`pos:fluid-eth-reusd-gho`, `pos:fluid-plasma-susdai-gho`, `pos:euler-monad-yzprime-usdc`,
+`pos:morpho-eth-pt-reusd-usdc`, `pos:morpho-eth-prime-pyusd`, `pos:morpho-eth-mf-one-usdc`,
+`pos:curve-eth-sfrxusd-crvusd`, `pos:kamino-sol-onyc-usdc`, `pos:loopscale-sol` (if any).
+
 ## Hard rules
 - Read only. No transactions, no signatures, no approvals, no deposits.
 - Real wallet seed phrases and keys never go on this machine.
