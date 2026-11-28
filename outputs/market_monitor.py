@@ -690,6 +690,304 @@ ul{{padding-left:18px}}li.crit,.crit{{color:var(--crit)}}.ok{{color:var(--ok)}}.
     (ROOT / "docs" / "monitor.html").write_text(page)
 
 
+# ================================================================= v2: yields + pages
+import math
+
+RET_WINDOWS = [6, 12, 18, 24, 72, 168, 336]       # hours, for realized borrow APR / net APY
+VAL_POINTS = [0, 6, 12, 18, 24, 48, 72, 168, 336]  # hours ago, for value table
+
+
+def _indices(hist, pid):
+    """Flow-adjusted log indices for collateral growth and debt growth."""
+    rows = [(t, x[pid]) for t, x in hist if pid in x]
+    if len(rows) < 3:
+        return None
+    T, C, D = [rows[0][0]], [0.0], [0.0]
+    ci = di = 0.0
+    for (t0, x0), (t1, x1) in zip(rows, rows[1:]):
+        fc = bool(x0["ca"]) and abs(x1["ca"] / x0["ca"] - 1) > 0.003
+        fd = bool(x0["da"]) and abs(x1["da"] / x0["da"] - 1) > 0.003
+        if x0["cp"] and x1["cp"]:
+            ci += math.log(x1["cp"] / x0["cp"])
+        if not fc and x0["ca"] and x1["ca"]:
+            ci += math.log(x1["ca"] / x0["ca"])
+        if not fd and x0["da"] and x1["da"]:
+            di += math.log(x1["da"] / x0["da"])
+        T.append(t1)
+        C.append(ci)
+        D.append(di)
+    return T, C, D
+
+
+def _slope_per_year(T, V):
+    n = len(T)
+    if n < 3:
+        return None
+    t0 = T[0]
+    xs = [(t - t0).total_seconds() / 3600.0 for t in T]
+    mx, my = sum(xs) / n, sum(V) / n
+    den = sum((x - mx) ** 2 for x in xs)
+    if den == 0:
+        return None
+    return (sum((x - mx) * (y - my) for x, y in zip(xs, V)) / den) * 8760.0
+
+
+def _apy(lograte):
+    return None if lograte is None else math.exp(lograte) - 1
+
+
+def load_manual():
+    """outputs/monitor/yields_manual.json: {"syrupUSDT": {"apy": 4.8, "asof": "2026-11-28"}} typed by hand
+    from the fund page; used until a fresh Grokbot reading exists."""
+    pth = MON / "yields_manual.json"
+    try:
+        return json.load(open(pth))
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def compute_yields(hist, holds, obs, readings):
+    out = {}
+    for h in holds:
+        pid = h["id"]
+        idx = _indices(hist, pid)
+        net, sup = h.get("net") or 0, h.get("sup_usd") or 0
+        L = (sup / net) if net > 0 and h.get("bor") else 1.0
+        r = {"L": L, "cy": None, "cy_src": None, "by_live": (obs.get(pid) or {}).get("borrow_apy"), "by_win": {}, "roe_win": {}}
+        if idx:
+            T, C, D = idx
+            end = T[-1]
+            # collateral yield: regression over the last 14d (needs >= 2d of data)
+            sel = [i for i, t in enumerate(T) if (end - t).total_seconds() <= 14 * 86400]
+            if sel and (T[sel[-1]] - T[sel[0]]).total_seconds() >= 2 * 86400:
+                sl = _slope_per_year([T[i] for i in sel], [C[i] for i in sel])
+                r["cy"], r["cy_src"] = _apy(sl), "implied 14d"
+            # realized borrow APR per window (debt amount accrual, exact)
+            for w in RET_WINDOWS:
+                tgt = end - timedelta(hours=w)
+                j = min(range(len(T)), key=lambda k: abs((T[k] - tgt).total_seconds()))
+                span = (end - T[j]).total_seconds() / 3600.0
+                if h.get("bor") and span >= w * 0.7 and abs((T[j] - tgt).total_seconds()) <= max(1.5, 0.25 * w) * 3600:
+                    r["by_win"][w] = _apy((D[-1] - D[j]) / span * 8760.0)
+        # Grokbot / fund-page yield overrides the implied one when fresh
+        rd = readings.get("yield:" + str(h.get("sup"))) or readings.get("pendle:" + str(h.get("sup")))
+        if rd:
+            _v = rd.get("values") or {}
+            a = f(_v.get("apy")) if f(_v.get("apy")) is not None else f(_v.get("implied_apy"))
+            try:
+                age = (NOW - datetime.fromisoformat(rd["ts"].replace("Z", "+00:00"))).total_seconds() / 3600
+            except Exception:  # noqa: BLE001
+                age = 99
+            if a is not None and age <= READING_STALE_H:
+                r["cy"], r["cy_src"] = a / 100.0, "fund page"
+        man = load_manual().get(str(h.get("sup")))
+        if man and r["cy_src"] != "fund page":
+            r["cy"], r["cy_src"] = f(man.get("apy")) / 100.0, "manual " + str(man.get("asof", ""))
+        cy = r["cy"]
+        by_now = r["by_live"] if r["by_live"] is not None else (r["by_win"].get(24) or r["by_win"].get(6))
+        r["by_now"] = by_now if h.get("bor") else 0.0
+        if cy is not None and r["by_now"] is not None:
+            r["roe_now"] = L * cy - (L - 1) * r["by_now"]
+            r["spread"] = cy - r["by_now"] if h.get("bor") else cy
+        else:
+            r["roe_now"] = r["spread"] = None
+        for w, byw in r["by_win"].items():
+            r["roe_win"][w] = (L * cy - (L - 1) * byw) if (cy is not None and byw is not None) else None
+        out[pid] = r
+    return out
+
+
+# ---- html helpers
+CSS = """
+:root{--bg:#0a0f1a;--card:#111a2b;--fg:#e8eef7;--mut:#8da0b8;--line:#1e2b42;--up:#34d399;--dn:#f87171;--warn:#fbbf24;--acc:#60a5fa}
+@media (prefers-color-scheme: light){:root{--bg:#f4f6fa;--card:#fff;--fg:#14202e;--mut:#5d6e82;--line:#dfe5ee;--up:#059669;--dn:#dc2626;--warn:#b45309;--acc:#2563eb}}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--fg);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0}
+.wrap{max-width:1180px;margin:auto;padding:0 16px 40px}
+nav{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:5;margin-bottom:18px}
+nav .wrap{display:flex;gap:6px;align-items:center;padding-top:10px;padding-bottom:10px;overflow-x:auto}
+nav b{margin-right:12px;white-space:nowrap}nav a{color:var(--mut);text-decoration:none;padding:6px 12px;border-radius:8px;white-space:nowrap}
+nav a.on{background:var(--card);color:var(--fg);border:1px solid var(--line)}
+h1{font-size:22px;margin:4px 0 2px}h2{font-size:15px;margin:26px 0 10px}.sub{color:var(--mut);margin:0 0 16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.tile,.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.tile .k{color:var(--mut);font-size:12px}.tile .v{font-size:22px;font-weight:650;margin-top:2px;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.tblw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{color:var(--mut);font-weight:500;font-size:12px;text-align:right;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+tr:last-child td{border-bottom:0}th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
+.mut{color:var(--mut)}.up{color:var(--up)}.dn{color:var(--dn)}.warn{color:var(--warn)}.s{font-size:11px}
+.chip{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;border:1px solid var(--line)}
+.chip.crit{color:var(--dn);border-color:var(--dn)}.chip.warn{color:var(--warn);border-color:var(--warn)}
+.alerts{list-style:none;padding:0;margin:0;display:grid;gap:6px}.alerts li{padding:9px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.alerts li.crit{border-left:3px solid var(--dn)}.alerts li.warn{border-left:3px solid var(--warn)}.alerts li.ok{border-left:3px solid var(--up)}
+.note{color:var(--mut);font-size:12px;margin:8px 2px}
+"""
+PAGES = [("monitor.html", "Overview"), ("value.html", "Value over time"), ("returns.html", "Returns"), ("markets.html", "Markets")]
+
+
+def _page(fname, title, body, snap_ts, age_h):
+    e = html.escape
+    nav = "".join(f'<a class="{"on" if f_ == fname else ""}" href="{f_}">{t}</a>' for f_, t in PAGES)
+    stale = f' · <span class="warn">snapshot {age_h:.1f}h old</span>' if age_h and age_h > 1.5 else ""
+    return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            f'<title>{e(title)} · DeFi Monitor</title><style>{CSS}</style></head><body><nav><div class="wrap"><b>DeFi Monitor</b>{nav}</div></nav>'
+            f'<div class="wrap"><h1>{e(title)}</h1><p class="sub">Updated {NOW.strftime("%Y-%m-%d %H:%M UTC")} · holdings from snapshot {e(snap_ts)}{stale}</p>{body}</div></body></html>')
+
+
+def _usd(x):
+    return "-" if x is None else (f"-${abs(x):,.0f}" if x < 0 else f"${x:,.0f}")
+
+
+def _pc(x, d=1, sign=True):
+    if x is None:
+        return '<span class="mut">-</span>'
+    c = "up" if x >= 0 else "dn"
+    return f'<span class="{c}">{x*100:{"+" if sign else ""}.{d}f}%</span>'
+
+
+def _chart(series_pts, w=300, h=70, label=True):
+    """series_pts: [(datetime, value)] -> inline SVG area/line chart with min/max labels."""
+    pts = [(t, v) for t, v in series_pts if v is not None]
+    if len(pts) < 2:
+        return '<div class="mut s">not enough history</div>'
+    t0, t1 = pts[0][0], pts[-1][0]
+    span = max((t1 - t0).total_seconds(), 1)
+    lo, hi = min(v for _, v in pts), max(v for _, v in pts)
+    rng = (hi - lo) or max(abs(hi) * 0.001, 1.0)
+    X = lambda t: 2 + (t - t0).total_seconds() / span * (w - 4)
+    Y = lambda v: h - 4 - (v - lo) / rng * (h - 10)
+    line = " ".join(f"{X(t):.1f},{Y(v):.1f}" for t, v in pts)
+    col = "var(--up)" if pts[-1][1] >= pts[0][1] else "var(--dn)"
+    area = f"{X(pts[0][0]):.1f},{h-2} {line} {X(pts[-1][0]):.1f},{h-2}"
+    lab = (f'<text x="3" y="10" font-size="10" fill="var(--mut)">{_usd(hi)}</text>'
+           f'<text x="3" y="{h-5}" font-size="10" fill="var(--mut)">{_usd(lo)}</text>') if label else ""
+    return (f'<svg width="100%" viewBox="0 0 {w} {h}" preserveAspectRatio="none" style="display:block">'
+            f'<polygon points="{area}" fill="{col}" opacity=".12"/><polyline points="{line}" fill="none" stroke="{col}" stroke-width="1.6" vector-effect="non-scaling-stroke"/>{lab}</svg>')
+
+
+def _val_at(hist, pid, hrs):
+    if not hist:
+        return None
+    s = _at(hist, hist[-1][0] - timedelta(hours=hrs))
+    x = s[1].get(pid) if s else None
+    return x["net"] if x else None
+
+
+def write_pages(holds, obs, coins, readings, alerts, snap_ts, hist, series):
+    e = html.escape
+    docs = ROOT / "docs"
+    age_h = (NOW - hist[-1][0]).total_seconds() / 3600.0 if hist else None
+    Y = compute_yields(hist, holds, obs, readings)
+    ids = [h["id"] for h in holds]
+
+    # ---- totals over time
+    def tot_at(hrs):
+        vals = [_val_at(hist, i, hrs) for i in ids]
+        return sum(v for v in vals if v is not None) if all(v is not None for v in vals) else None
+    tot_now = sum(h["net"] or 0 for h in holds)
+    tot_series = [(t, sum(m[i]["net"] for i in ids if i in m)) for t, m in hist if all(i in m for i in ids)]
+    d = lambda hrs: (tot_now / tot_at(hrs) - 1) if tot_at(hrs) else None
+    wsum = sum((h["net"] or 0) for h in holds if Y[h["id"]]["roe_now"] is not None)
+    w_roe = (sum((h["net"] or 0) * Y[h["id"]]["roe_now"] for h in holds if Y[h["id"]]["roe_now"] is not None) / wsum) if wsum else None
+    ncrit = sum(1 for a in alerts if a["sev"] == "critical")
+    nwarn = sum(1 for a in alerts if a["sev"] == "warn")
+    tiles = (f'<div class="tiles">'
+             f'<div class="tile"><div class="k">Total net value</div><div class="v">{_usd(tot_now)}</div></div>'
+             f'<div class="tile"><div class="k">24h change</div><div class="v">{_pc(d(24), 2)}</div></div>'
+             f'<div class="tile"><div class="k">7d change</div><div class="v">{_pc(d(168), 2)}</div></div>'
+             f'<div class="tile"><div class="k">Net APY now (weighted)</div><div class="v">{_pc(w_roe, 1)}</div></div>'
+             f'<div class="tile"><div class="k">Alerts</div><div class="v"><span class="dn">{ncrit}</span> <span class="mut">/</span> <span class="warn">{nwarn}</span></div></div></div>')
+    arows = "".join(f'<li class="{a["sev"]}">{e(a["msg"])}</li>' for a in alerts) or '<li class="ok">No active alerts</li>'
+
+    # ---- Overview
+    rows = []
+    for h in holds:
+        y, o = Y[h["id"]], obs.get(h["id"], {})
+        hf = h.get("health")
+        hc = "dn" if hf and hf < HF_CRIT else "warn" if hf and hf < HF_WARN else ""
+        d24 = (h["net"] / _val_at(hist, h["id"], 24) - 1) if _val_at(hist, h["id"], 24) else None
+        rows.append(f'<tr><td>{e(h["protocol"])} {e(h["chain"])}<div class="mut s">{e(str(h["sup"]))} / {e(str(h["bor"] or "-"))}</div></td>'
+                    f'<td>{_usd(h["net"])}</td><td>{_pc(d24, 2)}</td><td class="{hc}">{hf if hf else "-"}</td><td>{y["L"]:.1f}x</td>'
+                    f'<td>{_pc(y["roe_now"], 1)}</td><td>{fp(o.get("borrow_apy"))}</td><td>{fp(o.get("utilization"), 0)}</td></tr>')
+    ov = (tiles + f'<h2>Alerts</h2><ul class="alerts">{arows}</ul>'
+          f'<h2>Positions</h2><div class="tblw"><table><tr><th>Position</th><th>Net value</th><th>24h</th><th>Health</th><th>Leverage</th><th>Net APY now</th><th>Borrow APY</th><th>Util</th></tr>{"".join(rows)}</table></div>'
+          f'<p class="note">Net APY = leverage × collateral yield − (leverage − 1) × borrow APY. Details on the Returns page.</p>')
+    (docs / "monitor.html").write_text(_page("monitor.html", "Overview", ov, snap_ts, age_h))
+
+    # ---- Value over time
+    cards = []
+    for h in holds:
+        pts = [(t, m[h["id"]]["net"]) for t, m in hist if h["id"] in m]
+        cards.append(f'<div class="card"><div style="display:flex;justify-content:space-between"><b>{e(h["protocol"])} {e(h["chain"])}</b><b>{_usd(h["net"])}</b></div>'
+                     f'<div class="mut s" style="margin-bottom:6px">{e(str(h["sup"]))} / {e(str(h["bor"] or "-"))} · 14d {_pc((h["net"]/pts[0][1]-1) if pts and pts[0][1] else None, 2)}</div>{_chart(pts, h=64)}</div>')
+    hdr = "".join(f"<th>{'Now' if p == 0 else (str(p)+'h ago' if p < 168 else ('7d ago' if p == 168 else '14d ago'))}</th>" for p in VAL_POINTS)
+    vrows = []
+    for h in holds:
+        cells = []
+        for p in VAL_POINTS:
+            v = _val_at(hist, h["id"], p) if p else h["net"]
+            chg = "" if p == 0 or not v else f'<div class="s">{_pc(h["net"] / v - 1, 2)}</div>'
+            cells.append(f"<td>{_usd(v)}{chg}</td>")
+        vrows.append(f'<tr><td>{e(h["protocol"])} {e(h["chain"])}<div class="mut s">{e(str(h["sup"]))} / {e(str(h["bor"] or "-"))}</div></td>{"".join(cells)}</tr>')
+    tcells = []
+    for p in VAL_POINTS:
+        tv = tot_now if p == 0 else tot_at(p)
+        chg = "" if p == 0 or not tv else '<div class="s">' + _pc(tot_now / tv - 1, 2) + "</div>"
+        tcells.append(f"<td><b>{_usd(tv)}</b>{chg}</td>")
+    trow = "".join(tcells)
+    val = (f'<div class="card"><b>Total net value, 14 days</b>{_chart(tot_series, w=1000, h=130)}</div>'
+           f'<h2>Each position</h2><div class="grid">{"".join(cards)}</div>'
+           f'<h2>Value at each point in time</h2><div class="tblw"><table><tr><th>Position</th>{hdr}</tr>{"".join(vrows)}<tr><td><b>Total</b></td>{trow}</tr></table></div>'
+           f'<p class="note">Net value = collateral minus debt, from portfolio snapshots. Percent is the change from that time to now and includes deposits or withdrawals. A dash means no snapshot near that time.</p>')
+    (docs / "value.html").write_text(_page("value.html", "Value over time", val, snap_ts, age_h))
+
+    # ---- Returns
+    wh = "".join(f"<th>{w}h</th>" if w < 72 else f"<th>{w//24}d</th>" for w in RET_WINDOWS)
+    rrows = []
+    for h in holds:
+        y = Y[h["id"]]
+        src = f'<div class="mut s">{y["cy_src"] or "no collateral yield yet"}</div>'
+        dash = '<span class="mut">-</span>'
+        bw = "".join("<td>" + (_pc(y["by_win"].get(w), 1, False) if h.get("bor") else dash) + "</td>" for w in RET_WINDOWS)
+        nw = "".join(f"<td>{_pc(y['roe_win'].get(w), 1)}</td>" for w in RET_WINDOWS)
+        rrows.append((h, y, src, bw, nw))
+    top = "".join(f'<tr><td>{e(h["protocol"])} {e(h["chain"])}<div class="mut s">{e(str(h["sup"]))} / {e(str(h["bor"] or "-"))}</div></td>'
+                  f'<td>{y["L"]:.2f}x</td><td>{_pc(y["cy"], 2, False)}{src}</td><td>{_pc(y["by_now"], 2, False) if h.get("bor") else "-"}</td>'
+                  f'<td>{_pc(y["spread"], 2)}</td><td><b>{_pc(y["roe_now"], 1)}</b></td></tr>' for h, y, src, bw, nw in rrows)
+    t_borrow = "".join(f'<tr><td>{e(h["protocol"])} {e(h["chain"])}<div class="mut s">{e(str(h["sup"]))} / {e(str(h["bor"] or "-"))}</div></td>{bw}</tr>' for h, y, src, bw, nw in rrows if h.get("bor"))
+    t_net = "".join(f'<tr><td>{e(h["protocol"])} {e(h["chain"])}<div class="mut s">{e(str(h["sup"]))} / {e(str(h["bor"] or "-"))}</div></td>{nw}</tr>' for h, y, src, bw, nw in rrows)
+    ret = (f'<h2>Net APY now</h2><div class="tblw"><table><tr><th>Position</th><th>Leverage</th><th>Collateral yield</th><th>Borrow APY (live)</th><th>Spread</th><th>Net APY (ROE)</th></tr>{top}</table></div>'
+           f'<p class="note">Net APY = leverage × collateral yield − (leverage − 1) × borrow APY. Collateral yield comes from the fund page (Grokbot) when available; otherwise it is the smoothed 14-day price trend of the collateral token ("implied"), which can lag a token whose price updates by oracle.</p>'
+           f'<h2>Realized borrow APR, trailing</h2><div class="tblw"><table><tr><th>Position</th>{wh}</tr>{t_borrow}</table></div>'
+           f'<p class="note">Measured from how fast your debt amount grew over each window (exact, no price noise). Deposits and repayments are excluded.</p>'
+           f'<h2>Net APY at each window</h2><div class="tblw"><table><tr><th>Position</th>{wh}</tr>{t_net}</table></div>'
+           f'<p class="note">Same formula using that window\'s realized borrow APR and the current collateral yield and leverage.</p>')
+    (docs / "returns.html").write_text(_page("returns.html", "Returns", ret, snap_ts, age_h))
+
+    # ---- Markets
+    mrows = []
+    for h in holds:
+        o = obs.get(h["id"], {})
+        mrows.append(f'<tr><td>{e(h["protocol"])} {e(h["chain"])}<div class="mut s">{e(str(h["sup"]))} / {e(str(h["bor"] or "-"))}</div></td>'
+                     f'<td>{fp(o.get("borrow_apy"))}</td><td>{fp(o.get("supply_apy"))}</td><td>{fp(o.get("utilization"), 1)}</td>'
+                     f'<td>{fm(o.get("liquidity_usd"))}</td><td>{fm(o.get("market_supply_usd"))}</td><td class="mut">{e(o.get("market", "-"))}</td></tr>')
+    crows = []
+    for sy, c in sorted(coins.items()):
+        if c:
+            crows.append(f'<tr><td>{e(sy)}</td><td>${c["price"]:.4f}</td><td>{fm(c["mcap"])}</td><td>{_pc((c["ch24"] or 0)/100, 2)}</td><td>{_pc((c["ch7d"] or 0)/100, 2)}</td></tr>')
+        else:
+            crows.append(f'<tr><td>{e(sy)}</td><td colspan="4" class="mut">not on CoinGecko</td></tr>')
+    rd = "".join(f'<tr><td>{e(k)}</td><td>{e(r.get("ts", ""))}</td><td class="mut" style="white-space:normal;text-align:left">{e(json.dumps(r.get("values", {})))}</td></tr>'
+                 for k, r in sorted(readings.items())) or '<tr><td colspan="3" class="mut">No Grokbot readings yet</td></tr>'
+    mk = (f'<h2>Lending markets</h2><div class="tblw"><table><tr><th>Position</th><th>Borrow APY</th><th>Supply APY</th><th>Utilization</th><th>Available liquidity</th><th>Market deposits</th><th>Market</th></tr>{"".join(mrows)}</table></div>'
+          f'<h2>Coins</h2><div class="tblw"><table><tr><th>Asset</th><th>Price</th><th>Market cap</th><th>24h</th><th>7d</th></tr>{"".join(crows)}</table></div>'
+          f'<h2>Grokbot readings</h2><div class="tblw"><table><tr><th>Key</th><th>Time</th><th>Values</th></tr>{rd}</table></div>')
+    (docs / "markets.html").write_text(_page("markets.html", "Markets", mk, snap_ts, age_h))
+    return Y
+
+
 def main():
     MON.mkdir(parents=True, exist_ok=True)
     READINGS.mkdir(parents=True, exist_ok=True)
@@ -718,7 +1016,8 @@ def main():
         for r in series:
             fh.write(json.dumps(r, separators=(",", ":")) + "\n")
     json.dump({"ts": NOW.isoformat(timespec="seconds"), "alerts": alerts}, open(MON / "alerts.json", "w"), indent=1)
-    render(holds, obs, coins, readings, alerts, snap_ts, load_hist(), series)
+    hist = load_hist(days=15)
+    write_pages(holds, obs, coins, readings, alerts, snap_ts, hist, series)
     if "--no-notify" not in sys.argv:
         notify(alerts)
     print(f"monitor ok: {len(obs)}/{len(holds)} markets, {len(coins)} coins, {len(readings)} readings, {len(alerts)} alerts")
