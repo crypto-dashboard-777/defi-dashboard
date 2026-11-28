@@ -317,6 +317,131 @@ def load_readings():
     return best
 
 
+# ----------------------------------------------------------------- returns (from snapshot history)
+WINDOWS = [1, 6, 12, 18, 24, 48, 72, 168]      # trailing hours for returns
+POINTS = [0, 6, 12, 18, 24, 48, 72, 168]            # hours ago for point-in-time values
+
+
+def _norm_pos(p):
+    """(id, col_amt, col_px, debt_amt, debt_px) for one snapshot position; same id as load_holdings."""
+    sup = sorted(p.get("supplied") or [], key=lambda t: -t["usd"])
+    bor = sorted(p.get("borrowed") or [], key=lambda t: -t["usd"])
+    if p["protocol"] == "Euler" and p["chain"] == "Monad" and sup and sup[0]["token"] == "USDC":
+        sup[0] = dict(sup[0], token="yzPrime")
+    pid = f'{p["protocol"]}|{p["chain"]}|{(sup[0]["token"] if sup else "-")}|{(bor[0]["token"] if bor else "-")}'.replace(" ", "")
+    ca = sup[0]["amount"] if sup else 0.0
+    cp = (sup[0]["usd"] / ca) if sup and ca else 0.0
+    da = bor[0]["amount"] if bor else 0.0
+    dp = (bor[0]["usd"] / da) if bor and da else 0.0
+    return pid, ca, cp, da, dp
+
+
+def load_hist(days=8):
+    """[(datetime, {id: {net, health, ca, cp, da, dp, sup, bor}})] oldest -> newest."""
+    out = []
+    cutoff = NOW - timedelta(days=days, hours=2)
+    for p in sorted(SNAPS.glob("2*.json")):
+        try:
+            t = datetime.strptime(p.name[:19], "%Y-%m-%dT%H-%M-%S").replace(tzinfo=timezone.utc)
+        except ValueError:
+            continue
+        if t < cutoff:
+            continue
+        try:
+            d = json.load(open(p))
+        except Exception:  # noqa: BLE001
+            continue
+        m = {}
+        for x in d.get("positions", []):
+            if x.get("protocol") == "Merkl" or (x.get("net") or 0) < 1000:
+                continue
+            pid, ca, cp, da, dp = _norm_pos(x)
+            m[pid] = {"net": x.get("net") or 0.0, "health": x.get("healthRate"), "ca": ca, "cp": cp, "da": da, "dp": dp,
+                      "sup": x.get("supSum"), "bor": x.get("borSum")}
+        out.append((t, m))
+    return out
+
+
+def _at(hist, t, tol_h=None):
+    """Snapshot nearest to t within a tolerance that grows with distance from the anchor."""
+    if not hist:
+        return None
+    anchor = hist[-1][0]
+    if tol_h is None:
+        tol_h = max(1.5, 0.25 * (anchor - t).total_seconds() / 3600)
+    best = min(hist, key=lambda s: abs((s[0] - t).total_seconds()))
+    return best if abs((best[0] - t).total_seconds()) <= tol_h * 3600 else None
+
+
+def realized(hist, pid, hours):
+    """Deposit-adjusted P&L and annualized return on equity over the trailing window.
+    A step whose token amounts jump >0.3% is treated as a deposit/withdraw/borrow/repay:
+    P&L for that step is price movement on the old quantities only."""
+    T0 = hist[-1][0]
+    s1 = hist[-1]
+    s0 = _at(hist, T0 - timedelta(hours=hours))
+    if not s1 or not s0 or pid not in s1[1] or pid not in s0[1]:
+        return None
+    seq = [s for s in hist if s0[0] <= s[0] <= s1[0] and pid in s[1]]
+    if len(seq) < 2:
+        return None
+    span = (seq[-1][0] - seq[0][0]).total_seconds() / 3600
+    if span < hours * 0.7:
+        return None
+    pnl, eq = 0.0, []
+    for a, b in zip(seq, seq[1:]):
+        x0, x1 = a[1][pid], b[1][pid]
+        eq.append(x0["net"])
+        flow = False
+        if x0["ca"] and abs(x1["ca"] / x0["ca"] - 1) > 0.003:
+            flow = True
+        if x0["da"] and abs(x1["da"] / x0["da"] - 1) > 0.003:
+            flow = True
+        if flow:
+            pnl += x0["ca"] * (x1["cp"] - x0["cp"]) - x0["da"] * (x1["dp"] - x0["dp"])
+        else:
+            pnl += x1["net"] - x0["net"]
+    avg = sum(eq) / len(eq)
+    if avg <= 0:
+        return None
+    return {"pnl": pnl, "roe": pnl / avg * (8760.0 / span), "span": span}
+
+
+def returns_table(hist, holds):
+    rows, tot = [], {w: {"pnl": 0.0, "eqw": 0.0, "n": 0} for w in WINDOWS}
+    for h in holds:
+        cells = {}
+        for w in WINDOWS:
+            r = realized(hist, h["id"], w)
+            cells[w] = r
+            if r:
+                tot[w]["pnl"] += r["pnl"]
+                tot[w]["eqw"] += h["net"] or 0
+                tot[w]["n"] += 1
+        rows.append((h, cells))
+    totals = {w: ({"pnl": t["pnl"], "roe": (t["pnl"] / t["eqw"]) * (8760.0 / w)} if t["eqw"] > 0 and t["n"] else None)
+              for w, t in tot.items()}
+    return rows, totals
+
+
+def points_table(hist, holds, series):
+    rows = []
+    for h in holds:
+        cells = {}
+        for hrs in POINTS:
+            s = _at(hist, NOW - timedelta(hours=hrs))
+            x = s[1].get(h["id"]) if s else None
+            bapy = None
+            ser = nearest_before(series, hrs) if hrs else None
+            if hrs == 0:
+                bapy = "live"
+            elif ser:
+                bapy = (ser.get("obs", {}).get(h["id"], {}) or {}).get("borrow_apy")
+            cells[hrs] = (x, bapy)
+        rows.append((h, cells))
+    return rows
+
+
 # ----------------------------------------------------------------- series
 def load_series():
     p = MON / "series.jsonl"
@@ -459,8 +584,72 @@ def fm(x):
     return f"${x/1e6:.2f}M" if abs(x) >= 1e6 else f"${x/1e3:.0f}K" if abs(x) >= 1e3 else f"${x:.0f}"
 
 
-def render(holds, obs, coins, readings, alerts, snap_ts):
+def spark(vals, w=110, h=26):
+    vals = [v for v in vals if v is not None]
+    if len(vals) < 2:
+        return ""
+    lo, hi = min(vals), max(vals)
+    rng = (hi - lo) or 1.0
+    pts = " ".join(f"{i*(w-2)/(len(vals)-1)+1:.1f},{h-2-(v-lo)/rng*(h-4):.1f}" for i, v in enumerate(vals))
+    col = "var(--ok)" if vals[-1] >= vals[0] else "var(--crit)"
+    return f'<svg width="{w}" height="{h}" viewBox="0 0 {w} {h}"><polyline fill="none" stroke="{col}" stroke-width="1.5" points="{pts}"/></svg>'
+
+
+def value_sections(hist, holds, series):
+    """Top-of-page: value of each position now and N hours ago, plus deposit-adjusted returns."""
+    def money(x):
+        return "-" if x is None else f"${x:,.0f}"
+
+    def delta(now, then):
+        if now is None or then is None or then == 0:
+            return ""
+        d = now / then - 1
+        c = "ok" if d >= 0 else "crit"
+        return f'<br><span class="d {c}">{d:+.2%}</span>'
+    hdr = "".join(f"<th>{'Now' if p == 0 else f'-{p}h' if p < 168 else '-7d'}</th>" for p in POINTS)
+    body, tot = [], {p: 0.0 for p in POINTS}
+    totn = {p: 0 for p in POINTS}
+    day_start = (hist[-1][0] if hist else NOW) - timedelta(days=7)
+    for h in holds:
+        cells, vals7 = [], []
+        for p in POINTS:
+            s = _at(hist, hist[-1][0] - timedelta(hours=p)) if hist else None
+            x = s[1].get(h["id"]) if s else None
+            v = x["net"] if x else None
+            if v is not None:
+                tot[p] += v
+                totn[p] += 1
+            cells.append((p, v))
+        now_v = h["net"]
+        tds = "".join(f"<td>{money(v)}{'' if p == 0 else delta(now_v, v)}</td>" for p, v in cells)
+        vals7 = [s[1][h["id"]]["net"] for s in hist if s[0] >= day_start and h["id"] in s[1]]
+        body.append(f'<tr><td>{html.escape(h["protocol"])} {html.escape(h["chain"])}<br><span class="mut">{html.escape(str(h["sup"]))}/{html.escape(str(h["bor"] or "-"))}</span></td>{tds}<td>{spark(vals7)}</td></tr>')
+    trow = "".join(
+        f"<td><b>{money(tot[p]) if totn[p] else '-'}</b>{'' if p == 0 or not totn[p] or not totn[0] else delta(tot[0], tot[p])}</td>" for p in POINTS)
+    age = (f'{(NOW - hist[-1][0]).total_seconds()/3600:.1f}h old') if hist else 'none'
+    t1 = (f'<h2>Position value over time</h2><p class="mut">Net value (collateral minus debt), measured from the latest snapshot ({age}). Change shown vs now; '
+          f'includes any deposits or withdrawals. A dash means no snapshot near that time.</p><table><tr><th>Position</th>{hdr}<th>7d</th></tr>{"".join(body)}'
+          f'<tr><td><b>Total</b></td>{trow}<td></td></tr></table>')
+    rrows, totals = returns_table(hist, holds)
+
+    def rc(r):
+        if not r:
+            return '<td class="mut">-</td>'
+        c = "ok" if r["roe"] >= 0 else "crit"
+        return f'<td><span class="{c}">{r["roe"]*100:+.1f}%</span><br><span class="d mut">{r["pnl"]:+,.0f}</span></td>'
+    rh = "".join(f"<th>{w}h</th>" if w < 168 else "<th>7d</th>" for w in WINDOWS)
+    rb = "".join(f'<tr><td>{html.escape(h["protocol"])} {html.escape(h["chain"])}<br><span class="mut">{html.escape(str(h["sup"]))}/{html.escape(str(h["bor"] or "-"))}</span></td>'
+                 + "".join(rc(c[w]) for w in WINDOWS) + "</tr>" for h, c in rrows)
+    rt = "<td><b>Total</b></td>" + "".join(rc(totals[w]) for w in WINDOWS)
+    t2 = (f'<h2>Returns, trailing windows (annualized, deposits excluded)</h2><p class="mut">Each cell: annualized return on equity over '
+          f'the last N hours, and the $ gained or lost. Short windows are noisy (prices move between snapshots).</p>'
+          f'<table><tr><th>Position</th>{rh}</tr>{rb}<tr>{rt}</tr></table>')
+    return t1 + t2
+
+
+def render(holds, obs, coins, readings, alerts, snap_ts, hist=None, series=None):
     e = html.escape
+    vs = value_sections(hist or [], holds, series or [])
     rows = []
     for h in holds:
         o = obs.get(h["id"], {})
@@ -489,11 +678,12 @@ def render(holds, obs, coins, readings, alerts, snap_ts):
 body{{background:var(--bg);color:var(--fg);font:14px -apple-system,Segoe UI,sans-serif;margin:0;padding:16px;max-width:1200px;margin:auto}}
 h1{{font-size:20px}}h2{{font-size:15px;margin:22px 0 8px}}.mut{{color:var(--mut)}}
 table{{border-collapse:collapse;width:100%;display:block;overflow-x:auto}}th,td{{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}}
-ul{{padding-left:18px}}li.crit{{color:var(--crit)}}li.warn{{color:var(--warn)}}li.ok{{color:var(--ok)}}td.crit{{color:var(--crit);font-weight:600}}td.warn{{color:var(--warn);font-weight:600}}
+ul{{padding-left:18px}}li.crit,.crit{{color:var(--crit)}}.ok{{color:var(--ok)}}.d{{font-size:11px}}li.warn{{color:var(--warn)}}li.ok{{color:var(--ok)}}td.crit{{color:var(--crit);font-weight:600}}td.warn{{color:var(--warn);font-weight:600}}
 </style></head><body><h1>DeFi Monitor</h1>
 <p class="mut">Updated {NOW.strftime("%Y-%m-%d %H:%M UTC")} · holdings from snapshot {e(snap_ts)}</p>
 <h2>Alerts</h2><ul>{arows}</ul>
-<h2>Positions</h2><table><tr><th>Protocol</th><th>Pair</th><th>Net</th><th>Health</th><th>Borrow APY</th><th>Supply APY</th><th>Util</th><th>Liquidity</th><th>Market deposits</th><th>Source</th></tr>{"".join(rows)}</table>
+{vs}
+<h2>Live rates and liquidity</h2><table><tr><th>Protocol</th><th>Pair</th><th>Net</th><th>Health</th><th>Borrow APY</th><th>Supply APY</th><th>Util</th><th>Liquidity</th><th>Market deposits</th><th>Source</th></tr>{"".join(rows)}</table>
 <h2>Coins</h2><table><tr><th>Asset</th><th>Price</th><th>Market cap</th><th>24h</th><th>7d</th></tr>{"".join(crows)}</table>
 <h2>Browser readings (Grokbot)</h2><table><tr><th>Key</th><th>Time</th><th>Values</th></tr>{rrows}</table>
 </body></html>"""
@@ -528,7 +718,7 @@ def main():
         for r in series:
             fh.write(json.dumps(r, separators=(",", ":")) + "\n")
     json.dump({"ts": NOW.isoformat(timespec="seconds"), "alerts": alerts}, open(MON / "alerts.json", "w"), indent=1)
-    render(holds, obs, coins, readings, alerts, snap_ts)
+    render(holds, obs, coins, readings, alerts, snap_ts, load_hist(), series)
     if "--no-notify" not in sys.argv:
         notify(alerts)
     print(f"monitor ok: {len(obs)}/{len(holds)} markets, {len(coins)} coins, {len(readings)} readings, {len(alerts)} alerts")

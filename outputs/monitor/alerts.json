@@ -1,6 +1,11 @@
 {
- "ts": "2026-11-27T14:50:21+00:00",
+ "ts": "2026-11-28T16:31:24+00:00",
  "alerts": [
+  {
+   "sev": "critical",
+   "key": "AaveV3|Plasma|sUSDe|USDT0:out24",
+   "msg": "Aave V3 Plasma sUSDe/USDT0: market deposits 115.90M -> 98.23M (-15%) in 24h - OUTFLOW"
+  },
   {
    "sev": "warn",
    "key": "Fluid|Ethereum|reUSD|GHO:util",
@@ -9,7 +14,7 @@
   {
    "sev": "warn",
    "key": "CurveLlamaLend|Ethereum|sfrxUSD|crvUSD:hf",
-   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: health 1.034 (< 1.04)"
+   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: health 1.033 (< 1.04)"
   },
   {
    "sev": "warn",
@@ -24,7 +29,7 @@
   {
    "sev": "warn",
    "key": "Morpho|Ethereum|PT-reUSD-10DEC2026|USDC:exp",
-   "msg": "Morpho Ethereum PT-reUSD-10DEC2026/USDC: PT-reUSD-10DEC2026 matures in 12 days"
+   "msg": "Morpho Ethereum PT-reUSD-10DEC2026/USDC: PT-reUSD-10DEC2026 matures in 11 days"
   },
   {
    "sev": "warn",
@@ -34,22 +39,22 @@
   {
    "sev": "warn",
    "key": "PendleV2|Ethereum|PT-reUSDe-10DEC2026|-:exp",
-   "msg": "Pendle V2 Ethereum PT-reUSDe-10DEC2026/-: PT-reUSDe-10DEC2026 matures in 12 days"
+   "msg": "Pendle V2 Ethereum PT-reUSDe-10DEC2026/-: PT-reUSDe-10DEC2026 matures in 11 days"
   },
   {
    "sev": "warn",
    "key": "AaveV3|Plasma|sUSDe|USDT0:hf",
-   "msg": "Aave V3 Plasma sUSDe/USDT0: health 1.028 (< 1.04)"
+   "msg": "Aave V3 Plasma sUSDe/USDT0: health 1.029 (< 1.04)"
   },
   {
    "sev": "warn",
    "key": "Fluid|Plasma|sUSDai|GHO:hf",
-   "msg": "Fluid Plasma sUSDai/GHO: health 1.023 (< 1.04)"
+   "msg": "Fluid Plasma sUSDai/GHO: health 1.021 (< 1.04)"
   },
   {
    "sev": "warn",
    "key": "Kamino|Solana|ONyc|USDC:util",
-   "msg": "Kamino Solana ONyc/USDC: utilization 92%"
+   "msg": "Kamino Solana ONyc/USDC: utilization 91%"
   }
  ]
 }
