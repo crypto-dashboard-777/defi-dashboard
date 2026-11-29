@@ -21,6 +21,10 @@ On the Euler position page record `collateral_usd` AND `collateral_tokens` (the 
 plus `debt_usd`, `net_apy`, `roe`, `health`, `ltv`, `liq_ltv`, `net_value_usd`. The monitor logs USD / tokens as yzPrime's price on every
 reading and builds the realised yield from that (needs 3 days).
 
+## Yuzu
+`https://app.yuzu.money/` is reachable (the marketing site / other URLs may be blocked). On yzPrime's card record `apy` (Est. APY,
+7.25 on 29 Nov) and `nav` (Prevailing NAV, 1.03803) under key `yield:yzPrime`.
+
 ## Where it writes
 HTTP POST to the Railway inbox (`defi-grokbot-inbox`, service `inbox`). URL and secret key are given to Grokbot
 directly and are NOT stored in this repo. The monitor pulls `GET /readings` every run (URL+key from env
