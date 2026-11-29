@@ -890,7 +890,7 @@ tr:last-child td{border-bottom:0}th:first-child,td:first-child{text-align:left;p
 .alerts li.crit{border-left:3px solid var(--dn)}.alerts li.warn{border-left:3px solid var(--warn)}.alerts li.ok{border-left:3px solid var(--up)}
 .note{color:var(--mut);font-size:12px;margin:8px 2px}
 """
-PAGES = [("monitor.html", "Overview"), ("value.html", "Value over time"), ("returns.html", "Returns"), ("collateral.html", "Collateral"), ("snapshots.html", "Snapshots"), ("markets.html", "Markets"), ("reconcile.html", "Reconcile"), ("alerts.html", "Alerts")]
+PAGES = [("monitor.html", "Dashboard"), ("details.html", "Details"), ("value.html", "Value over time"), ("returns.html", "Returns"), ("collateral.html", "Collateral"), ("snapshots.html", "Snapshots"), ("markets.html", "Markets"), ("reconcile.html", "Reconcile"), ("alerts.html", "Alerts")]
 
 
 def _page(fname, title, body, snap_ts, age_h):
@@ -995,8 +995,9 @@ def write_pages(holds, obs, coins, readings, alerts, snap_ts, hist, series, dual
           + "".join(drows) + '<tr><td><b>Total</b></td><td></td><td></td><td></td><td></td><td></td><td><b>' + "{:+,.0f}".format(dsum) + '</b></td></tr></table></div>'
           + '<p class="note">We value positions at NAV (what the issuer or protocol would redeem). Rabby\'s own price is tracked next to it on every run and logged; a gap over 0.5% warns and over 2% is critical.</p>')
     ov = tiles + page_table(holds, readings, dual, Y) + mx + dv
-    (docs / "monitor.html").write_text(_page("monitor.html", "Overview", ov, snap_ts, age_h))
+    (docs / "details.html").write_text(_page("details.html", "Details", ov, snap_ts, age_h))
     reconcile_page(holds, hist, snap_ts, age_h)
+    dashboard_page(holds, hist, readings, coins, tiles, snap_ts, age_h)
     (docs / "alerts.html").write_text(_page("alerts.html", "Alerts", tiles + f'<h2>Alerts</h2><ul class="alerts">{arows}</ul>', snap_ts, age_h))
 
     # ---- Value over time
@@ -1986,6 +1987,103 @@ def page_table(holds, readings, dual, Y=None):
             'This is the annualised yield on equity at today\'s rates, not realised profit. The page\'s own net APY is shown only where the page itself computes one (Euler, Kamino, Fluid).</p>')
 
 
+APYH = {}
+
+
+def _borrow_then(pid, hours):
+    ah = (APYH.get(pid) or {}).get("bor") or []
+    if not ah:
+        return None
+    v = _interp(ah, (NOW - timedelta(hours=hours)).timestamp())
+    return None if v is None else v * 100
+
+
+def dashboard_page(holds, hist, readings, coins, tiles, snap_ts, age_h):
+    e = html.escape
+    rows, counts, earned_tot = [], {"On track": 0, "Below expected": 0, "Losing": 0, "Too new": 0, "No price": 0}, 0.0
+    order = {"Losing": 0, "Below expected": 1, "No price": 2, "Too new": 3, "On track": 4}
+    for h in holds:
+        pid = h["id"]
+        st = STATED.get(pid)
+        ln = st[0] if st else None
+        r = reconcile_rows(hist, pid, 14) or reconcile_rows(hist, pid, 7)
+        if not h.get("bor"):
+            continue
+        carry = None if not r else r["col_gain"] - r["interest"]
+        roe = None if not r else r["roe_ex"]
+        if h["protocol"] == "Euler":
+            verdict = "No price"
+        elif r is None:
+            verdict = "Too new"
+        elif carry < 0:
+            verdict = "Losing"
+        elif ln is not None and roe < ln - 4:
+            verdict = "Below expected"
+        else:
+            verdict = "On track"
+        counts[verdict] += 1
+        if carry is not None and verdict != "No price":
+            earned_tot += carry
+        cls = {"Losing": "dn", "Below expected": "warn", "On track": "up"}.get(verdict, "mut")
+        label = {"No price": "Needs price source", "Too new": "Too new to judge"}.get(verdict, verdict)
+        bnow = st[2] if st and st[2] is not None else None
+        b24, b7 = _borrow_then(pid, 24), _borrow_then(pid, 168)
+        jump = ""
+        if bnow is not None and b24 is not None and bnow - b24 >= 1.0:
+            jump = '<span class="dn"> jumped +%.1f pts in 24h</span>' % (bnow - b24)
+        elif bnow is not None and b7 is not None and bnow - b7 >= 2.0:
+            jump = '<span class="warn"> up +%.1f pts in 7d</span>' % (bnow - b7)
+        elif bnow is not None and b24 is not None and bnow - b24 <= -1.0:
+            jump = '<span class="up"> fell %.1f pts in 24h</span>' % (b24 - bnow)
+        hf = h.get("health")
+        hc = "dn" if hf and hf < HF_CRIT else "warn" if hf and hf < HF_WARN else ""
+        fp1 = lambda x: "-" if x is None else "%.1f%%" % x
+        rows.append((order[verdict], -(h["net"] or 0), "<tr><td>%s %s<div class=\"mut s\">%s / %s</div></td><td>%s</td><td><b>%s</b>%s</td><td>%s</td><td>%s</td>"
+                     "<td class=\"%s\"><b>%s</b></td><td>%s<div class=\"mut s\">24h ago %s &middot; 7d ago %s</div>%s</td><td class=\"%s\">%s</td></tr>" % (
+            e(h["protocol"]), e(h["chain"]), e(str(h["sup"])), e(str(h["bor"] or "-")), _usd(h["net"]),
+            "-" if carry is None else "{:+,.0f}".format(carry), "" if r is None else '<div class="mut s">%.0f days</div>' % r["span"],
+            fp1(ln), fp1(roe), cls, label, fp1(bnow), fp1(b24), fp1(b7), jump, hc, hf if hf else "-")))
+    rows.sort(key=lambda x: (x[0], x[1]))
+    summary = ('<div class="tiles"><div class="tile"><div class="k">Making money</div><div class="v up">%d</div></div>'
+               '<div class="tile"><div class="k">Below expected</div><div class="v warn">%d</div></div>'
+               '<div class="tile"><div class="k">Losing</div><div class="v dn">%d</div></div>'
+               '<div class="tile"><div class="k">Earned, last 14d (carry)</div><div class="v">%s</div></div></div>' % (
+                   counts["On track"], counts["Below expected"], counts["Losing"], "{:+,.0f}".format(earned_tot)))
+    pos = ('<h2>Where am I making money?</h2><div class="tblw"><table><tr><th>Position</th><th>Net value</th><th>Earned $ (collateral gain minus interest)</th>'
+           '<th>Expected return (stated APYs)</th><th>Actual return (realised)</th><th>Verdict</th><th>Borrow rate now</th><th>Health</th></tr>'
+           + "".join(r[2] for r in rows) + '</table></div>'
+           '<p class="note">Expected = L x collateral yield - (L-1) x borrow rate from today\'s pages. Actual = what our own tokens really earned over the last 14 days (7 if the position is newer; fund prices move in lumps, so shorter windows mislead), '
+           'valued at NAV, annualised on your equity. Below expected = more than 4 points short. A borrow rate flags when it rises 1 point in 24h or 2 points in 7d.</p>')
+
+    def money(x):
+        return "-" if x is None else ("$%.2fB" % (x / 1e9) if x >= 1e9 else "$%.0fM" % (x / 1e6) if x >= 1e6 else "$%.0fK" % (x / 1e3))
+    crow, seen = [], set()
+    for h in holds:
+        sy = str(h["sup"])
+        if sy in seen or sy in ("-", "None") or not h.get("bor"):
+            continue
+        seen.add(sy)
+        c = coins.get(sy)
+        tv = f(((readings.get("yield:" + sy) or {}).get("values") or {}).get("tvl_usd"))
+        if c and c.get("mcap"):
+            ch24, ch7 = c.get("ch24"), c.get("ch7d")
+            fl = ""
+            if ch24 is not None and ch24 <= -3:
+                fl = '<span class="dn"> falling</span>'
+            elif ch24 is not None and ch24 >= 25:
+                fl = '<span class="warn"> big jump</span>'
+            crow.append((c["mcap"], "<tr><td>%s</td><td>$%.4f</td><td><b>%s</b></td><td>%s</td><td>%s</td><td>%s</td></tr>" % (
+                e(sy), c["price"], money(c["mcap"]), "-" if ch24 is None else "%+.1f%%" % ch24, "-" if ch7 is None else "%+.1f%%" % ch7, "market cap" + fl)))
+        else:
+            crow.append((tv or 0, "<tr><td>%s</td><td>-</td><td><b>%s</b></td><td>-</td><td>-</td><td class=\"mut\">%s</td></tr>" % (
+                e(sy), money(tv), "AUM from issuer page (no market cap listed)" if tv else "no market cap or AUM source yet")))
+    crow.sort(key=lambda x: -x[0])
+    mc = ('<h2>Collateral coins: market cap</h2><div class="tblw"><table><tr><th>Coin</th><th>Price</th><th>Market cap / AUM</th><th>24h</th><th>7d</th><th>Source</th></tr>'
+          + "".join(r[1] for r in crow) + '</table></div><p class="note">A coin whose market cap falls 3% or more in a day is flagged (usually a sign to leave). Full history is on the Collateral tab.</p>')
+    body = tiles + summary + pos + mc + '<p class="note">More detail (all APYs, Rabby vs NAV, history): see Details, Reconcile, Value over time.</p>'
+    (ROOT / "docs" / "monitor.html").write_text(_page("monitor.html", "Dashboard", body, snap_ts, age_h))
+
+
 def reconcile_rows(hist, pid, days):
     """Realised accumulation of one position over the trailing window, from snapshots at NAV basis.
     Token counts are constant unless the position was resized, so the gain is exactly: collateral tokens x change in NAV
@@ -2104,6 +2202,7 @@ def main():
     dual = build_dual(holds, obs, yz, Yv, hist)
     write_logs(holds, dual, obs, yz, div)
     apyh = apy_histories(holds, yz)
+    APYH.update(apyh)
     cur_ids = {h["id"] for h in holds_nav}
     closed = []
     for _t, _m in hist_nav:
@@ -2121,7 +2220,7 @@ def main():
     collateral_page(holds, coins, yz, series, snap_ts, (NOW - hist[-1][0]).total_seconds() / 3600.0 if hist else None, aum)
     # GitHub Pages serves the repo root, so publish copies there too
     import shutil
-    for _f in ("monitor.html", "value.html", "returns.html", "collateral.html", "markets.html", "snapshots.html", "snapshots.csv", "alerts.html", "reconcile.html"):
+    for _f in ("monitor.html", "value.html", "returns.html", "collateral.html", "markets.html", "snapshots.html", "snapshots.csv", "alerts.html", "reconcile.html", "details.html"):
         try:
             shutil.copy(ROOT / "docs" / _f, ROOT / _f)
         except Exception as e:  # noqa: BLE001
