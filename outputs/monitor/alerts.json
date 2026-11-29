@@ -1,10 +1,15 @@
 {
- "ts": "2026-11-29T02:05:12+00:00",
+ "ts": "2026-11-29T02:38:34+00:00",
  "alerts": [
   {
    "sev": "critical",
    "key": "AaveV3|Plasma|sUSDe|USDT0:out24",
    "msg": "Aave V3 Plasma sUSDe/USDT0: market deposits 115.90M -> 98.23M (-15%) in 24h - OUTFLOW"
+  },
+  {
+   "sev": "critical",
+   "key": "nav:mF-ONE",
+   "msg": "mF-ONE: market price $1.1400 is +8.37% vs NAV 1.0520 (more than 2% away)"
   },
   {
    "sev": "critical",
@@ -14,7 +19,7 @@
   {
    "sev": "critical",
    "key": "div:Morpho|Ethereum|mF-ONE|USDC",
-   "msg": "Morpho Ethereum mF-ONE: Rabby prices it +8.4% vs NAV (Rabby $1.1406, NAV $1.0520); position is $+6,067 different"
+   "msg": "Morpho Ethereum mF-ONE: Rabby prices it +8.4% vs NAV (Rabby $1.1407, NAV $1.0520); position is $+6,068 different"
   },
   {
    "sev": "warn",
@@ -64,12 +69,12 @@
   {
    "sev": "warn",
    "key": "Kamino|Solana|ONyc|USDC:util",
-   "msg": "Kamino Solana ONyc/USDC: utilization 91%"
+   "msg": "Kamino Solana ONyc/USDC: utilization 92%"
   },
   {
    "sev": "warn",
    "key": "colmcup24:ONyc",
-   "msg": "ONyc: market cap +198.9% in 24h (big jump)"
+   "msg": "ONyc: market cap +198.7% in 24h (big jump)"
   },
   {
    "sev": "warn",
@@ -79,7 +84,7 @@
   {
    "sev": "warn",
    "key": "debtpeg:crvUSD",
-   "msg": "crvUSD (debt) trades at $0.9969, below 0.9975: valued at market"
+   "msg": "crvUSD (debt) trades at $0.9968, below 0.9975: valued at market"
   }
  ]
 }
