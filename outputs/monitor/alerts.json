@@ -1,5 +1,5 @@
 {
- "ts": "2026-11-29T13:34:32+00:00",
+ "ts": "2026-11-29T13:42:57+00:00",
  "alerts": [
   {
    "sev": "critical",
@@ -9,7 +9,7 @@
   {
    "sev": "critical",
    "key": "Morpho|Ethereum|mF-ONE|USDC:carry",
-   "msg": "Morpho Ethereum mF-ONE/USDC: collateral yield 7.35% < borrow 8.29% - negative carry"
+   "msg": "Morpho Ethereum mF-ONE/USDC: collateral yield 7.35% < borrow 8.87% - negative carry"
   },
   {
    "sev": "critical",
@@ -20,11 +20,6 @@
    "sev": "critical",
    "key": "aum6:sUSDai",
    "msg": "sUSDai: supply x NAV -9.3% in 6h ($19.0M -> $17.2M) - redemptions/withdrawals"
-  },
-  {
-   "sev": "critical",
-   "key": "div:Morpho|Ethereum|mF-ONE|USDC",
-   "msg": "Morpho Ethereum mF-ONE: Rabby prices it +8.4% vs NAV (Rabby $1.1408, NAV $1.0520); position is $+6,076 different"
   },
   {
    "sev": "warn",
@@ -79,62 +74,67 @@
   {
    "sev": "warn",
    "key": "stale:quote:plasma-susdai-gho-250000",
-   "msg": "Grokbot reading 'quote:plasma-susdai-gho-250000' is 6.4h old"
+   "msg": "Grokbot reading 'quote:plasma-susdai-gho-250000' is 6.5h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:arbitrum-susdai-gho-250000",
-   "msg": "Grokbot reading 'quote:arbitrum-susdai-gho-250000' is 6.4h old"
+   "msg": "Grokbot reading 'quote:arbitrum-susdai-gho-250000' is 6.5h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:ethereum-susdai-gho-250000",
-   "msg": "Grokbot reading 'quote:ethereum-susdai-gho-250000' is 6.4h old"
+   "msg": "Grokbot reading 'quote:ethereum-susdai-gho-250000' is 6.5h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:plasma-susdai-usdt0-250000",
-   "msg": "Grokbot reading 'quote:plasma-susdai-usdt0-250000' is 6.4h old"
+   "msg": "Grokbot reading 'quote:plasma-susdai-usdt0-250000' is 6.5h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:arbitrum-susdai-usdc-250000",
-   "msg": "Grokbot reading 'quote:arbitrum-susdai-usdc-250000' is 6.4h old"
+   "msg": "Grokbot reading 'quote:arbitrum-susdai-usdc-250000' is 6.5h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:arbitrum-susdai-usdt-250000",
-   "msg": "Grokbot reading 'quote:arbitrum-susdai-usdt-250000' is 6.4h old"
+   "msg": "Grokbot reading 'quote:arbitrum-susdai-usdt-250000' is 6.5h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:fluid-ethereum",
-   "msg": "Grokbot reading 'scan:fluid-ethereum' is 6.4h old"
+   "msg": "Grokbot reading 'scan:fluid-ethereum' is 6.5h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:fluid-arbitrum",
-   "msg": "Grokbot reading 'scan:fluid-arbitrum' is 6.4h old"
+   "msg": "Grokbot reading 'scan:fluid-arbitrum' is 6.5h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:fluid-plasma",
-   "msg": "Grokbot reading 'scan:fluid-plasma' is 6.4h old"
+   "msg": "Grokbot reading 'scan:fluid-plasma' is 6.5h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:fluid-base",
-   "msg": "Grokbot reading 'scan:fluid-base' is 6.4h old"
+   "msg": "Grokbot reading 'scan:fluid-base' is 6.5h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:morpho-ethereum",
-   "msg": "Grokbot reading 'scan:morpho-ethereum' is 5.3h old"
+   "msg": "Grokbot reading 'scan:morpho-ethereum' is 5.5h old"
   },
   {
    "sev": "warn",
    "key": "colmcup24:ONyc",
    "msg": "ONyc: market cap +199.4% in 24h (big jump)"
+  },
+  {
+   "sev": "warn",
+   "key": "aumup6:mF-ONE",
+   "msg": "mF-ONE: supply x NAV +8.3% in 6h (big inflow)"
   },
   {
    "sev": "warn",
@@ -149,7 +149,7 @@
   {
    "sev": "warn",
    "key": "pgsup:Fluid|Arbitrum|sUSDai|GHO",
-   "msg": "Fluid Arbitrum sUSDai/GHO: supply APY page 7.00% vs yieldz 5.53%"
+   "msg": "Fluid Arbitrum sUSDai/GHO: supply APY page 7.00% vs yieldz 5.55%"
   },
   {
    "sev": "warn",
@@ -174,7 +174,7 @@
   {
    "sev": "warn",
    "key": "pgsup:Fluid|Plasma|sUSDai|GHO",
-   "msg": "Fluid Plasma sUSDai/GHO: supply APY page 7.00% vs yieldz 5.53%"
+   "msg": "Fluid Plasma sUSDai/GHO: supply APY page 7.00% vs yieldz 5.55%"
   },
   {
    "sev": "warn",

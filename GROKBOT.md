@@ -9,6 +9,13 @@ to see what the UI says so we can compare it with our own data. If a value is no
 back-fill from an API). Add `"source":"browser"` to each reading. For quotes, type the size into the page's own
 input and read the rate it displays.
 
+## Bonuses and incentives (Aave especially)
+On every lending page read the supply and borrow ROWS (not the header totals). Aave's supply row shows only what Aave
+itself pays (e.g. syrupUSDC 1.06%, with a rewards icon), the header "APY 0%" is wrong for us. Hover the icon and record:
+`supply_apy` (row, incl. bonus), `supply_incentive_apy`, `borrow_apy` (row, after incentives), `borrow_incentive_apy`
+(how much the bonus lowers the borrow rate) and `incentive_note` (token, end date if shown). The monitor adds the
+issuer's own yield on top of Aave's supply row to get the loop's real return.
+
 ## Where it writes
 HTTP POST to the Railway inbox (`defi-grokbot-inbox`, service `inbox`). URL and secret key are given to Grokbot
 directly and are NOT stored in this repo. The monitor pulls `GET /readings` every run (URL+key from env

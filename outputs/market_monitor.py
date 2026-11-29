@@ -890,7 +890,7 @@ tr:last-child td{border-bottom:0}th:first-child,td:first-child{text-align:left;p
 .alerts li.crit{border-left:3px solid var(--dn)}.alerts li.warn{border-left:3px solid var(--warn)}.alerts li.ok{border-left:3px solid var(--up)}
 .note{color:var(--mut);font-size:12px;margin:8px 2px}
 """
-PAGES = [("monitor.html", "Overview"), ("value.html", "Value over time"), ("returns.html", "Returns"), ("collateral.html", "Collateral"), ("snapshots.html", "Snapshots"), ("markets.html", "Markets")]
+PAGES = [("monitor.html", "Overview"), ("value.html", "Value over time"), ("returns.html", "Returns"), ("collateral.html", "Collateral"), ("snapshots.html", "Snapshots"), ("markets.html", "Markets"), ("alerts.html", "Alerts")]
 
 
 def _page(fname, title, body, snap_ts, age_h):
@@ -994,8 +994,9 @@ def write_pages(holds, obs, coins, readings, alerts, snap_ts, hist, series, dual
     dv = ('<h2>Rabby vs NAV (how far Rabby\'s numbers are from the issuer value)</h2><div class="tblw"><table><tr><th>Position</th><th>NAV price</th><th>Rabby price</th><th>Rabby vs NAV</th><th>Net at NAV</th><th>Net at Rabby</th><th>Rabby overstates by</th></tr>'
           + "".join(drows) + '<tr><td><b>Total</b></td><td></td><td></td><td></td><td></td><td></td><td><b>' + "{:+,.0f}".format(dsum) + '</b></td></tr></table></div>'
           + '<p class="note">We value positions at NAV (what the issuer or protocol would redeem). Rabby\'s own price is tracked next to it on every run and logged; a gap over 0.5% warns and over 2% is critical.</p>')
-    ov = tiles + f'<h2>Alerts</h2><ul class="alerts">{arows}</ul>' + page_table(holds, readings, dual) + mx + dv
+    ov = tiles + page_table(holds, readings, dual, Y) + mx + dv
     (docs / "monitor.html").write_text(_page("monitor.html", "Overview", ov, snap_ts, age_h))
+    (docs / "alerts.html").write_text(_page("alerts.html", "Alerts", tiles + f'<h2>Alerts</h2><ul class="alerts">{arows}</ul>', snap_ts, age_h))
 
     # ---- Value over time
     cards = []
@@ -1332,7 +1333,7 @@ def collateral_page(holds, coins, yz, series, snap_ts, age_h, aum=None):
 # ================================================================= on-chain NAV feeds (authoritative; no guard, no Rabby)
 ETH_RPC = "https://ethereum-rpc.publicnode.com"
 ONCHAIN_NAV = {  # symbol -> (rpc, price feed). Midas token NAVs are published on-chain by Midas.
-    "mF-ONE": (ETH_RPC, "0x4386307a07c4de7ba11b4f4ec3e1f37bbe95dc99"),
+    "mF-ONE": (ETH_RPC, "0x8D51DBC85cEef637c97D02bdaAbb5E274850e68C"),   # Midas mF-ONE/USD = the redemption NAV. (0x4386.. is the "Discounted" feed Morpho uses for liquidation)
 }
 
 
@@ -1858,8 +1859,34 @@ def page_alerts(holds, readings, dual):
     return al
 
 
-def page_table(holds, readings, dual):
+def loop_net(h, v, d, readings, Y):
+    """Net APY of the whole loop: L*issuer_yield - (L-1)*borrow. Issuer yield from the issuer page (Grokbot), else
+    yieldz/manual. Returns (net%, supply%, borrow%, L, source)."""
+    sup, src = None, ""
+    ry = (readings.get("yield:" + str(h["sup"])) or {}).get("values") or {}
+    if f(ry.get("apy")) is not None:
+        sup, src = f(ry["apy"]), "issuer page"
+        if "aave" in h["protocol"].lower():   # Aave's supply row shows only what Aave pays (incentives); the token's own yield is on top
+            bonus = f(v.get("supply_apy")) or 0.0
+            sup += bonus
+            src = "issuer %.2f + Aave bonus %.2f" % (f(ry["apy"]), bonus)
+    elif d.get("yz_sup"):
+        sup, src = d["yz_sup"] * 100, "yieldz"
+    elif f(v.get("supply_apy")):
+        sup, src = f(v["supply_apy"]), "lending page"
+    bor = f(v.get("borrow_apy"))
+    if bor is None and d.get("yz_bor") is not None:
+        bor = d["yz_bor"] * 100
+    col, net = f(v.get("collateral_usd")), f(v.get("net_value_usd"))
+    L = (col / net) if col and net else (Y.get(h["id"]) or {}).get("L")
+    if sup is None or bor is None or not L:
+        return None, sup, bor, L, src
+    return L * sup - (L - 1) * bor, sup, bor, L, src
+
+
+def page_table(holds, readings, dual, Y=None):
     rows = []
+    Y = Y or {}
     for h in holds:
         v, age = page_reading(h, readings)
         d = dual.get(h["id"]) or {}
@@ -1870,23 +1897,26 @@ def page_table(holds, readings, dual):
         def yzp(x):
             return "-" if x is None else "%.2f%%" % (x * 100)
         if v is None:
-            rows.append('<tr><td>%s %s<div class="mut s">%s / %s</div></td><td colspan="5" class="mut">no Grokbot page reading yet (key pos:%s)</td><td>%s</td><td>%s</td><td>%s</td></tr>' % (
-                html.escape(h["protocol"]), html.escape(h["chain"]), html.escape(str(h["sup"])), html.escape(str(h["bor"] or "-")), slug(h["id"]),
-                yzp(d.get("yz_net")), yzp(d.get("yz_sup")), yzp(d.get("yz_bor"))))
+            rows.append('<tr><td>%s %s<div class="mut s">%s / %s</div></td><td colspan="6" class="mut">no Grokbot page reading yet (key pos:%s)</td><td>%s</td></tr>' % (
+                html.escape(h["protocol"]), html.escape(h["chain"]), html.escape(str(h["sup"])), html.escape(str(h["bor"] or "-")), slug(h["id"]), yzp(d.get("yz_net"))))
             continue
+        ln, sup, bor, L, src = loop_net(h, v, d, readings, Y)
         pn = f(v.get("net_apy"))
-        psup = f(v.get("supply_apy"))
         if "aave" in h["protocol"].lower():
             pn = None   # Aave's headline net APY ignores the collateral token's own yield
-        if psup == 0:
-            psup = None
-        rows.append("<tr><td>%s %s<div class=\"mut s\">%s / %s</div></td><td><b>%s</b></td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (
+        roe = f(v.get("roe"))
+        rows.append("<tr><td>%s %s<div class=\"mut s\">%s / %s</div></td><td><b>%s</b></td><td>%s<div class=\"mut s\">%s</div></td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (
             html.escape(h["protocol"]), html.escape(h["chain"]), html.escape(str(h["sup"])), html.escape(str(h["bor"] or "-")),
-            pc(pn), pc(psup), pc(f(v.get("borrow_apy"))), v.get("health", "-"),
-            "-" if age is None else "%.0f min" % age, yzp(d.get("yz_net")), yzp(d.get("yz_sup")), yzp(d.get("yz_bor"))))
-    return ('<h2>What the pages say vs yieldz</h2><div class="tblw"><table><tr><th>Position</th><th>Page net APY</th><th>Page supply</th><th>Page borrow</th><th>Page health</th><th>Reading age</th>'
-            '<th>yieldz net</th><th>yieldz supply</th><th>yieldz borrow</th></tr>' + "".join(rows) + '</table></div>'
-            '<p class="note">Page values are read by Grokbot from the real lending pages (watch-only). A warning fires if page and yieldz differ by more than 0.5 points.</p>')
+            pc(ln), pc(sup), html.escape(src), pc(bor), "-" if not L else "%.2fx" % L,
+            pc(pn) + ("" if roe is None else '<div class="mut s">ROE %.2f%%</div>'), v.get("health", "-"), "-" if age is None else "%.0f min" % age)
+            if roe is None else None)
+        if roe is not None:
+            rows[-1] = ("<tr><td>%s %s<div class=\"mut s\">%s / %s</div></td><td><b>%s</b></td><td>%s<div class=\"mut s\">%s</div></td><td>%s</td><td>%s</td><td>%s<div class=\"mut s\">ROE %.2f%%</div></td><td>%s</td><td>%s</td></tr>" % (
+                html.escape(h["protocol"]), html.escape(h["chain"]), html.escape(str(h["sup"])), html.escape(str(h["bor"] or "-")),
+                pc(ln), pc(sup), html.escape(src), pc(bor), "-" if not L else "%.2fx" % L, pc(pn), roe, v.get("health", "-"), "-" if age is None else "%.0f min" % age))
+    return ('<h2>Loop net APY per position: issuer yield, page borrow rate, leverage</h2><div class="tblw"><table><tr><th>Position</th><th>Loop net APY</th><th>Collateral yield used (issuer + any lending-page bonus)</th><th>Page borrow</th><th>Leverage</th><th>Page\'s own net APY</th><th>Health</th><th>Age</th></tr>' + "".join(rows) + '</table></div>'
+            '<p class="note">Loop net APY = L x collateral yield - (L-1) x borrow rate, using the collateral token\'s own yield from its issuer page, the borrow rate the lending page shows, and the leverage the page shows. '
+            'This is the annualised yield on equity at today\'s rates, not realised profit. The page\'s own net APY is shown only where the page itself computes one (Euler, Kamino, Fluid).</p>')
 
 
 def main():
@@ -1961,7 +1991,7 @@ def main():
     collateral_page(holds, coins, yz, series, snap_ts, (NOW - hist[-1][0]).total_seconds() / 3600.0 if hist else None, aum)
     # GitHub Pages serves the repo root, so publish copies there too
     import shutil
-    for _f in ("monitor.html", "value.html", "returns.html", "collateral.html", "markets.html", "snapshots.html", "snapshots.csv"):
+    for _f in ("monitor.html", "value.html", "returns.html", "collateral.html", "markets.html", "snapshots.html", "snapshots.csv", "alerts.html"):
         try:
             shutil.copy(ROOT / "docs" / _f, ROOT / _f)
         except Exception as e:  # noqa: BLE001
