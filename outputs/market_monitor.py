@@ -328,8 +328,34 @@ def coins_by_contract(holds, yz, coins):
     return coins
 
 
+def pull_inbox():
+    """Fetch Grokbot readings from the Railway inbox into readings/inbox.json (no secret is stored in the repo).
+    URL+key come from env INBOX_URL/INBOX_KEY or the file ~/.defi_inbox (two lines: url, key)."""
+    url, key = os.environ.get("INBOX_URL", ""), os.environ.get("INBOX_KEY", "")
+    if not (url and key):
+        try:
+            ln = open(os.path.expanduser("~/.defi_inbox")).read().split()
+            url, key = ln[0], ln[1]
+        except Exception:  # noqa: BLE001
+            return
+    try:
+        req = urllib.request.Request(url.rstrip("/") + "/readings", headers={"x-key": key})
+        d = json.load(urllib.request.urlopen(req, timeout=20))
+        out = []
+        for r in d.get("readings", []):
+            if r.get("key") and not str(r["key"]).startswith("test:"):
+                r.pop("received", None) if not r.get("ts") else None
+                out.append(r)
+        if out:
+            READINGS.mkdir(parents=True, exist_ok=True)
+            (READINGS / "inbox.json").write_text(json.dumps({"readings": out}))
+    except Exception as ex:  # noqa: BLE001
+        print("inbox pull failed:", ex)
+
+
 def load_readings():
     """Newest reading per key from Grokbot files. Each file: {"readings":[{key,label,url,ts,values:{...}}]}"""
+    pull_inbox()
     best = {}
     for p in sorted(glob.glob(str(READINGS / "*.json"))):
         try:
