@@ -1988,6 +1988,7 @@ def page_table(holds, readings, dual, Y=None):
 
 
 APYH = {}
+SMALL_CAP = 100e6   # collateral smaller than this is flagged as a size risk
 
 
 def _borrow_then(pid, hours):
@@ -2127,11 +2128,13 @@ def dashboard_page(holds, hist, readings, coins, tiles, snap_ts, age_h):
                 fl = '<span class="dn"> falling</span>'
             elif ch24 is not None and ch24 >= 25:
                 fl = '<span class="warn"> big jump</span>'
+            if c["mcap"] < SMALL_CAP:
+                fl += '<span class="warn"> small (&lt;$100M)</span>'
             crow.append((c["mcap"], "<tr><td>%s</td><td>$%.4f</td><td><b>%s</b></td><td>%s</td><td>%s</td><td>%s</td></tr>" % (
                 e(sy), c["price"], money(c["mcap"]), "-" if ch24 is None else "%+.1f%%" % ch24, "-" if ch7 is None else "%+.1f%%" % ch7, "market cap" + fl)))
         else:
             crow.append((tv or 0, "<tr><td>%s</td><td>-</td><td><b>%s</b></td><td>-</td><td>-</td><td class=\"mut\">%s</td></tr>" % (
-                e(sy), money(tv), "AUM from issuer page (no market cap listed)" if tv else "no market cap or AUM source yet")))
+                e(sy), money(tv), ("AUM from issuer page (no market cap listed)" + ('<span class="warn"> small (&lt;$100M)</span>' if tv and tv < SMALL_CAP else "")) if tv else "no market cap or AUM source yet")))
     crow.sort(key=lambda x: -x[0])
     mc = ('<h2>Collateral coins: market cap</h2><div class="tblw"><table><tr><th>Coin</th><th>Price</th><th>Market cap / AUM</th><th>24h</th><th>7d</th><th>Source</th></tr>'
           + "".join(r[1] for r in crow) + '</table></div><p class="note">A coin whose market cap falls 3% or more in a day is flagged (usually a sign to leave). Full history is on the Collateral tab.</p>')
