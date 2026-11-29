@@ -1870,6 +1870,12 @@ def loop_net(h, v, d, readings, Y):
             bonus = f(v.get("supply_apy")) or 0.0
             sup += bonus
             src = "issuer %.2f + Aave bonus %.2f" % (f(ry["apy"]), bonus)
+    elif f((load_manual().get(str(h["sup"])) or {}).get("apy")) is not None:
+        sup, src = f(load_manual()[str(h["sup"])]["apy"]), "typed from fund page"
+        if "aave" in h["protocol"].lower():
+            bonus = f(v.get("supply_apy")) or 0.0
+            sup += bonus
+            src = "fund page %.2f + Aave bonus %.2f" % (sup - bonus, bonus)
     elif d.get("yz_sup"):
         sup, src = d["yz_sup"] * 100, "yieldz"
     elif f(v.get("supply_apy")):
