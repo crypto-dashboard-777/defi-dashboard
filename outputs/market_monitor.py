@@ -2005,7 +2005,7 @@ def reconcile_rows(hist, pid, days):
     i0 = cand[-1] if cand else start_i
     t0, st = pts[i0]
     span = (end_t - t0).total_seconds() / 86400.0
-    if span < 0.5 or not st["cp"] or not st["da"] or not st["dp"] or not st["net"]:
+    if span < 3 or not st["cp"] or not st["da"] or not st["dp"] or not st["net"]:
         return None
     ann = 365.0 / span
     col_gain = st["ca"] * (end["cp"] - st["cp"])
@@ -2015,7 +2015,7 @@ def reconcile_rows(hist, pid, days):
     return {"span": span, "resized": start_i > 0 and i0 == start_i and not cand,
             "sup_real": ((end["cp"] / st["cp"]) ** ann - 1) * 100, "bor_real": ((end["da"] / st["da"]) ** ann - 1) * 100,
             "col_gain": col_gain, "interest": interest, "dpx": dpx, "d_net": d_net, "net0": st["net"],
-            "roe_real": (d_net / st["net"]) * ann * 100, "roe_ex": ((d_net + dpx) / st["net"]) * ann * 100}
+            "roe_real": (d_net / st["net"]) * ann * 100, "roe_ex": ((col_gain - interest) / st["net"]) * ann * 100}
 
 
 def reconcile_page(holds, hist, snap_ts, age_h):
@@ -2041,7 +2041,7 @@ def reconcile_page(holds, hist, snap_ts, age_h):
                 "{:+,.0f}".format(r["d_net"]), pc(r["roe_real"]), pc(r["roe_ex"]), cls, "-" if gap is None else "%+.1f pts" % gap))
     body = ('<h2>Is the value we accumulate what the APYs say?</h2><div class="tblw"><table><tr><th>Position</th><th>Window</th>'
             '<th>Collateral gained (realised APY)</th><th>Stated collateral yield</th><th>Debt grew (realised APY)</th><th>Stated borrow</th>'
-            '<th>Collateral gain $</th><th>Interest $</th><th>Debt price $</th><th>Net change $</th><th>Realised ROE (all-in)</th><th>Realised ROE excl. debt-price moves</th><th>Excl. minus stated</th></tr>'
+            '<th>Collateral gain $</th><th>Interest $</th><th>Debt price $</th><th>Net change $</th><th>Realised ROE (all-in)</th><th>Carry earned (collateral gain minus interest) as ROE</th><th>Excl. minus stated</th></tr>'
             + "".join(rows) + '</table></div>'
             '<p class="note">Computed only from our own snapshots at NAV: collateral tokens x change in NAV, debt tokens x their growth. '
             'A position that was resized restarts its window. Realised minus stated shows where the APYs we quote are not what the tokens actually delivered '
