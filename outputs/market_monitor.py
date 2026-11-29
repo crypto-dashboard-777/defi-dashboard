@@ -39,7 +39,7 @@ CG_IDS = {
     "sUSDe": "ethena-staked-usde", "syrupUSDC": "syrupusdc", "syrupUSDT": "syrupusdt",
     "GHO": "gho", "RLUSD": "ripple-usd", "PYUSD": "paypal-usd", "crvUSD": "crvusd",
     "sfrxUSD": "frax-usd", "USDT": "tether", "USDC": "usd-coin", "USDT0": "usdt0",
-    "sUSDai": "susdai", "ONyc": "onyc",
+    "sUSDai": "susdai", "ONyc": "onyc", "mGLOBAL": "midas-fasanara-global-open",
 }
 
 # alert thresholds
@@ -2051,8 +2051,8 @@ def euler_carry(hist, pid, net):
 
 def dashboard_page(holds, hist, readings, coins, tiles, snap_ts, age_h):
     e = html.escape
-    rows, counts, earned_tot = [], {"On track": 0, "Below expected": 0, "Losing": 0, "Too new": 0, "No price": 0}, 0.0
-    order = {"Losing": 0, "Below expected": 1, "No price": 2, "Too new": 3, "On track": 4}
+    rows, counts, earned_tot = [], {"Known": 0, "On track": 0, "Below expected": 0, "Losing": 0, "Too new": 0, "No price": 0}, 0.0
+    order = {"Losing": 0, "Below expected": 1, "No price": 2, "Too new": 3, "Known": 4, "On track": 5}
     for h in holds:
         pid = h["id"]
         st = STATED.get(pid)
@@ -2070,7 +2070,19 @@ def dashboard_page(holds, hist, readings, coins, tiles, snap_ts, age_h):
         if h["protocol"] == "Euler" and carry is None:
             verdict = "No price"
         elif r is None:
-            verdict = "Too new"
+            # position resized recently, but the token's own return is known: use it with the average borrow rate of the last 14d
+            ah = (APYH.get(pid) or {}).get("bor") or []
+            cut = (NOW - timedelta(days=14)).timestamp()
+            bs = [v * 100 for t, v in ah if t >= cut]
+            b_avg = (sum(bs) / len(bs)) if bs else (st[2] if st else None)
+            Lh = st[3] if st else None
+            sup_k = st[1] if st else None
+            if Lh and sup_k is not None and b_avg is not None:
+                roe = Lh * sup_k - (Lh - 1) * b_avg
+                carry = None
+                verdict = "Known" if roe > 0 else "Losing"
+            else:
+                verdict = "Too new"
         elif carry < 0:
             verdict = "Losing"
         elif ln is not None and roe < ln - 4:
@@ -2080,8 +2092,8 @@ def dashboard_page(holds, hist, readings, coins, tiles, snap_ts, age_h):
         counts[verdict] += 1
         if carry is not None and verdict != "No price":
             earned_tot += carry
-        cls = {"Losing": "dn", "Below expected": "warn", "On track": "up"}.get(verdict, "mut")
-        label = {"No price": "Collecting Euler prices (%.1f of 3 days)" % (euler_note or 0.0), "Too new": "Too new to judge"}.get(verdict, verdict)
+        cls = {"Losing": "dn", "Below expected": "warn", "On track": "up", "Known": "up"}.get(verdict, "mut")
+        label = {"Known": "Positive (from the token's own return)", "No price": "Collecting Euler prices (%.1f of 3 days)" % (euler_note or 0.0), "Too new": "Too new to judge"}.get(verdict, verdict)
         bnow = st[2] if st and st[2] is not None else None
         b24, b7 = _borrow_then(pid, 24), _borrow_then(pid, 168)
         jump = ""
@@ -2104,7 +2116,7 @@ def dashboard_page(holds, hist, readings, coins, tiles, snap_ts, age_h):
                '<div class="tile"><div class="k">Below expected</div><div class="v warn">%d</div></div>'
                '<div class="tile"><div class="k">Losing</div><div class="v dn">%d</div></div>'
                '<div class="tile"><div class="k">Earned, last 14d (carry)</div><div class="v">%s</div></div></div>' % (
-                   counts["On track"], counts["Below expected"], counts["Losing"], "{:+,.0f}".format(earned_tot)))
+                   counts["On track"] + counts["Known"], counts["Below expected"], counts["Losing"], "{:+,.0f}".format(earned_tot)))
     pos = ('<h2>Where am I making money?</h2><div class="tblw"><table><tr><th>Position</th><th>Net value</th><th>Earned $ (collateral gain minus interest)</th>'
            '<th>Expected return (stated APYs)</th><th>Actual return (realised)</th><th>Verdict</th><th>Borrow rate now</th><th>Health</th></tr>'
            + "".join(r[2] for r in rows) + '</table></div>'
