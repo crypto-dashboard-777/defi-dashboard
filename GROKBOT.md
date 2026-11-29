@@ -3,6 +3,12 @@
 Read-only, watch-only. Never sign, approve, deposit, borrow, repay or send. No keys on that machine.
 Addresses (public): EVM `0xe16be042f9433779909a972669be3a2003956348`, Solana `36RwE5mMFqZhkMrC445AYXSQpj8xDtRLC3QfnNx18e1F`.
 
+## How it reads: BY OPENING THE PAGES IN A BROWSER
+Every value comes from what the page visibly shows. Do not substitute APIs, subgraphs or on-chain calls; the point is
+to see what the UI says so we can compare it with our own data. If a value is not on the page, omit it (do not
+back-fill from an API). Add `"source":"browser"` to each reading. For quotes, type the size into the page's own
+input and read the rate it displays.
+
 ## Where it writes
 HTTP POST to the Railway inbox (`defi-grokbot-inbox`, service `inbox`). URL and secret key are given to Grokbot
 directly and are NOT stored in this repo. The monitor pulls `GET /readings` every run (URL+key from env
