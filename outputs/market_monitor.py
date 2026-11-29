@@ -1998,6 +1998,56 @@ def _borrow_then(pid, hours):
     return None if v is None else v * 100
 
 
+YZP_LOG = MON / "cache" / "yzprime_px.jsonl"
+EULER_KEY = "pos:euler-monad-yzprime-usdc"
+
+
+def log_yzprime(readings):
+    """Euler's page shows yzPrime collateral in USD and in tokens: USD / tokens is yzPrime's price. Appended each new reading."""
+    r = readings.get(EULER_KEY)
+    v = (r or {}).get("values") or {}
+    usd, tok = f(v.get("collateral_usd")), f(v.get("collateral_tokens"))
+    if not (r and usd and tok):
+        return
+    YZP_LOG.parent.mkdir(parents=True, exist_ok=True)
+    have = set()
+    try:
+        have = {json.loads(l)["ts"] for l in open(YZP_LOG) if l.strip()}
+    except Exception:  # noqa: BLE001
+        pass
+    if r["ts"] not in have:
+        with open(YZP_LOG, "a") as fh:
+            fh.write(json.dumps({"ts": r["ts"], "px": usd / tok, "tok": tok}) + "\n")
+
+
+def yzprime_series():
+    out = []
+    try:
+        for l in open(YZP_LOG):
+            if l.strip():
+                d = json.loads(l)
+                out.append((datetime.fromisoformat(d["ts"].replace("Z", "+00:00")), d["px"], d["tok"]))
+    except Exception:  # noqa: BLE001
+        pass
+    return sorted(out)
+
+
+def euler_carry(hist, pid, net):
+    """(days_collected, carry_usd, roe_pct) from the Euler-page price log; carry is None until 3 days exist."""
+    sr = yzprime_series()
+    if len(sr) < 2:
+        return 0.0, None, None
+    days = (sr[-1][0] - sr[0][0]).total_seconds() / 86400.0
+    if days < 3:
+        return days, None, None
+    gain = sr[-1][2] * (sr[-1][1] - sr[0][1])
+    r = reconcile_rows(hist, pid, max(3, int(days)))
+    if not r or not net:
+        return days, None, None
+    carry = gain - r["interest"]
+    return days, carry, carry / net * (365.0 / days) * 100
+
+
 def dashboard_page(holds, hist, readings, coins, tiles, snap_ts, age_h):
     e = html.escape
     rows, counts, earned_tot = [], {"On track": 0, "Below expected": 0, "Losing": 0, "Too new": 0, "No price": 0}, 0.0
@@ -2011,7 +2061,12 @@ def dashboard_page(holds, hist, readings, coins, tiles, snap_ts, age_h):
             continue
         carry = None if not r else r["col_gain"] - r["interest"]
         roe = None if not r else r["roe_ex"]
+        euler_note = None
         if h["protocol"] == "Euler":
+            dd, carry, roe = euler_carry(hist, pid, h["net"])
+            r = {"span": dd} if carry is not None else None
+            euler_note = dd
+        if h["protocol"] == "Euler" and carry is None:
             verdict = "No price"
         elif r is None:
             verdict = "Too new"
@@ -2025,7 +2080,7 @@ def dashboard_page(holds, hist, readings, coins, tiles, snap_ts, age_h):
         if carry is not None and verdict != "No price":
             earned_tot += carry
         cls = {"Losing": "dn", "Below expected": "warn", "On track": "up"}.get(verdict, "mut")
-        label = {"No price": "Needs price source", "Too new": "Too new to judge"}.get(verdict, verdict)
+        label = {"No price": "Collecting Euler prices (%.1f of 3 days)" % (euler_note or 0.0), "Too new": "Too new to judge"}.get(verdict, verdict)
         bnow = st[2] if st and st[2] is not None else None
         b24, b7 = _borrow_then(pid, 24), _borrow_then(pid, 168)
         jump = ""
@@ -2161,6 +2216,7 @@ def main():
     yz = fetch_yieldz(holds)
     coins = coins_by_contract(holds, yz, coins)
     readings = load_readings()
+    log_yzprime(readings)
     series = load_series()
     hist = load_hist(days=15)
     stable = fetch_stable_hist(holds, coins)

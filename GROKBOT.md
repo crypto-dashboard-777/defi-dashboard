@@ -16,6 +16,11 @@ itself pays (e.g. syrupUSDC 1.06%, with a rewards icon), the header "APY 0%" is 
 (how much the bonus lowers the borrow rate) and `incentive_note` (token, end date if shown). The monitor adds the
 issuer's own yield on top of Aave's supply row to get the loop's real return.
 
+## Euler yzPrime (Yuzu's site is blocked, so Euler's page is the price source)
+On the Euler position page record `collateral_usd` AND `collateral_tokens` (the yzPrime count, e.g. 215670 from "~215.67K yzPrime"),
+plus `debt_usd`, `net_apy`, `roe`, `health`, `ltv`, `liq_ltv`, `net_value_usd`. The monitor logs USD / tokens as yzPrime's price on every
+reading and builds the realised yield from that (needs 3 days).
+
 ## Where it writes
 HTTP POST to the Railway inbox (`defi-grokbot-inbox`, service `inbox`). URL and secret key are given to Grokbot
 directly and are NOT stored in this repo. The monitor pulls `GET /readings` every run (URL+key from env
