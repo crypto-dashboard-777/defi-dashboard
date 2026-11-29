@@ -1859,12 +1859,51 @@ def page_alerts(holds, readings, dual):
     return al
 
 
+REALISED = {"sUSDai": "0x0b2b2b2076d95dda7817e785989fe353fe955ef9"}   # tokens whose collateral yield is the realised share-price gain
+REALISED_DAYS = 14
+_REAL_MEMO = {}
+
+
+def realised_yield(sym, days=REALISED_DAYS):
+    """Annualised % from the token's own share price over the trailing `days` (what it really earned, not a spot quote).
+    Returns {days: pct, 'now': spot intrinsic APY} or None."""
+    if sym not in REALISED:
+        return None
+    if sym in _REAL_MEMO:
+        return _REAL_MEMO[sym]
+    out = None
+    try:
+        q = "asset_address=%s&asset_symbol=%s" % (REALISED[sym], sym)
+        hh = http(YZ + "/intrinsic-apy/history?" + q + "&days=60")
+        hh = hh.get("data", []) if isinstance(hh, dict) else hh
+        pts = [(r["day_start"] / 1000.0, r["exchange_rate"], r.get("intrinsic_apy")) for r in hh if r.get("exchange_rate")]
+        last = pts[-1]
+        out = {"spot": last[2]}
+        for d in (7, 14, 30):
+            prev = [x for x in pts if x[0] <= last[0] - d * 86400]
+            if not prev and d == 30 and len(pts) > 5:
+                prev = [pts[0]]
+            if prev:
+                dd = (last[0] - prev[-1][0]) / 86400.0
+                out[d] = ((last[1] / prev[-1][1]) ** (365.0 / dd) - 1) * 100
+    except Exception as e:  # noqa: BLE001
+        print("realised yield failed", sym, e, file=sys.stderr)
+    _REAL_MEMO[sym] = out
+    return out
+
+
 def loop_net(h, v, d, readings, Y):
     """Net APY of the whole loop: L*issuer_yield - (L-1)*borrow. Issuer yield from the issuer page (Grokbot), else
     yieldz/manual. Returns (net%, supply%, borrow%, L, source)."""
     sup, src = None, ""
     ry = (readings.get("yield:" + str(h["sup"])) or {}).get("values") or {}
-    if f(ry.get("apy")) is not None:
+    rl = realised_yield(str(h["sup"]))
+    if rl and rl.get(REALISED_DAYS) is not None:
+        sup = rl[REALISED_DAYS]
+        src = "%dd realised %.2f (7d %s, 30d %s; issuer page %s; yieldz spot %.2f)" % (
+            REALISED_DAYS, sup, "%.2f" % rl[7] if rl.get(7) is not None else "-", "%.2f" % rl[30] if rl.get(30) is not None else "-",
+            "%.2f" % f(ry["apy"]) if f(ry.get("apy")) is not None else "-", rl.get("spot") or 0)
+    elif f(ry.get("apy")) is not None:
         sup, src = f(ry["apy"]), "issuer page"
         if "aave" in h["protocol"].lower():   # Aave's supply row shows only what Aave pays (incentives); the token's own yield is on top
             bonus = f(v.get("supply_apy")) or 0.0
