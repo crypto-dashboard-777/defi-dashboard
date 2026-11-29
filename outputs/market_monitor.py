@@ -1849,6 +1849,8 @@ def page_alerts(holds, readings, dual):
             al.append({"sev": "warn", "key": "pghf:" + h["id"], "msg": f"{nm}: health {hf:.3f} on the page (< {HF_WARN})"})
         d = dual.get(h["id"]) or {}
         pb, ps = f(v.get("borrow_apy")), f(v.get("supply_apy"))
+        if ps is not None and ps == 0:
+            ps = None   # lending page does not show the collateral token's own yield
         if pb is not None and d.get("yz_bor") is not None and abs(pb / 100 - d["yz_bor"]) > 0.005:
             al.append({"sev": "warn", "key": "pgbor:" + h["id"], "msg": f"{nm}: borrow APY page {pb:.2f}% vs yieldz {d['yz_bor']*100:.2f}%"})
         if ps is not None and d.get("yz_sup") is not None and abs(ps / 100 - d["yz_sup"]) > 0.005:
@@ -1873,9 +1875,14 @@ def page_table(holds, readings, dual):
                 yzp(d.get("yz_net")), yzp(d.get("yz_sup")), yzp(d.get("yz_bor"))))
             continue
         pn = f(v.get("net_apy"))
+        psup = f(v.get("supply_apy"))
+        if "aave" in h["protocol"].lower():
+            pn = None   # Aave's headline net APY ignores the collateral token's own yield
+        if psup == 0:
+            psup = None
         rows.append("<tr><td>%s %s<div class=\"mut s\">%s / %s</div></td><td><b>%s</b></td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (
             html.escape(h["protocol"]), html.escape(h["chain"]), html.escape(str(h["sup"])), html.escape(str(h["bor"] or "-")),
-            pc(pn), pc(f(v.get("supply_apy"))), pc(f(v.get("borrow_apy"))), v.get("health", "-"),
+            pc(pn), pc(psup), pc(f(v.get("borrow_apy"))), v.get("health", "-"),
             "-" if age is None else "%.0f min" % age, yzp(d.get("yz_net")), yzp(d.get("yz_sup")), yzp(d.get("yz_bor"))))
     return ('<h2>What the pages say vs yieldz</h2><div class="tblw"><table><tr><th>Position</th><th>Page net APY</th><th>Page supply</th><th>Page borrow</th><th>Page health</th><th>Reading age</th>'
             '<th>yieldz net</th><th>yieldz supply</th><th>yieldz borrow</th></tr>' + "".join(rows) + '</table></div>'
