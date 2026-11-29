@@ -890,7 +890,7 @@ tr:last-child td{border-bottom:0}th:first-child,td:first-child{text-align:left;p
 .alerts li.crit{border-left:3px solid var(--dn)}.alerts li.warn{border-left:3px solid var(--warn)}.alerts li.ok{border-left:3px solid var(--up)}
 .note{color:var(--mut);font-size:12px;margin:8px 2px}
 """
-PAGES = [("monitor.html", "Overview"), ("value.html", "Value over time"), ("returns.html", "Returns"), ("collateral.html", "Collateral"), ("snapshots.html", "Snapshots"), ("markets.html", "Markets"), ("alerts.html", "Alerts")]
+PAGES = [("monitor.html", "Overview"), ("value.html", "Value over time"), ("returns.html", "Returns"), ("collateral.html", "Collateral"), ("snapshots.html", "Snapshots"), ("markets.html", "Markets"), ("reconcile.html", "Reconcile"), ("alerts.html", "Alerts")]
 
 
 def _page(fname, title, body, snap_ts, age_h):
@@ -996,6 +996,7 @@ def write_pages(holds, obs, coins, readings, alerts, snap_ts, hist, series, dual
           + '<p class="note">We value positions at NAV (what the issuer or protocol would redeem). Rabby\'s own price is tracked next to it on every run and logged; a gap over 0.5% warns and over 2% is critical.</p>')
     ov = tiles + page_table(holds, readings, dual, Y) + mx + dv
     (docs / "monitor.html").write_text(_page("monitor.html", "Overview", ov, snap_ts, age_h))
+    reconcile_page(holds, hist, snap_ts, age_h)
     (docs / "alerts.html").write_text(_page("alerts.html", "Alerts", tiles + f'<h2>Alerts</h2><ul class="alerts">{arows}</ul>', snap_ts, age_h))
 
     # ---- Value over time
@@ -1892,7 +1893,16 @@ def realised_yield(sym, days=REALISED_DAYS):
     return out
 
 
+STATED = {}
+
+
 def loop_net(h, v, d, readings, Y):
+    r = _loop_net(h, v, d, readings, Y)
+    STATED[h["id"]] = r
+    return r
+
+
+def _loop_net(h, v, d, readings, Y):
     """Net APY of the whole loop: L*issuer_yield - (L-1)*borrow. Issuer yield from the issuer page (Grokbot), else
     yieldz/manual. Returns (net%, supply%, borrow%, L, source)."""
     sup, src = None, ""
@@ -1976,6 +1986,69 @@ def page_table(holds, readings, dual, Y=None):
             'This is the annualised yield on equity at today\'s rates, not realised profit. The page\'s own net APY is shown only where the page itself computes one (Euler, Kamino, Fluid).</p>')
 
 
+def reconcile_rows(hist, pid, days):
+    """Realised accumulation of one position over the trailing window, from snapshots at NAV basis.
+    Token counts are constant unless the position was resized, so the gain is exactly: collateral tokens x change in NAV
+    minus debt interest (growth in debt tokens) minus any change in the debt token's price. Resizes restart the window."""
+    pts = [(t, m[pid]) for t, m in hist if pid in m and m[pid].get("ca") and m[pid].get("cp")]
+    if len(pts) < 2:
+        return None
+    end_t, end = pts[-1]
+    start_i = 0
+    for i in range(len(pts) - 1, 0, -1):
+        a, b = pts[i - 1][1], pts[i][1]
+        if abs(b["ca"] / a["ca"] - 1) > 0.003 or (a["da"] and abs(b["da"] / a["da"] - 1) > 0.004):
+            start_i = i      # resized here, window starts from this snapshot
+            break
+    want = end_t - timedelta(days=days)
+    cand = [i for i, (t, _) in enumerate(pts) if t <= want and i >= start_i]
+    i0 = cand[-1] if cand else start_i
+    t0, st = pts[i0]
+    span = (end_t - t0).total_seconds() / 86400.0
+    if span < 0.5 or not st["cp"] or not st["da"] or not st["dp"] or not st["net"]:
+        return None
+    ann = 365.0 / span
+    col_gain = st["ca"] * (end["cp"] - st["cp"])
+    interest = (end["da"] - st["da"]) * st["dp"]
+    dpx = end["da"] * (end["dp"] - st["dp"])
+    d_net = end["net"] - st["net"]
+    return {"span": span, "resized": start_i > 0 and i0 == start_i and not cand,
+            "sup_real": ((end["cp"] / st["cp"]) ** ann - 1) * 100, "bor_real": ((end["da"] / st["da"]) ** ann - 1) * 100,
+            "col_gain": col_gain, "interest": interest, "dpx": dpx, "d_net": d_net, "net0": st["net"],
+            "roe_real": (d_net / st["net"]) * ann * 100, "roe_ex": ((d_net + dpx) / st["net"]) * ann * 100}
+
+
+def reconcile_page(holds, hist, snap_ts, age_h):
+    rows = []
+    for h in holds:
+        st = STATED.get(h["id"])
+        for days in (7, 14):
+            r = reconcile_rows(hist, h["id"], days)
+            if not r:
+                continue
+            sup_s, bor_s, ln, L = (st[1], st[2], st[0], st[3]) if st else (None, None, None, None)
+            gap = None if ln is None else r["roe_ex"] - ln
+
+            def pc(x, nd=1):
+                return "-" if x is None else "%.*f%%" % (nd, x)
+            cls = "" if gap is None else ("dn" if abs(gap) > 10 else "warn" if abs(gap) > 4 else "up")
+            rows.append("<tr><td>%s %s<div class=\"mut s\">%s / %s</div></td><td>%dd%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td>"
+                        "<td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td class=\"%s\">%s</td></tr>" % (
+                html.escape(h["protocol"]), html.escape(h["chain"]), html.escape(str(h["sup"])), html.escape(str(h["bor"] or "-")),
+                days, " (%.1fd since resize)" % r["span"] if r["span"] < days - 0.6 else "",
+                pc(r["sup_real"]), pc(sup_s), pc(r["bor_real"]), pc(bor_s),
+                "{:+,.0f}".format(r["col_gain"]), "{:+,.0f}".format(-r["interest"]), "{:+,.0f}".format(-r["dpx"]),
+                "{:+,.0f}".format(r["d_net"]), pc(r["roe_real"]), pc(r["roe_ex"]), cls, "-" if gap is None else "%+.1f pts" % gap))
+    body = ('<h2>Is the value we accumulate what the APYs say?</h2><div class="tblw"><table><tr><th>Position</th><th>Window</th>'
+            '<th>Collateral gained (realised APY)</th><th>Stated collateral yield</th><th>Debt grew (realised APY)</th><th>Stated borrow</th>'
+            '<th>Collateral gain $</th><th>Interest $</th><th>Debt price $</th><th>Net change $</th><th>Realised ROE (all-in)</th><th>Realised ROE excl. debt-price moves</th><th>Excl. minus stated</th></tr>'
+            + "".join(rows) + '</table></div>'
+            '<p class="note">Computed only from our own snapshots at NAV: collateral tokens x change in NAV, debt tokens x their growth. '
+            'A position that was resized restarts its window. Realised minus stated shows where the APYs we quote are not what the tokens actually delivered '
+            '(a gap above 4 points is amber, above 10 red). Stated = the loop net APY on the Overview.</p>')
+    (ROOT / "docs" / "reconcile.html").write_text(_page("reconcile.html", "Reconcile", body, snap_ts, age_h))
+
+
 def main():
     MON.mkdir(parents=True, exist_ok=True)
     READINGS.mkdir(parents=True, exist_ok=True)
@@ -2048,7 +2121,7 @@ def main():
     collateral_page(holds, coins, yz, series, snap_ts, (NOW - hist[-1][0]).total_seconds() / 3600.0 if hist else None, aum)
     # GitHub Pages serves the repo root, so publish copies there too
     import shutil
-    for _f in ("monitor.html", "value.html", "returns.html", "collateral.html", "markets.html", "snapshots.html", "snapshots.csv", "alerts.html"):
+    for _f in ("monitor.html", "value.html", "returns.html", "collateral.html", "markets.html", "snapshots.html", "snapshots.csv", "alerts.html", "reconcile.html"):
         try:
             shutil.copy(ROOT / "docs" / _f, ROOT / _f)
         except Exception as e:  # noqa: BLE001
