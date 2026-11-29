@@ -1885,6 +1885,18 @@ def loop_net(h, v, d, readings, Y):
         bor = d["yz_bor"] * 100
     col, net = f(v.get("collateral_usd")), f(v.get("net_value_usd"))
     L = (col / net) if col and net else (Y.get(h["id"]) or {}).get("L")
+    # the page itself gives the loop return: Euler shows ROE (= its Net APY x leverage)
+    if f(v.get("roe")) is not None:
+        return f(v["roe"]), sup, bor, L, "page ROE"
+    if "euler" in h["protocol"].lower() and f(v.get("net_apy")) is not None and L:
+        return f(v["net_apy"]) * L, sup, bor, L, "Euler page: Net APY %.2f x %.2f leverage" % (f(v["net_apy"]), L)
+    if str(h["sup"]).startswith("PT-") and f(v.get("implied_apy")) is not None:
+        sup, src = f(v["implied_apy"]), "Pendle implied (fixed to maturity)"
+    if sup is None and str(h["sup"]).startswith("PT-"):
+        pr = [r for k, r in readings.items() if k.startswith("pos:pendlev2") and str(h["sup"]).lower() in k.replace("-", "").lower().replace("pt", "pt-", 1)]
+        for r in pr:
+            if f((r.get("values") or {}).get("implied_apy")) is not None:
+                sup, src = f(r["values"]["implied_apy"]), "Pendle implied (fixed to maturity)"
     if sup is None or bor is None or not L:
         return None, sup, bor, L, src
     return L * sup - (L - 1) * bor, sup, bor, L, src
