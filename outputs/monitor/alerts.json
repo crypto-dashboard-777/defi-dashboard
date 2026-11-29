@@ -1,6 +1,16 @@
 {
- "ts": "2026-11-29T06:30:15+00:00",
+ "ts": "2026-11-29T07:03:37+00:00",
  "alerts": [
+  {
+   "sev": "critical",
+   "key": "Fluid|Ethereum|reUSD|GHO:carry",
+   "msg": "Fluid Ethereum reUSD/GHO: collateral yield 6.83% < borrow 7.10% - negative carry"
+  },
+  {
+   "sev": "critical",
+   "key": "Morpho|Ethereum|mF-ONE|USDC:carry",
+   "msg": "Morpho Ethereum mF-ONE/USDC: collateral yield 7.33% < borrow 7.89% - negative carry"
+  },
   {
    "sev": "critical",
    "key": "AaveV3|Plasma|sUSDe|USDT0:out24",
@@ -8,13 +18,8 @@
   },
   {
    "sev": "critical",
-   "key": "nav:mF-ONE",
-   "msg": "mF-ONE: market price $1.1400 is +8.37% vs NAV 1.0520 (more than 2% away)"
-  },
-  {
-   "sev": "critical",
    "key": "div:Morpho|Ethereum|mF-ONE|USDC",
-   "msg": "Morpho Ethereum mF-ONE: Rabby prices it +8.4% vs NAV (Rabby $1.1407, NAV $1.0520); position is $+6,062 different"
+   "msg": "Morpho Ethereum mF-ONE: Rabby prices it +8.4% vs NAV (Rabby $1.1407, NAV $1.0520); position is $+6,068 different"
   },
   {
    "sev": "warn",
@@ -78,8 +83,73 @@
   },
   {
    "sev": "warn",
+   "key": "pgbor:AaveV3|Ethereum|mGLOBAL|RLUSD",
+   "msg": "Aave V3 Ethereum mGLOBAL/RLUSD: borrow APY page 3.50% vs yieldz 4.57%"
+  },
+  {
+   "sev": "warn",
+   "key": "pgsup:Fluid|Arbitrum|sUSDai|GHO",
+   "msg": "Fluid Arbitrum sUSDai/GHO: supply APY page 7.00% vs yieldz 5.54%"
+  },
+  {
+   "sev": "warn",
+   "key": "pghf:CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
+   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: health 1.035 on the page (< 1.04)"
+  },
+  {
+   "sev": "warn",
+   "key": "pghf:AaveV3|Mantle|syrupUSDT|GHO",
+   "msg": "Aave V3 Mantle syrupUSDT/GHO: health 1.027 on the page (< 1.04)"
+  },
+  {
+   "sev": "warn",
+   "key": "pgsup:AaveV3|Mantle|syrupUSDT|GHO",
+   "msg": "Aave V3 Mantle syrupUSDT/GHO: supply APY page 0.00% vs yieldz 4.37%"
+  },
+  {
+   "sev": "warn",
+   "key": "pghf:AaveV3|Monad|syrupUSDC|USDT0",
+   "msg": "Aave V3 Monad syrupUSDC/USDT0: health 1.024 on the page (< 1.04)"
+  },
+  {
+   "sev": "warn",
+   "key": "pgsup:AaveV3|Monad|syrupUSDC|USDT0",
+   "msg": "Aave V3 Monad syrupUSDC/USDT0: supply APY page 0.00% vs yieldz 5.27%"
+  },
+  {
+   "sev": "warn",
+   "key": "pghf:AaveV3|Plasma|sUSDe|USDT0",
+   "msg": "Aave V3 Plasma sUSDe/USDT0: health 1.029 on the page (< 1.04)"
+  },
+  {
+   "sev": "warn",
+   "key": "pgbor:AaveV3|Plasma|sUSDe|USDT0",
+   "msg": "Aave V3 Plasma sUSDe/USDT0: borrow APY page 4.41% vs yieldz 3.59%"
+  },
+  {
+   "sev": "warn",
+   "key": "pgsup:AaveV3|Plasma|sUSDe|USDT0",
+   "msg": "Aave V3 Plasma sUSDe/USDT0: supply APY page 0.00% vs yieldz 4.93%"
+  },
+  {
+   "sev": "warn",
+   "key": "pghf:Fluid|Plasma|sUSDai|GHO",
+   "msg": "Fluid Plasma sUSDai/GHO: health 1.030 on the page (< 1.04)"
+  },
+  {
+   "sev": "warn",
+   "key": "pgbor:Fluid|Plasma|sUSDai|GHO",
+   "msg": "Fluid Plasma sUSDai/GHO: borrow APY page 5.56% vs yieldz 7.36%"
+  },
+  {
+   "sev": "warn",
+   "key": "pgsup:Fluid|Plasma|sUSDai|GHO",
+   "msg": "Fluid Plasma sUSDai/GHO: supply APY page 7.00% vs yieldz 5.54%"
+  },
+  {
+   "sev": "warn",
    "key": "debtpeg:crvUSD",
-   "msg": "crvUSD (debt) trades at $0.9968, below 0.9975: valued at market"
+   "msg": "crvUSD (debt) trades at $0.9963, below 0.9975: valued at market"
   }
  ]
 }
