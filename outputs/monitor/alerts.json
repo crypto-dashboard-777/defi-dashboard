@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-03T08:39:38+00:00",
+ "ts": "2026-12-03T09:12:10+00:00",
  "alerts": [
   {
    "sev": "critical",
@@ -14,7 +14,7 @@
   {
    "sev": "critical",
    "key": "Morpho|Ethereum|PRIME|PYUSD:carry",
-   "msg": "Morpho Ethereum PRIME/PYUSD: collateral yield 5.88% < borrow 5.94% - negative carry"
+   "msg": "Morpho Ethereum PRIME/PYUSD: collateral yield 5.81% < borrow 5.94% - negative carry"
   },
   {
    "sev": "critical",
@@ -34,7 +34,7 @@
   {
    "sev": "critical",
    "key": "Kamino|Solana|ONyc|USDC:carry",
-   "msg": "Kamino Solana ONyc/USDC: collateral yield 11.02% < borrow 14.03% - negative carry"
+   "msg": "Kamino Solana ONyc/USDC: collateral yield 11.02% < borrow 14.04% - negative carry"
   },
   {
    "sev": "critical",
@@ -79,12 +79,12 @@
   {
    "sev": "warn",
    "key": "Kamino|Solana|ONyc|USDC:bjump",
-   "msg": "Kamino Solana ONyc/USDC: borrow APY 9.59% -> 14.03% in 24h"
+   "msg": "Kamino Solana ONyc/USDC: borrow APY 9.59% -> 14.04% in 24h"
   },
   {
    "sev": "warn",
    "key": "aumup6:sUSDe",
-   "msg": "sUSDe: supply x NAV +5.1% in 6h (big inflow)"
+   "msg": "sUSDe: supply x NAV +5.5% in 6h (big inflow)"
   },
   {
    "sev": "warn",
@@ -108,13 +108,18 @@
   },
   {
    "sev": "warn",
+   "key": "pgsup:AaveV3|Monad|syrupUSDC|USDT0",
+   "msg": "Aave V3 Monad syrupUSDC/USDT0: supply APY page 0.98% vs yieldz 5.37%"
+  },
+  {
+   "sev": "warn",
    "key": "pghf:AaveV3|Plasma|sUSDe|USDT0",
    "msg": "Aave V3 Plasma sUSDe/USDT0: health 1.020 on the page (< 1.04)"
   },
   {
    "sev": "warn",
    "key": "pgbor:AaveV3|Plasma|sUSDe|USDT0",
-   "msg": "Aave V3 Plasma sUSDe/USDT0: borrow APY page 4.76% vs yieldz 3.92%"
+   "msg": "Aave V3 Plasma sUSDe/USDT0: borrow APY page 4.77% vs yieldz 3.92%"
   },
   {
    "sev": "warn",
@@ -129,7 +134,7 @@
   {
    "sev": "warn",
    "key": "debtpeg:crvUSD",
-   "msg": "crvUSD (debt) trades at $0.9971, below 0.9975: valued at market"
+   "msg": "crvUSD (debt) trades at $0.9972, below 0.9975: valued at market"
   }
  ]
 }
