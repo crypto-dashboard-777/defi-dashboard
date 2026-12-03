@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-03T09:12:10+00:00",
+ "ts": "2026-12-03T10:23:58+00:00",
  "alerts": [
   {
    "sev": "critical",
@@ -14,7 +14,7 @@
   {
    "sev": "critical",
    "key": "Morpho|Ethereum|PRIME|PYUSD:carry",
-   "msg": "Morpho Ethereum PRIME/PYUSD: collateral yield 5.81% < borrow 5.94% - negative carry"
+   "msg": "Morpho Ethereum PRIME/PYUSD: collateral yield 5.81% < borrow 5.93% - negative carry"
   },
   {
    "sev": "critical",
@@ -39,7 +39,7 @@
   {
    "sev": "critical",
    "key": "coldep24:USDC",
-   "msg": "USDC: deposits across lending markets -10.7% in 24h - money leaving"
+   "msg": "USDC: deposits across lending markets -11.8% in 24h - money leaving"
   },
   {
    "sev": "critical",
@@ -88,6 +88,11 @@
   },
   {
    "sev": "warn",
+   "key": "pgbor:AaveV3|Ethereum|mGLOBAL|RLUSD",
+   "msg": "Aave V3 Ethereum mGLOBAL/RLUSD: borrow APY page 4.09% vs yieldz 4.94%"
+  },
+  {
+   "sev": "warn",
    "key": "pgsup:Fluid|Arbitrum|sUSDai|GHO",
    "msg": "Fluid Arbitrum sUSDai/GHO: supply APY page 7.00% vs yieldz 6.23%"
   },
@@ -109,22 +114,12 @@
   {
    "sev": "warn",
    "key": "pgsup:AaveV3|Monad|syrupUSDC|USDT0",
-   "msg": "Aave V3 Monad syrupUSDC/USDT0: supply APY page 0.98% vs yieldz 5.37%"
+   "msg": "Aave V3 Monad syrupUSDC/USDT0: supply APY page 0.96% vs yieldz 5.37%"
   },
   {
    "sev": "warn",
    "key": "pghf:AaveV3|Plasma|sUSDe|USDT0",
    "msg": "Aave V3 Plasma sUSDe/USDT0: health 1.020 on the page (< 1.04)"
-  },
-  {
-   "sev": "warn",
-   "key": "pgbor:AaveV3|Plasma|sUSDe|USDT0",
-   "msg": "Aave V3 Plasma sUSDe/USDT0: borrow APY page 4.77% vs yieldz 3.92%"
-  },
-  {
-   "sev": "warn",
-   "key": "pgbor:Fluid|Plasma|sUSDai|GHO",
-   "msg": "Fluid Plasma sUSDai/GHO: borrow APY page 5.41% vs yieldz 4.73%"
   },
   {
    "sev": "warn",
@@ -134,7 +129,7 @@
   {
    "sev": "warn",
    "key": "debtpeg:crvUSD",
-   "msg": "crvUSD (debt) trades at $0.9972, below 0.9975: valued at market"
+   "msg": "crvUSD (debt) trades at $0.9956, below 0.9975: valued at market"
   }
  ]
 }
