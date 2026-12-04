@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-04T09:58:03+00:00",
+ "ts": "2026-12-04T10:31:52+00:00",
  "alerts": [
   {
    "sev": "critical",
@@ -9,7 +9,7 @@
   {
    "sev": "critical",
    "key": "AaveV3|Mantle|syrupUSDT|GHO:out24",
-   "msg": "Aave V3 Mantle syrupUSDT/GHO: market deposits 20.00M -> 8.90M (-55%) in 24h - OUTFLOW"
+   "msg": "Aave V3 Mantle syrupUSDT/GHO: market deposits 20.00M -> 8.41M (-58%) in 24h - OUTFLOW"
   },
   {
    "sev": "critical",
@@ -19,7 +19,12 @@
   {
    "sev": "critical",
    "key": "Morpho|Ethereum|PRIME|PYUSD:out24",
-   "msg": "Morpho Ethereum PRIME/PYUSD: market deposits 144.33M -> 122.27M (-15%) in 24h - OUTFLOW"
+   "msg": "Morpho Ethereum PRIME/PYUSD: market deposits 144.35M -> 122.30M (-15%) in 24h - OUTFLOW"
+  },
+  {
+   "sev": "critical",
+   "key": "Morpho|Ethereum|mF-ONE|USDC:carry",
+   "msg": "Morpho Ethereum mF-ONE/USDC: collateral yield 8.03% < borrow 8.50% - negative carry"
   },
   {
    "sev": "critical",
@@ -29,12 +34,12 @@
   {
    "sev": "critical",
    "key": "Kamino|Solana|ONyc|USDC:util",
-   "msg": "Kamino Solana ONyc/USDC: utilization 98% - exits may be blocked"
+   "msg": "Kamino Solana ONyc/USDC: utilization 97% - exits may be blocked"
   },
   {
    "sev": "critical",
    "key": "Kamino|Solana|ONyc|USDC:carry",
-   "msg": "Kamino Solana ONyc/USDC: collateral yield 11.02% < borrow 11.69% - negative carry"
+   "msg": "Kamino Solana ONyc/USDC: collateral yield 11.02% < borrow 11.34% - negative carry"
   },
   {
    "sev": "critical",
@@ -48,13 +53,18 @@
   },
   {
    "sev": "critical",
+   "key": "colmc6:syrupUSDT",
+   "msg": "syrupUSDT: market cap -4.5% in 6h (falling)"
+  },
+  {
+   "sev": "critical",
    "key": "aum6:syrupUSDT",
-   "msg": "syrupUSDT: supply x NAV -53.9% in 6h ($22.3M -> $10.3M) - redemptions/withdrawals"
+   "msg": "syrupUSDT: supply x NAV -56.5% in 6h ($22.3M -> $9.7M) - redemptions/withdrawals"
   },
   {
    "sev": "critical",
    "key": "aum24:syrupUSDT",
-   "msg": "syrupUSDT: supply x NAV -55.3% in 24h ($23.1M -> $10.3M) - redemptions/withdrawals"
+   "msg": "syrupUSDT: supply x NAV -57.8% in 24h ($23.1M -> $9.7M) - redemptions/withdrawals"
   },
   {
    "sev": "warn",
@@ -73,6 +83,11 @@
   },
   {
    "sev": "warn",
+   "key": "Morpho|Ethereum|mF-ONE|USDC:util",
+   "msg": "Morpho Ethereum mF-ONE/USDC: utilization 91%"
+  },
+  {
+   "sev": "warn",
    "key": "AaveV3|Plasma|sUSDe|USDT0:hf",
    "msg": "Aave V3 Plasma sUSDe/USDT0: health 1.029 (< 1.04)"
   },
@@ -88,13 +103,38 @@
   },
   {
    "sev": "warn",
+   "key": "stale:scan:fluid-ethereum",
+   "msg": "Grokbot reading 'scan:fluid-ethereum' is 3.1h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:scan:fluid-arbitrum",
+   "msg": "Grokbot reading 'scan:fluid-arbitrum' is 3.1h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:scan:fluid-plasma",
+   "msg": "Grokbot reading 'scan:fluid-plasma' is 3.1h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:scan:fluid-base",
+   "msg": "Grokbot reading 'scan:fluid-base' is 3.1h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:scan:morpho-ethereum",
+   "msg": "Grokbot reading 'scan:morpho-ethereum' is 3.1h old"
+  },
+  {
+   "sev": "warn",
    "key": "pgbor:AaveV3|Ethereum|mGLOBAL|RLUSD",
    "msg": "Aave V3 Ethereum mGLOBAL/RLUSD: borrow APY page 4.07% vs yieldz 5.09%"
   },
   {
    "sev": "warn",
    "key": "pgbor:CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
-   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: borrow APY page 3.65% vs yieldz 2.46%"
+   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: borrow APY page 3.72% vs yieldz 2.46%"
   },
   {
    "sev": "warn",
@@ -113,18 +153,18 @@
   },
   {
    "sev": "warn",
+   "key": "pgsup:AaveV3|Monad|syrupUSDC|USDT0",
+   "msg": "Aave V3 Monad syrupUSDC/USDT0: supply APY page 1.06% vs yieldz 5.35%"
+  },
+  {
+   "sev": "warn",
    "key": "pghf:AaveV3|Plasma|sUSDe|USDT0",
    "msg": "Aave V3 Plasma sUSDe/USDT0: health 1.020 on the page (< 1.04)"
   },
   {
    "sev": "warn",
-   "key": "pgbor:AaveV3|Plasma|sUSDe|USDT0",
-   "msg": "Aave V3 Plasma sUSDe/USDT0: borrow APY page 4.74% vs yieldz 4.11%"
-  },
-  {
-   "sev": "warn",
    "key": "debtpeg:crvUSD",
-   "msg": "crvUSD (debt) trades at $0.9967, below 0.9975: valued at market"
+   "msg": "crvUSD (debt) trades at $0.9969, below 0.9975: valued at market"
   }
  ]
 }
