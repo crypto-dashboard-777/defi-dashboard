@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-04T17:04:22+00:00",
+ "ts": "2026-12-04T17:38:30+00:00",
  "alerts": [
   {
    "sev": "critical",
@@ -19,17 +19,12 @@
   {
    "sev": "critical",
    "key": "Morpho|Ethereum|PRIME|PYUSD:out24",
-   "msg": "Morpho Ethereum PRIME/PYUSD: market deposits 142.01M -> 122.31M (-14%) in 24h - OUTFLOW"
+   "msg": "Morpho Ethereum PRIME/PYUSD: market deposits 141.37M -> 122.27M (-14%) in 24h - OUTFLOW"
   },
   {
    "sev": "critical",
    "key": "PendleV2|Ethereum|PT-reUSDe-10DEC2026|-:exp",
    "msg": "Pendle V2 Ethereum PT-reUSDe-10DEC2026/-: PT-reUSDe-10DEC2026 matures in 5 days"
-  },
-  {
-   "sev": "critical",
-   "key": "Fluid|Plasma|sUSDai|GHO:carry",
-   "msg": "Fluid Plasma sUSDai/GHO: collateral yield 8.34% < borrow 11.19% - negative carry"
   },
   {
    "sev": "critical",
@@ -39,32 +34,27 @@
   {
    "sev": "critical",
    "key": "Kamino|Solana|ONyc|USDC:carry",
-   "msg": "Kamino Solana ONyc/USDC: collateral yield 11.02% < borrow 13.91% - negative carry"
+   "msg": "Kamino Solana ONyc/USDC: collateral yield 11.02% < borrow 13.93% - negative carry"
   },
   {
    "sev": "critical",
    "key": "coldep24:PRIME",
-   "msg": "PRIME: deposits across lending markets -10.8% in 24h - money leaving"
-  },
-  {
-   "sev": "critical",
-   "key": "colmc6:syrupUSDT",
-   "msg": "syrupUSDT: market cap -4.6% in 6h (falling)"
+   "msg": "PRIME: deposits across lending markets -10.9% in 24h - money leaving"
   },
   {
    "sev": "critical",
    "key": "colmc24:syrupUSDT",
-   "msg": "syrupUSDT: market cap -9.2% in 24h (falling)"
+   "msg": "syrupUSDT: market cap -8.9% in 24h (falling)"
   },
   {
    "sev": "critical",
    "key": "coldep6:syrupUSDT",
-   "msg": "syrupUSDT: deposits across lending markets -6.2% in 6h - money leaving"
+   "msg": "syrupUSDT: deposits across lending markets -6.8% in 6h - money leaving"
   },
   {
    "sev": "critical",
    "key": "coldep24:syrupUSDT",
-   "msg": "syrupUSDT: deposits across lending markets -10.5% in 24h - money leaving"
+   "msg": "syrupUSDT: deposits across lending markets -11.0% in 24h - money leaving"
   },
   {
    "sev": "critical",
@@ -128,68 +118,58 @@
   },
   {
    "sev": "warn",
-   "key": "Fluid|Plasma|sUSDai|GHO:bjump",
-   "msg": "Fluid Plasma sUSDai/GHO: borrow APY 6.74% -> 11.19% in 24h"
-  },
-  {
-   "sev": "warn",
    "key": "stale:quote:plasma-susdai-gho-250000",
-   "msg": "Grokbot reading 'quote:plasma-susdai-gho-250000' is 9.5h old"
+   "msg": "Grokbot reading 'quote:plasma-susdai-gho-250000' is 10.1h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:arbitrum-susdai-gho-250000",
-   "msg": "Grokbot reading 'quote:arbitrum-susdai-gho-250000' is 9.5h old"
+   "msg": "Grokbot reading 'quote:arbitrum-susdai-gho-250000' is 10.1h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:ethereum-susdai-gho-250000",
-   "msg": "Grokbot reading 'quote:ethereum-susdai-gho-250000' is 9.5h old"
+   "msg": "Grokbot reading 'quote:ethereum-susdai-gho-250000' is 10.1h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:plasma-susdai-usdt0-250000",
-   "msg": "Grokbot reading 'quote:plasma-susdai-usdt0-250000' is 9.5h old"
+   "msg": "Grokbot reading 'quote:plasma-susdai-usdt0-250000' is 10.1h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:arbitrum-susdai-usdc-250000",
-   "msg": "Grokbot reading 'quote:arbitrum-susdai-usdc-250000' is 9.5h old"
+   "msg": "Grokbot reading 'quote:arbitrum-susdai-usdc-250000' is 10.1h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:arbitrum-susdai-usdt-250000",
-   "msg": "Grokbot reading 'quote:arbitrum-susdai-usdt-250000' is 9.5h old"
+   "msg": "Grokbot reading 'quote:arbitrum-susdai-usdt-250000' is 10.1h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:fluid-ethereum",
-   "msg": "Grokbot reading 'scan:fluid-ethereum' is 9.6h old"
+   "msg": "Grokbot reading 'scan:fluid-ethereum' is 10.2h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:fluid-arbitrum",
-   "msg": "Grokbot reading 'scan:fluid-arbitrum' is 9.6h old"
+   "msg": "Grokbot reading 'scan:fluid-arbitrum' is 10.2h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:fluid-plasma",
-   "msg": "Grokbot reading 'scan:fluid-plasma' is 9.6h old"
+   "msg": "Grokbot reading 'scan:fluid-plasma' is 10.2h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:fluid-base",
-   "msg": "Grokbot reading 'scan:fluid-base' is 9.6h old"
+   "msg": "Grokbot reading 'scan:fluid-base' is 10.2h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:morpho-ethereum",
-   "msg": "Grokbot reading 'scan:morpho-ethereum' is 9.6h old"
-  },
-  {
-   "sev": "warn",
-   "key": "pgstale:AaveV3|Ethereum|mGLOBAL|RLUSD",
-   "msg": "Aave V3 Ethereum mGLOBAL/RLUSD: page reading is 61 min old"
+   "msg": "Grokbot reading 'scan:morpho-ethereum' is 10.2h old"
   },
   {
    "sev": "warn",
@@ -199,22 +179,12 @@
   {
    "sev": "warn",
    "key": "pgbor:CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
-   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: borrow APY page 4.03% vs yieldz 2.46%"
-  },
-  {
-   "sev": "warn",
-   "key": "pgstale:AaveV3|Mantle|syrupUSDT|GHO",
-   "msg": "Aave V3 Mantle syrupUSDT/GHO: page reading is 60 min old"
+   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: borrow APY page 4.03% vs yieldz 2.47%"
   },
   {
    "sev": "warn",
    "key": "pghf:AaveV3|Mantle|syrupUSDT|GHO",
    "msg": "Aave V3 Mantle syrupUSDT/GHO: health 1.020 on the page (< 1.04)"
-  },
-  {
-   "sev": "warn",
-   "key": "pgstale:AaveV3|Monad|syrupUSDC|USDT0",
-   "msg": "Aave V3 Monad syrupUSDC/USDT0: page reading is 60 min old"
   },
   {
    "sev": "warn",
@@ -224,17 +194,7 @@
   {
    "sev": "warn",
    "key": "pgsup:AaveV3|Monad|syrupUSDC|USDT0",
-   "msg": "Aave V3 Monad syrupUSDC/USDT0: supply APY page 1.04% vs yieldz 5.35%"
-  },
-  {
-   "sev": "warn",
-   "key": "pgbor:Morpho|Ethereum|mF-ONE|USDC",
-   "msg": "Morpho Ethereum mF-ONE/USDC: borrow APY page 7.47% vs yieldz 8.42%"
-  },
-  {
-   "sev": "warn",
-   "key": "pgstale:PendleV2|Ethereum|PT-reUSDe-10DEC2026|-",
-   "msg": "Pendle V2 Ethereum PT-reUSDe-10DEC2026/-: page reading is 61 min old"
+   "msg": "Aave V3 Monad syrupUSDC/USDT0: supply APY page 1.02% vs yieldz 5.35%"
   },
   {
    "sev": "warn",
@@ -244,12 +204,12 @@
   {
    "sev": "warn",
    "key": "pgbor:Fluid|Plasma|sUSDai|GHO",
-   "msg": "Fluid Plasma sUSDai/GHO: borrow APY page 11.99% vs yieldz 6.20%"
+   "msg": "Fluid Plasma sUSDai/GHO: borrow APY page 11.19% vs yieldz 11.99%"
   },
   {
    "sev": "warn",
    "key": "debtpeg:crvUSD",
-   "msg": "crvUSD (debt) trades at $0.9963, below 0.9975: valued at market"
+   "msg": "crvUSD (debt) trades at $0.9965, below 0.9975: valued at market"
   }
  ]
 }
