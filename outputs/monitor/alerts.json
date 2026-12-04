@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-04T08:07:54+00:00",
+ "ts": "2026-12-04T09:24:17+00:00",
  "alerts": [
   {
    "sev": "critical",
@@ -9,7 +9,7 @@
   {
    "sev": "critical",
    "key": "AaveV3|Mantle|syrupUSDT|GHO:out24",
-   "msg": "Aave V3 Mantle syrupUSDT/GHO: market deposits 20.00M -> 12.05M (-40%) in 24h - OUTFLOW"
+   "msg": "Aave V3 Mantle syrupUSDT/GHO: market deposits 20.00M -> 10.55M (-47%) in 24h - OUTFLOW"
   },
   {
    "sev": "critical",
@@ -19,7 +19,7 @@
   {
    "sev": "critical",
    "key": "Morpho|Ethereum|PRIME|PYUSD:out24",
-   "msg": "Morpho Ethereum PRIME/PYUSD: market deposits 144.30M -> 122.17M (-15%) in 24h - OUTFLOW"
+   "msg": "Morpho Ethereum PRIME/PYUSD: market deposits 144.33M -> 122.30M (-15%) in 24h - OUTFLOW"
   },
   {
    "sev": "critical",
@@ -34,22 +34,17 @@
   {
    "sev": "critical",
    "key": "Kamino|Solana|ONyc|USDC:carry",
-   "msg": "Kamino Solana ONyc/USDC: collateral yield 11.02% < borrow 11.81% - negative carry"
+   "msg": "Kamino Solana ONyc/USDC: collateral yield 11.02% < borrow 11.79% - negative carry"
   },
   {
    "sev": "critical",
    "key": "coldep6:PRIME",
-   "msg": "PRIME: deposits across lending markets -8.3% in 6h - money leaving"
+   "msg": "PRIME: deposits across lending markets -9.3% in 6h - money leaving"
   },
   {
    "sev": "critical",
    "key": "coldep24:PRIME",
-   "msg": "PRIME: deposits across lending markets -10.3% in 24h - money leaving"
-  },
-  {
-   "sev": "critical",
-   "key": "colmc6:syrupUSDT",
-   "msg": "syrupUSDT: market cap -4.6% in 6h (falling)"
+   "msg": "PRIME: deposits across lending markets -11.3% in 24h - money leaving"
   },
   {
    "sev": "critical",
@@ -69,7 +64,7 @@
   {
    "sev": "warn",
    "key": "AaveV3|Monad|syrupUSDC|USDT0:hf",
-   "msg": "Aave V3 Monad syrupUSDC/USDT0: health 1.025 (< 1.04)"
+   "msg": "Aave V3 Monad syrupUSDC/USDT0: health 1.024 (< 1.04)"
   },
   {
    "sev": "warn",
@@ -84,7 +79,7 @@
   {
    "sev": "warn",
    "key": "AaveV3|Plasma|sUSDe|USDT0:util",
-   "msg": "Aave V3 Plasma sUSDe/USDT0: utilization 89%"
+   "msg": "Aave V3 Plasma sUSDe/USDT0: utilization 93%"
   },
   {
    "sev": "warn",
@@ -94,12 +89,7 @@
   {
    "sev": "warn",
    "key": "pgbor:AaveV3|Ethereum|mGLOBAL|RLUSD",
-   "msg": "Aave V3 Ethereum mGLOBAL/RLUSD: borrow APY page 4.07% vs yieldz 7.00%"
-  },
-  {
-   "sev": "warn",
-   "key": "pgbor:Fluid|Ethereum|reUSD|GHO",
-   "msg": "Fluid Ethereum reUSD/GHO: borrow APY page 8.51% vs yieldz 7.72%"
+   "msg": "Aave V3 Ethereum mGLOBAL/RLUSD: borrow APY page 4.07% vs yieldz 5.09%"
   },
   {
    "sev": "warn",
@@ -119,12 +109,7 @@
   {
    "sev": "warn",
    "key": "pgbor:AaveV3|Monad|syrupUSDC|USDT0",
-   "msg": "Aave V3 Monad syrupUSDC/USDT0: borrow APY page 4.25% vs yieldz 4.83%"
-  },
-  {
-   "sev": "warn",
-   "key": "pgsup:AaveV3|Monad|syrupUSDC|USDT0",
-   "msg": "Aave V3 Monad syrupUSDC/USDT0: supply APY page 1.06% vs yieldz 5.35%"
+   "msg": "Aave V3 Monad syrupUSDC/USDT0: borrow APY page 4.25% vs yieldz 4.81%"
   },
   {
    "sev": "warn",
@@ -133,8 +118,13 @@
   },
   {
    "sev": "warn",
+   "key": "pgbor:AaveV3|Plasma|sUSDe|USDT0",
+   "msg": "Aave V3 Plasma sUSDe/USDT0: borrow APY page 4.74% vs yieldz 4.11%"
+  },
+  {
+   "sev": "warn",
    "key": "debtpeg:crvUSD",
-   "msg": "crvUSD (debt) trades at $0.9959, below 0.9975: valued at market"
+   "msg": "crvUSD (debt) trades at $0.9970, below 0.9975: valued at market"
   }
  ]
 }
