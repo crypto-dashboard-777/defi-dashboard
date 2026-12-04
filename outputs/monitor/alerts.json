@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-04T09:24:17+00:00",
+ "ts": "2026-12-04T09:58:03+00:00",
  "alerts": [
   {
    "sev": "critical",
@@ -9,7 +9,7 @@
   {
    "sev": "critical",
    "key": "AaveV3|Mantle|syrupUSDT|GHO:out24",
-   "msg": "Aave V3 Mantle syrupUSDT/GHO: market deposits 20.00M -> 10.55M (-47%) in 24h - OUTFLOW"
+   "msg": "Aave V3 Mantle syrupUSDT/GHO: market deposits 20.00M -> 8.90M (-55%) in 24h - OUTFLOW"
   },
   {
    "sev": "critical",
@@ -19,7 +19,7 @@
   {
    "sev": "critical",
    "key": "Morpho|Ethereum|PRIME|PYUSD:out24",
-   "msg": "Morpho Ethereum PRIME/PYUSD: market deposits 144.33M -> 122.30M (-15%) in 24h - OUTFLOW"
+   "msg": "Morpho Ethereum PRIME/PYUSD: market deposits 144.33M -> 122.27M (-15%) in 24h - OUTFLOW"
   },
   {
    "sev": "critical",
@@ -34,7 +34,7 @@
   {
    "sev": "critical",
    "key": "Kamino|Solana|ONyc|USDC:carry",
-   "msg": "Kamino Solana ONyc/USDC: collateral yield 11.02% < borrow 11.79% - negative carry"
+   "msg": "Kamino Solana ONyc/USDC: collateral yield 11.02% < borrow 11.69% - negative carry"
   },
   {
    "sev": "critical",
@@ -49,12 +49,12 @@
   {
    "sev": "critical",
    "key": "aum6:syrupUSDT",
-   "msg": "syrupUSDT: supply x NAV -45.5% in 6h ($22.3M -> $12.2M) - redemptions/withdrawals"
+   "msg": "syrupUSDT: supply x NAV -53.9% in 6h ($22.3M -> $10.3M) - redemptions/withdrawals"
   },
   {
    "sev": "critical",
    "key": "aum24:syrupUSDT",
-   "msg": "syrupUSDT: supply x NAV -47.1% in 24h ($23.1M -> $12.2M) - redemptions/withdrawals"
+   "msg": "syrupUSDT: supply x NAV -55.3% in 24h ($23.1M -> $10.3M) - redemptions/withdrawals"
   },
   {
    "sev": "warn",
@@ -124,7 +124,7 @@
   {
    "sev": "warn",
    "key": "debtpeg:crvUSD",
-   "msg": "crvUSD (debt) trades at $0.9970, below 0.9975: valued at market"
+   "msg": "crvUSD (debt) trades at $0.9967, below 0.9975: valued at market"
   }
  ]
 }
