@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-06T13:23:22+00:00",
+ "ts": "2026-12-06T13:57:38+00:00",
  "alerts": [
   {
    "sev": "critical",
@@ -33,8 +33,18 @@
   },
   {
    "sev": "warn",
+   "key": "CurveLlamaLend|Ethereum|sfrxUSD|crvUSD:out7",
+   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: market deposits -51% over 7d - outflow"
+  },
+  {
+   "sev": "warn",
    "key": "AaveV3|Mantle|syrupUSDT|GHO:hf",
    "msg": "Aave V3 Mantle syrupUSDT/GHO: health 1.027 (< 1.04)"
+  },
+  {
+   "sev": "warn",
+   "key": "AaveV3|Mantle|syrupUSDT|GHO:out7",
+   "msg": "Aave V3 Mantle syrupUSDT/GHO: market deposits -58% over 7d - outflow"
   },
   {
    "sev": "warn",
@@ -69,57 +79,57 @@
   {
    "sev": "warn",
    "key": "stale:quote:plasma-susdai-gho-250000",
-   "msg": "Grokbot reading 'quote:plasma-susdai-gho-250000' is 29.8h old"
+   "msg": "Grokbot reading 'quote:plasma-susdai-gho-250000' is 30.4h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:arbitrum-susdai-gho-250000",
-   "msg": "Grokbot reading 'quote:arbitrum-susdai-gho-250000' is 29.8h old"
+   "msg": "Grokbot reading 'quote:arbitrum-susdai-gho-250000' is 30.4h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:ethereum-susdai-gho-250000",
-   "msg": "Grokbot reading 'quote:ethereum-susdai-gho-250000' is 29.7h old"
+   "msg": "Grokbot reading 'quote:ethereum-susdai-gho-250000' is 30.3h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:plasma-susdai-usdt0-250000",
-   "msg": "Grokbot reading 'quote:plasma-susdai-usdt0-250000' is 29.8h old"
+   "msg": "Grokbot reading 'quote:plasma-susdai-usdt0-250000' is 30.3h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:arbitrum-susdai-usdc-250000",
-   "msg": "Grokbot reading 'quote:arbitrum-susdai-usdc-250000' is 29.8h old"
+   "msg": "Grokbot reading 'quote:arbitrum-susdai-usdc-250000' is 30.3h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:arbitrum-susdai-usdt-250000",
-   "msg": "Grokbot reading 'quote:arbitrum-susdai-usdt-250000' is 29.8h old"
+   "msg": "Grokbot reading 'quote:arbitrum-susdai-usdt-250000' is 30.3h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:fluid-ethereum",
-   "msg": "Grokbot reading 'scan:fluid-ethereum' is 29.8h old"
+   "msg": "Grokbot reading 'scan:fluid-ethereum' is 30.4h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:fluid-arbitrum",
-   "msg": "Grokbot reading 'scan:fluid-arbitrum' is 29.8h old"
+   "msg": "Grokbot reading 'scan:fluid-arbitrum' is 30.4h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:fluid-plasma",
-   "msg": "Grokbot reading 'scan:fluid-plasma' is 29.8h old"
+   "msg": "Grokbot reading 'scan:fluid-plasma' is 30.4h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:fluid-base",
-   "msg": "Grokbot reading 'scan:fluid-base' is 29.8h old"
+   "msg": "Grokbot reading 'scan:fluid-base' is 30.4h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:morpho-ethereum",
-   "msg": "Grokbot reading 'scan:morpho-ethereum' is 29.8h old"
+   "msg": "Grokbot reading 'scan:morpho-ethereum' is 30.4h old"
   },
   {
    "sev": "warn",
@@ -159,7 +169,7 @@
   {
    "sev": "warn",
    "key": "debtpeg:crvUSD",
-   "msg": "crvUSD (debt) trades at $0.9945, below 0.9975: valued at market"
+   "msg": "crvUSD (debt) trades at $0.9954, below 0.9975: valued at market"
   }
  ]
 }
