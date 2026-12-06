@@ -1,16 +1,6 @@
 {
- "ts": "2026-12-06T17:20:36+00:00",
+ "ts": "2026-12-06T20:41:48+00:00",
  "alerts": [
-  {
-   "sev": "critical",
-   "key": "Fluid|Ethereum|reUSD|GHO:carry",
-   "msg": "Fluid Ethereum reUSD/GHO: collateral yield 6.80% < borrow 8.77% - negative carry"
-  },
-  {
-   "sev": "critical",
-   "key": "AaveV3|Monad|syrupUSDC|USDT0:carry",
-   "msg": "Aave V3 Monad syrupUSDC/USDT0: collateral yield 5.00% < borrow 5.23% - negative carry"
-  },
   {
    "sev": "critical",
    "key": "Morpho|Ethereum|PT-reUSD-10DEC2026|USDC:exp",
@@ -22,19 +12,14 @@
    "msg": "Pendle V2 Ethereum PT-reUSDe-10DEC2026/-: PT-reUSDe-10DEC2026 matures in 3 days"
   },
   {
-   "sev": "critical",
-   "key": "Kamino|Solana|ONyc|USDC:util",
-   "msg": "Kamino Solana ONyc/USDC: utilization 96% - exits may be blocked"
-  },
-  {
    "sev": "warn",
    "key": "Fluid|Arbitrum|sUSDai|GHO:hf",
    "msg": "Fluid Arbitrum sUSDai/GHO: health 1.026 (< 1.04)"
   },
   {
    "sev": "warn",
-   "key": "CurveLlamaLend|Ethereum|sfrxUSD|crvUSD:out7",
-   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: market deposits -51% over 7d - outflow"
+   "key": "CurveLlamaLend|Ethereum|sfrxUSD|crvUSD:hf",
+   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: health 1.025 (< 1.04)"
   },
   {
    "sev": "warn",
@@ -43,28 +28,8 @@
   },
   {
    "sev": "warn",
-   "key": "AaveV3|Mantle|syrupUSDT|GHO:out7",
-   "msg": "Aave V3 Mantle syrupUSDT/GHO: market deposits -58% over 7d - outflow"
-  },
-  {
-   "sev": "warn",
    "key": "AaveV3|Monad|syrupUSDC|USDT0:hf",
    "msg": "Aave V3 Monad syrupUSDC/USDT0: health 1.024 (< 1.04)"
-  },
-  {
-   "sev": "warn",
-   "key": "AaveV3|Monad|syrupUSDC|USDT0:util",
-   "msg": "Aave V3 Monad syrupUSDC/USDT0: utilization 92%"
-  },
-  {
-   "sev": "warn",
-   "key": "Morpho|Ethereum|PT-reUSD-10DEC2026|USDC:util",
-   "msg": "Morpho Ethereum PT-reUSD-10DEC2026/USDC: utilization 89%"
-  },
-  {
-   "sev": "warn",
-   "key": "Morpho|Ethereum|PRIME|PYUSD:util",
-   "msg": "Morpho Ethereum PRIME/PYUSD: utilization 91%"
   },
   {
    "sev": "warn",
@@ -73,73 +38,208 @@
   },
   {
    "sev": "warn",
+   "key": "stale:pos:aavev3-ethereum-mglobal-rlusd",
+   "msg": "Grokbot reading 'pos:aavev3-ethereum-mglobal-rlusd' is 3.6h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:pos:aavev3-mantle-syrupusdt-gho",
+   "msg": "Grokbot reading 'pos:aavev3-mantle-syrupusdt-gho' is 3.6h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:pos:aavev3-monad-syrupusdc-usdt0",
+   "msg": "Grokbot reading 'pos:aavev3-monad-syrupusdc-usdt0' is 3.6h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:pos:aavev3-plasma-susde-usdt0",
+   "msg": "Grokbot reading 'pos:aavev3-plasma-susde-usdt0' is 3.6h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:pos:fluid-ethereum-reusd-gho",
+   "msg": "Grokbot reading 'pos:fluid-ethereum-reusd-gho' is 3.6h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:pos:fluid-plasma-susdai-gho",
+   "msg": "Grokbot reading 'pos:fluid-plasma-susdai-gho' is 3.6h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:pos:fluid-arbitrum-susdai-gho",
+   "msg": "Grokbot reading 'pos:fluid-arbitrum-susdai-gho' is 3.6h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:pos:euler-monad-yzprime-usdc",
+   "msg": "Grokbot reading 'pos:euler-monad-yzprime-usdc' is 3.6h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:pos:morpho-ethereum-pt-reusd-10dec2026-usdc",
+   "msg": "Grokbot reading 'pos:morpho-ethereum-pt-reusd-10dec2026-usdc' is 3.6h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:pos:morpho-ethereum-prime-pyusd",
+   "msg": "Grokbot reading 'pos:morpho-ethereum-prime-pyusd' is 3.6h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:pos:morpho-ethereum-mf-one-usdc",
+   "msg": "Grokbot reading 'pos:morpho-ethereum-mf-one-usdc' is 3.6h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:pos:curvellamalend-ethereum-sfrxusd-crvusd",
+   "msg": "Grokbot reading 'pos:curvellamalend-ethereum-sfrxusd-crvusd' is 3.6h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:pos:kamino-solana-onyc-usdc",
+   "msg": "Grokbot reading 'pos:kamino-solana-onyc-usdc' is 3.6h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:pos:pendlev2-ethereum-pt-reusde-10dec2026",
+   "msg": "Grokbot reading 'pos:pendlev2-ethereum-pt-reusde-10dec2026' is 3.7h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:yield:mF-ONE",
+   "msg": "Grokbot reading 'yield:mF-ONE' is 3.9h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:yield:mGLOBAL",
+   "msg": "Grokbot reading 'yield:mGLOBAL' is 3.9h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:yield:yzPrime",
+   "msg": "Grokbot reading 'yield:yzPrime' is 3.9h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:yield:ONyc",
+   "msg": "Grokbot reading 'yield:ONyc' is 3.9h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:yield:syrupUSDC",
+   "msg": "Grokbot reading 'yield:syrupUSDC' is 3.9h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:yield:syrupUSDT",
+   "msg": "Grokbot reading 'yield:syrupUSDT' is 3.9h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:yield:sUSDe",
+   "msg": "Grokbot reading 'yield:sUSDe' is 3.9h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:yield:sUSDai",
+   "msg": "Grokbot reading 'yield:sUSDai' is 3.9h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:yield:reUSD",
+   "msg": "Grokbot reading 'yield:reUSD' is 3.9h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:yield:PRIME",
+   "msg": "Grokbot reading 'yield:PRIME' is 3.9h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:yield:sfrxUSD",
+   "msg": "Grokbot reading 'yield:sfrxUSD' is 3.9h old"
+  },
+  {
+   "sev": "warn",
    "key": "stale:quote:plasma-susdai-gho-250000",
-   "msg": "Grokbot reading 'quote:plasma-susdai-gho-250000' is 33.8h old"
+   "msg": "Grokbot reading 'quote:plasma-susdai-gho-250000' is 37.1h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:arbitrum-susdai-gho-250000",
-   "msg": "Grokbot reading 'quote:arbitrum-susdai-gho-250000' is 33.7h old"
+   "msg": "Grokbot reading 'quote:arbitrum-susdai-gho-250000' is 37.1h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:ethereum-susdai-gho-250000",
-   "msg": "Grokbot reading 'quote:ethereum-susdai-gho-250000' is 33.7h old"
+   "msg": "Grokbot reading 'quote:ethereum-susdai-gho-250000' is 37.1h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:plasma-susdai-usdt0-250000",
-   "msg": "Grokbot reading 'quote:plasma-susdai-usdt0-250000' is 33.7h old"
+   "msg": "Grokbot reading 'quote:plasma-susdai-usdt0-250000' is 37.1h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:arbitrum-susdai-usdc-250000",
-   "msg": "Grokbot reading 'quote:arbitrum-susdai-usdc-250000' is 33.7h old"
+   "msg": "Grokbot reading 'quote:arbitrum-susdai-usdc-250000' is 37.1h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:arbitrum-susdai-usdt-250000",
-   "msg": "Grokbot reading 'quote:arbitrum-susdai-usdt-250000' is 33.7h old"
+   "msg": "Grokbot reading 'quote:arbitrum-susdai-usdt-250000' is 37.1h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:fluid-ethereum",
-   "msg": "Grokbot reading 'scan:fluid-ethereum' is 33.8h old"
+   "msg": "Grokbot reading 'scan:fluid-ethereum' is 37.1h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:fluid-arbitrum",
-   "msg": "Grokbot reading 'scan:fluid-arbitrum' is 33.8h old"
+   "msg": "Grokbot reading 'scan:fluid-arbitrum' is 37.1h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:fluid-plasma",
-   "msg": "Grokbot reading 'scan:fluid-plasma' is 33.8h old"
+   "msg": "Grokbot reading 'scan:fluid-plasma' is 37.1h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:fluid-base",
-   "msg": "Grokbot reading 'scan:fluid-base' is 33.8h old"
+   "msg": "Grokbot reading 'scan:fluid-base' is 37.1h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:morpho-ethereum",
-   "msg": "Grokbot reading 'scan:morpho-ethereum' is 33.8h old"
+   "msg": "Grokbot reading 'scan:morpho-ethereum' is 37.1h old"
   },
   {
    "sev": "warn",
-   "key": "pgbor:AaveV3|Ethereum|mGLOBAL|RLUSD",
-   "msg": "Aave V3 Ethereum mGLOBAL/RLUSD: borrow APY page 4.09% vs yieldz 4.67%"
+   "key": "pgstale:AaveV3|Ethereum|mGLOBAL|RLUSD",
+   "msg": "Aave V3 Ethereum mGLOBAL/RLUSD: page reading is 218 min old"
   },
   {
    "sev": "warn",
-   "key": "pgsup:Fluid|Arbitrum|sUSDai|GHO",
-   "msg": "Fluid Arbitrum sUSDai/GHO: supply APY page 7.00% vs yieldz 6.21%"
+   "key": "pgstale:Fluid|Arbitrum|sUSDai|GHO",
+   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 217 min old"
   },
   {
    "sev": "warn",
-   "key": "pgbor:CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
-   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: borrow APY page 3.73% vs yieldz 2.43%"
+   "key": "pgstale:Fluid|Ethereum|reUSD|GHO",
+   "msg": "Fluid Ethereum reUSD/GHO: page reading is 217 min old"
+  },
+  {
+   "sev": "warn",
+   "key": "pgstale:CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
+   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 216 min old"
+  },
+  {
+   "sev": "warn",
+   "key": "pgstale:AaveV3|Mantle|syrupUSDT|GHO",
+   "msg": "Aave V3 Mantle syrupUSDT/GHO: page reading is 218 min old"
   },
   {
    "sev": "warn",
@@ -148,13 +248,38 @@
   },
   {
    "sev": "warn",
+   "key": "pgstale:AaveV3|Monad|syrupUSDC|USDT0",
+   "msg": "Aave V3 Monad syrupUSDC/USDT0: page reading is 218 min old"
+  },
+  {
+   "sev": "warn",
    "key": "pghf:AaveV3|Monad|syrupUSDC|USDT0",
    "msg": "Aave V3 Monad syrupUSDC/USDT0: health 1.020 on the page (< 1.04)"
   },
   {
    "sev": "warn",
-   "key": "pgsup:AaveV3|Monad|syrupUSDC|USDT0",
-   "msg": "Aave V3 Monad syrupUSDC/USDT0: supply APY page 1.00% vs yieldz 4.59%"
+   "key": "pgstale:Morpho|Ethereum|PT-reUSD-10DEC2026|USDC",
+   "msg": "Morpho Ethereum PT-reUSD-10DEC2026/USDC: page reading is 216 min old"
+  },
+  {
+   "sev": "warn",
+   "key": "pgstale:Morpho|Ethereum|PRIME|PYUSD",
+   "msg": "Morpho Ethereum PRIME/PYUSD: page reading is 216 min old"
+  },
+  {
+   "sev": "warn",
+   "key": "pgstale:Morpho|Ethereum|mF-ONE|USDC",
+   "msg": "Morpho Ethereum mF-ONE/USDC: page reading is 216 min old"
+  },
+  {
+   "sev": "warn",
+   "key": "pgstale:PendleV2|Ethereum|PT-reUSDe-10DEC2026|-",
+   "msg": "Pendle V2 Ethereum PT-reUSDe-10DEC2026/-: page reading is 219 min old"
+  },
+  {
+   "sev": "warn",
+   "key": "pgstale:AaveV3|Plasma|sUSDe|USDT0",
+   "msg": "Aave V3 Plasma sUSDe/USDT0: page reading is 218 min old"
   },
   {
    "sev": "warn",
@@ -163,8 +288,8 @@
   },
   {
    "sev": "warn",
-   "key": "debtpeg:crvUSD",
-   "msg": "crvUSD (debt) trades at $0.9950, below 0.9975: valued at market"
+   "key": "pgstale:Kamino|Solana|ONyc|USDC",
+   "msg": "Kamino Solana ONyc/USDC: page reading is 216 min old"
   }
  ]
 }
