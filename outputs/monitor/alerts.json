@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-10T21:13:43+00:00",
+ "ts": "2026-12-10T21:46:23+00:00",
  "alerts": [
   {
    "sev": "critical",
@@ -14,7 +14,7 @@
   {
    "sev": "critical",
    "key": "Morpho|Ethereum|PT-reUSD-10DEC2026|USDC:out24",
-   "msg": "Morpho Ethereum PT-reUSD-10DEC2026/USDC: market deposits 114.09M -> 47.24M (-59%) in 24h - OUTFLOW"
+   "msg": "Morpho Ethereum PT-reUSD-10DEC2026/USDC: market deposits 114.09M -> 46.81M (-59%) in 24h - OUTFLOW"
   },
   {
    "sev": "critical",
@@ -29,7 +29,7 @@
   {
    "sev": "critical",
    "key": "AaveV3|Plasma|sUSDe|USDT0:carry",
-   "msg": "Aave V3 Plasma sUSDe/USDT0: collateral yield 4.75% < borrow 4.84% - negative carry"
+   "msg": "Aave V3 Plasma sUSDe/USDT0: collateral yield 4.75% < borrow 4.82% - negative carry"
   },
   {
    "sev": "critical",
@@ -44,22 +44,22 @@
   {
    "sev": "critical",
    "key": "coldep6:PRIME",
-   "msg": "PRIME: deposits across lending markets -5.4% in 6h - money leaving"
+   "msg": "PRIME: deposits across lending markets -5.3% in 6h - money leaving"
   },
   {
    "sev": "critical",
    "key": "coldep24:PRIME",
-   "msg": "PRIME: deposits across lending markets -11.7% in 24h - money leaving"
+   "msg": "PRIME: deposits across lending markets -11.5% in 24h - money leaving"
   },
   {
    "sev": "critical",
    "key": "coldep6:PT-reUSD-10DEC2026",
-   "msg": "PT-reUSD-10DEC2026: deposits across lending markets -18.0% in 6h - money leaving"
+   "msg": "PT-reUSD-10DEC2026: deposits across lending markets -17.5% in 6h - money leaving"
   },
   {
    "sev": "critical",
    "key": "coldep24:PT-reUSD-10DEC2026",
-   "msg": "PT-reUSD-10DEC2026: deposits across lending markets -57.7% in 24h - money leaving"
+   "msg": "PT-reUSD-10DEC2026: deposits across lending markets -59.4% in 24h - money leaving"
   },
   {
    "sev": "warn",
@@ -104,57 +104,57 @@
   {
    "sev": "warn",
    "key": "stale:quote:plasma-susdai-gho-250000",
-   "msg": "Grokbot reading 'quote:plasma-susdai-gho-250000' is 13.7h old"
+   "msg": "Grokbot reading 'quote:plasma-susdai-gho-250000' is 14.3h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:arbitrum-susdai-gho-250000",
-   "msg": "Grokbot reading 'quote:arbitrum-susdai-gho-250000' is 13.7h old"
+   "msg": "Grokbot reading 'quote:arbitrum-susdai-gho-250000' is 14.3h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:ethereum-susdai-gho-250000",
-   "msg": "Grokbot reading 'quote:ethereum-susdai-gho-250000' is 13.7h old"
+   "msg": "Grokbot reading 'quote:ethereum-susdai-gho-250000' is 14.3h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:plasma-susdai-usdt0-250000",
-   "msg": "Grokbot reading 'quote:plasma-susdai-usdt0-250000' is 13.7h old"
+   "msg": "Grokbot reading 'quote:plasma-susdai-usdt0-250000' is 14.3h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:arbitrum-susdai-usdc-250000",
-   "msg": "Grokbot reading 'quote:arbitrum-susdai-usdc-250000' is 13.7h old"
+   "msg": "Grokbot reading 'quote:arbitrum-susdai-usdc-250000' is 14.3h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:arbitrum-susdai-usdt-250000",
-   "msg": "Grokbot reading 'quote:arbitrum-susdai-usdt-250000' is 13.7h old"
+   "msg": "Grokbot reading 'quote:arbitrum-susdai-usdt-250000' is 14.3h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:fluid-ethereum",
-   "msg": "Grokbot reading 'scan:fluid-ethereum' is 13.8h old"
+   "msg": "Grokbot reading 'scan:fluid-ethereum' is 14.3h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:fluid-arbitrum",
-   "msg": "Grokbot reading 'scan:fluid-arbitrum' is 13.7h old"
+   "msg": "Grokbot reading 'scan:fluid-arbitrum' is 14.3h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:fluid-plasma",
-   "msg": "Grokbot reading 'scan:fluid-plasma' is 13.7h old"
+   "msg": "Grokbot reading 'scan:fluid-plasma' is 14.3h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:fluid-base",
-   "msg": "Grokbot reading 'scan:fluid-base' is 13.7h old"
+   "msg": "Grokbot reading 'scan:fluid-base' is 14.3h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:morpho-ethereum",
-   "msg": "Grokbot reading 'scan:morpho-ethereum' is 13.7h old"
+   "msg": "Grokbot reading 'scan:morpho-ethereum' is 14.3h old"
   },
   {
    "sev": "warn",
@@ -169,7 +169,7 @@
   {
    "sev": "warn",
    "key": "pgbor:CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
-   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: borrow APY page 3.66% vs yieldz 2.16%"
+   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: borrow APY page 3.66% vs yieldz 2.15%"
   },
   {
    "sev": "warn",
@@ -184,7 +184,7 @@
   {
    "sev": "warn",
    "key": "pgsup:AaveV3|Monad|syrupUSDC|USDT0",
-   "msg": "Aave V3 Monad syrupUSDC/USDT0: supply APY page 0.96% vs yieldz 5.48%"
+   "msg": "Aave V3 Monad syrupUSDC/USDT0: supply APY page 0.96% vs yieldz 5.39%"
   },
   {
    "sev": "warn",
@@ -193,8 +193,8 @@
   },
   {
    "sev": "warn",
-   "key": "pgbor:AaveV3|Plasma|sUSDe|USDT0",
-   "msg": "Aave V3 Plasma sUSDe/USDT0: borrow APY page 4.25% vs yieldz 4.84%"
+   "key": "debtpeg:crvUSD",
+   "msg": "crvUSD (debt) trades at $0.9970, below 0.9975: valued at market"
   }
  ]
 }
