@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-11T10:01:41+00:00",
+ "ts": "2026-12-11T10:34:10+00:00",
  "alerts": [
   {
    "sev": "critical",
@@ -19,7 +19,7 @@
   {
    "sev": "critical",
    "key": "Morpho|Ethereum|PT-reUSD-10DEC2026|USDC:out24",
-   "msg": "Morpho Ethereum PT-reUSD-10DEC2026/USDC: market deposits 76.56M -> 44.42M (-42%) in 24h - OUTFLOW"
+   "msg": "Morpho Ethereum PT-reUSD-10DEC2026/USDC: market deposits 72.60M -> 43.87M (-40%) in 24h - OUTFLOW"
   },
   {
    "sev": "critical",
@@ -44,7 +44,7 @@
   {
    "sev": "critical",
    "key": "Kamino|Solana|ONyc|USDC:carry",
-   "msg": "Kamino Solana ONyc/USDC: collateral yield 11.02% < borrow 11.86% - negative carry"
+   "msg": "Kamino Solana ONyc/USDC: collateral yield 11.02% < borrow 11.79% - negative carry"
   },
   {
    "sev": "critical",
@@ -84,7 +84,7 @@
   {
    "sev": "warn",
    "key": "AaveV3|Mantle|syrupUSDT|GHO:out7",
-   "msg": "Aave V3 Mantle syrupUSDT/GHO: market deposits -49% over 7d - outflow"
+   "msg": "Aave V3 Mantle syrupUSDT/GHO: market deposits -46% over 7d - outflow"
   },
   {
    "sev": "warn",
@@ -99,7 +99,7 @@
   {
    "sev": "warn",
    "key": "Morpho|Ethereum|PT-reUSD-10DEC2026|USDC:out7",
-   "msg": "Morpho Ethereum PT-reUSD-10DEC2026/USDC: market deposits -63% over 7d - outflow"
+   "msg": "Morpho Ethereum PT-reUSD-10DEC2026/USDC: market deposits -64% over 7d - outflow"
   },
   {
    "sev": "warn",
@@ -114,7 +114,62 @@
   {
    "sev": "warn",
    "key": "Kamino|Solana|ONyc|USDC:bjump",
-   "msg": "Kamino Solana ONyc/USDC: borrow APY 8.71% -> 11.86% in 24h"
+   "msg": "Kamino Solana ONyc/USDC: borrow APY 8.73% -> 11.79% in 24h"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:quote:plasma-susdai-gho-250000",
+   "msg": "Grokbot reading 'quote:plasma-susdai-gho-250000' is 3.0h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:quote:arbitrum-susdai-gho-250000",
+   "msg": "Grokbot reading 'quote:arbitrum-susdai-gho-250000' is 3.0h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:quote:ethereum-susdai-gho-250000",
+   "msg": "Grokbot reading 'quote:ethereum-susdai-gho-250000' is 3.0h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:quote:plasma-susdai-usdt0-250000",
+   "msg": "Grokbot reading 'quote:plasma-susdai-usdt0-250000' is 3.0h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:quote:arbitrum-susdai-usdc-250000",
+   "msg": "Grokbot reading 'quote:arbitrum-susdai-usdc-250000' is 3.0h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:quote:arbitrum-susdai-usdt-250000",
+   "msg": "Grokbot reading 'quote:arbitrum-susdai-usdt-250000' is 3.0h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:scan:fluid-ethereum",
+   "msg": "Grokbot reading 'scan:fluid-ethereum' is 3.1h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:scan:fluid-arbitrum",
+   "msg": "Grokbot reading 'scan:fluid-arbitrum' is 3.1h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:scan:fluid-plasma",
+   "msg": "Grokbot reading 'scan:fluid-plasma' is 3.1h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:scan:fluid-base",
+   "msg": "Grokbot reading 'scan:fluid-base' is 3.1h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:scan:morpho-ethereum",
+   "msg": "Grokbot reading 'scan:morpho-ethereum' is 3.1h old"
   },
   {
    "sev": "warn",
@@ -144,7 +199,7 @@
   {
    "sev": "warn",
    "key": "pgsup:AaveV3|Monad|syrupUSDC|USDT0",
-   "msg": "Aave V3 Monad syrupUSDC/USDT0: supply APY page 0.88% vs yieldz 5.16%"
+   "msg": "Aave V3 Monad syrupUSDC/USDT0: supply APY page 0.92% vs yieldz 5.17%"
   },
   {
    "sev": "warn",
@@ -155,6 +210,11 @@
    "sev": "warn",
    "key": "pgbor:AaveV3|Plasma|sUSDe|USDT0",
    "msg": "Aave V3 Plasma sUSDe/USDT0: borrow APY page 5.18% vs yieldz 4.35%"
+  },
+  {
+   "sev": "warn",
+   "key": "debtpeg:crvUSD",
+   "msg": "crvUSD (debt) trades at $0.9975, below 0.9975: valued at market"
   }
  ]
 }
