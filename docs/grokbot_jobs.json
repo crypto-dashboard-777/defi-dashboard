@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T14:57:09+00:00",
+ "generated": "2026-12-11T15:30:59+00:00",
  "every_minutes": 10,
  "rules": [
   "read the page in the browser, never an API",
@@ -27,7 +27,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 35666,
+   "expect_net_usd": 35642,
    "per_debt": false
   },
   {
@@ -49,7 +49,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 12226,
+   "expect_net_usd": 12213,
    "per_debt": true
   },
   {
@@ -86,7 +86,7 @@
     "implied_apy",
     "pt_price"
    ],
-   "expect_net_usd": 17551,
+   "expect_net_usd": 17548,
    "per_debt": false
   },
   {
@@ -102,7 +102,7 @@
     "implied_apy",
     "pt_price"
    ],
-   "expect_net_usd": 15703,
+   "expect_net_usd": 15700,
    "per_debt": false
   },
   {
@@ -123,7 +123,28 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 6394,
+   "expect_net_usd": 6380,
+   "per_debt": false
+  },
+  {
+   "key": "pos:fluid-ethereum-reusd-usdc",
+   "protocol": "Fluid",
+   "chain": "Ethereum",
+   "collateral": "reUSD",
+   "debts": [
+    "USDC"
+   ],
+   "url": "https://fluid.io/1/borrowing",
+   "how": "open the wallet's own position (reUSD/USDC), not the vault overview",
+   "fields": [
+    "net_value_usd",
+    "collateral_usd",
+    "debt_usd",
+    "health",
+    "supply_apy",
+    "borrow_apy"
+   ],
+   "expect_net_usd": 11967,
    "per_debt": false
   },
   {
@@ -144,7 +165,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 26728,
+   "expect_net_usd": 26736,
    "per_debt": false
   },
   {
@@ -160,7 +181,7 @@
     "implied_apy",
     "pt_price"
    ],
-   "expect_net_usd": 44482,
+   "expect_net_usd": 44473,
    "per_debt": false
   },
   {
@@ -181,7 +202,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 24137,
+   "expect_net_usd": 24165,
    "per_debt": false
   },
   {
@@ -203,29 +224,8 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 38671,
+   "expect_net_usd": 38613,
    "per_debt": true
-  },
-  {
-   "key": "pos:morpho-ethereum-pt-reusd-10dec2026-usdc",
-   "protocol": "Morpho",
-   "chain": "Ethereum",
-   "collateral": "PT-reUSD-10DEC2026",
-   "debts": [
-    "USDC"
-   ],
-   "url": "https://app.morpho.org/portfolio/0xe16be042f9433779909a972669be3a2003956348",
-   "how": "",
-   "fields": [
-    "net_value_usd",
-    "collateral_usd",
-    "debt_usd",
-    "health",
-    "supply_apy",
-    "borrow_apy"
-   ],
-   "expect_net_usd": 4682,
-   "per_debt": false
   },
   {
    "key": "pos:morpho-ethereum-pt-reusd-20may2027-usdc",
@@ -245,7 +245,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 6336,
+   "expect_net_usd": 6344,
    "per_debt": false
   },
   {
@@ -266,7 +266,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 15971,
+   "expect_net_usd": 15976,
    "per_debt": false
   },
   {
@@ -282,23 +282,7 @@
     "implied_apy",
     "pt_price"
    ],
-   "expect_net_usd": 37879,
-   "per_debt": false
-  },
-  {
-   "key": "pos:pendlev2-ethereum-pt-reusd-10dec2026",
-   "protocol": "Pendle V2",
-   "chain": "Ethereum",
-   "collateral": "PT-reUSD-10DEC2026",
-   "debts": [],
-   "url": "https://app.pendle.finance/trade/dashboard",
-   "how": "",
-   "fields": [
-    "net_value_usd",
-    "implied_apy",
-    "pt_price"
-   ],
-   "expect_net_usd": 49414,
+   "expect_net_usd": 37861,
    "per_debt": false
   },
   {
@@ -319,7 +303,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 28387,
+   "expect_net_usd": 28371,
    "per_debt": false
   },
   {
@@ -340,7 +324,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 3067,
+   "expect_net_usd": 3065,
    "per_debt": false
   },
   {
@@ -361,7 +345,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 37451,
+   "expect_net_usd": 37452,
    "per_debt": false
   },
   {
@@ -382,7 +366,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 69885,
+   "expect_net_usd": 69882,
    "per_debt": false
   }
  ],
