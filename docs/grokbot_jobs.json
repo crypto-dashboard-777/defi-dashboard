@@ -1,0 +1,401 @@
+{
+ "generated": "2026-12-11T14:57:09+00:00",
+ "every_minutes": 10,
+ "rules": [
+  "read the page in the browser, never an API",
+  "debt_usd = ALL debt rows added up",
+  "when per_debt is true also post values.debts = {SYMBOL: {\"amount\": n, \"apy\": pct}} for every debt row and borrow_apy = the blended rate the page shows",
+  "supply_apy = the supply ROW (Aave bonus), not the header",
+  "a key not in this list is closed: stop reading it"
+ ],
+ "positions": [
+  {
+   "key": "pos:aavev3-ethereum-mglobal-rlusd",
+   "protocol": "Aave V3",
+   "chain": "Ethereum",
+   "collateral": "mGLOBAL",
+   "debts": [
+    "RLUSD"
+   ],
+   "url": "https://app.aave.com/dashboard/?marketName=proto_horizon_v3",
+   "how": "",
+   "fields": [
+    "net_value_usd",
+    "collateral_usd",
+    "debt_usd",
+    "health",
+    "supply_apy",
+    "borrow_apy"
+   ],
+   "expect_net_usd": 35666,
+   "per_debt": false
+  },
+  {
+   "key": "pos:aavev4-ethereum-susde-usdt",
+   "protocol": "Aave V4",
+   "chain": "Ethereum",
+   "collateral": "sUSDe",
+   "debts": [
+    "USDT",
+    "USDC"
+   ],
+   "url": "https://app.aave.com/",
+   "how": "switch to Aave V4, open the dashboard for the watched wallet",
+   "fields": [
+    "net_value_usd",
+    "collateral_usd",
+    "debt_usd",
+    "health",
+    "supply_apy",
+    "borrow_apy"
+   ],
+   "expect_net_usd": 12226,
+   "per_debt": true
+  },
+  {
+   "key": "pos:fluid-arbitrum-susdai-gho",
+   "protocol": "Fluid",
+   "chain": "Arbitrum",
+   "collateral": "sUSDai",
+   "debts": [
+    "GHO"
+   ],
+   "url": "https://fluid.io/42161/borrowing",
+   "how": "open the wallet's own position (sUSDai/GHO), not the vault overview",
+   "fields": [
+    "net_value_usd",
+    "collateral_usd",
+    "debt_usd",
+    "health",
+    "supply_apy",
+    "borrow_apy"
+   ],
+   "expect_net_usd": 29928,
+   "per_debt": false
+  },
+  {
+   "key": "pos:usd.ai-arbitrum-usdai",
+   "protocol": "USD.AI",
+   "chain": "Arbitrum",
+   "collateral": "USDai",
+   "debts": [],
+   "url": "",
+   "how": "",
+   "fields": [
+    "net_value_usd",
+    "implied_apy",
+    "pt_price"
+   ],
+   "expect_net_usd": 17551,
+   "per_debt": false
+  },
+  {
+   "key": "pos:d2.finance-base-usdc",
+   "protocol": "D2.finance",
+   "chain": "Base",
+   "collateral": "USDC",
+   "debts": [],
+   "url": "",
+   "how": "",
+   "fields": [
+    "net_value_usd",
+    "implied_apy",
+    "pt_price"
+   ],
+   "expect_net_usd": 15703,
+   "per_debt": false
+  },
+  {
+   "key": "pos:fluid-ethereum-reusd-usdt",
+   "protocol": "Fluid",
+   "chain": "Ethereum",
+   "collateral": "reUSD",
+   "debts": [
+    "USDT"
+   ],
+   "url": "https://fluid.io/1/borrowing",
+   "how": "open the wallet's own position (reUSD/USDT), not the vault overview",
+   "fields": [
+    "net_value_usd",
+    "collateral_usd",
+    "debt_usd",
+    "health",
+    "supply_apy",
+    "borrow_apy"
+   ],
+   "expect_net_usd": 6394,
+   "per_debt": false
+  },
+  {
+   "key": "pos:curvellamalend-ethereum-sfrxusd-crvusd",
+   "protocol": "Curve LlamaLend",
+   "chain": "Ethereum",
+   "collateral": "sfrxUSD",
+   "debts": [
+    "crvUSD"
+   ],
+   "url": "https://www.curve.finance/lend/ethereum/markets/0x3de37c38739dfb83b7a902842bf5393040f7bf50",
+   "how": "",
+   "fields": [
+    "net_value_usd",
+    "collateral_usd",
+    "debt_usd",
+    "health",
+    "supply_apy",
+    "borrow_apy"
+   ],
+   "expect_net_usd": 26728,
+   "per_debt": false
+  },
+  {
+   "key": "pos:midas-ethereum-usdc",
+   "protocol": "MIDAS",
+   "chain": "Ethereum",
+   "collateral": "USDC",
+   "debts": [],
+   "url": "",
+   "how": "",
+   "fields": [
+    "net_value_usd",
+    "implied_apy",
+    "pt_price"
+   ],
+   "expect_net_usd": 44482,
+   "per_debt": false
+  },
+  {
+   "key": "pos:aavev3-mantle-syrupusdt-gho",
+   "protocol": "Aave V3",
+   "chain": "Mantle",
+   "collateral": "syrupUSDT",
+   "debts": [
+    "GHO"
+   ],
+   "url": "https://app.aave.com/dashboard/?marketName=proto_mantle_v3",
+   "how": "",
+   "fields": [
+    "net_value_usd",
+    "collateral_usd",
+    "debt_usd",
+    "health",
+    "supply_apy",
+    "borrow_apy"
+   ],
+   "expect_net_usd": 24137,
+   "per_debt": false
+  },
+  {
+   "key": "pos:aavev3-monad-syrupusdc-usdt0",
+   "protocol": "Aave V3",
+   "chain": "Monad",
+   "collateral": "syrupUSDC",
+   "debts": [
+    "USDT0",
+    "GHO"
+   ],
+   "url": "https://app.aave.com/dashboard/?marketName=proto_monad_v3",
+   "how": "",
+   "fields": [
+    "net_value_usd",
+    "collateral_usd",
+    "debt_usd",
+    "health",
+    "supply_apy",
+    "borrow_apy"
+   ],
+   "expect_net_usd": 38671,
+   "per_debt": true
+  },
+  {
+   "key": "pos:morpho-ethereum-pt-reusd-10dec2026-usdc",
+   "protocol": "Morpho",
+   "chain": "Ethereum",
+   "collateral": "PT-reUSD-10DEC2026",
+   "debts": [
+    "USDC"
+   ],
+   "url": "https://app.morpho.org/portfolio/0xe16be042f9433779909a972669be3a2003956348",
+   "how": "",
+   "fields": [
+    "net_value_usd",
+    "collateral_usd",
+    "debt_usd",
+    "health",
+    "supply_apy",
+    "borrow_apy"
+   ],
+   "expect_net_usd": 4682,
+   "per_debt": false
+  },
+  {
+   "key": "pos:morpho-ethereum-pt-reusd-20may2027-usdc",
+   "protocol": "Morpho",
+   "chain": "Ethereum",
+   "collateral": "PT-reUSD-20MAY2027",
+   "debts": [
+    "USDC"
+   ],
+   "url": "https://app.morpho.org/portfolio/0xe16be042f9433779909a972669be3a2003956348",
+   "how": "",
+   "fields": [
+    "net_value_usd",
+    "collateral_usd",
+    "debt_usd",
+    "health",
+    "supply_apy",
+    "borrow_apy"
+   ],
+   "expect_net_usd": 6336,
+   "per_debt": false
+  },
+  {
+   "key": "pos:morpho-ethereum-mf-one-usdc",
+   "protocol": "Morpho",
+   "chain": "Ethereum",
+   "collateral": "mF-ONE",
+   "debts": [
+    "USDC"
+   ],
+   "url": "https://app.morpho.org/portfolio/0xe16be042f9433779909a972669be3a2003956348",
+   "how": "",
+   "fields": [
+    "net_value_usd",
+    "collateral_usd",
+    "debt_usd",
+    "health",
+    "supply_apy",
+    "borrow_apy"
+   ],
+   "expect_net_usd": 15971,
+   "per_debt": false
+  },
+  {
+   "key": "pos:pendlev2-ethereum-pt-reusde-10dec2026",
+   "protocol": "Pendle V2",
+   "chain": "Ethereum",
+   "collateral": "PT-reUSDe-10DEC2026",
+   "debts": [],
+   "url": "https://app.pendle.finance/trade/dashboard",
+   "how": "",
+   "fields": [
+    "net_value_usd",
+    "implied_apy",
+    "pt_price"
+   ],
+   "expect_net_usd": 37879,
+   "per_debt": false
+  },
+  {
+   "key": "pos:pendlev2-ethereum-pt-reusd-10dec2026",
+   "protocol": "Pendle V2",
+   "chain": "Ethereum",
+   "collateral": "PT-reUSD-10DEC2026",
+   "debts": [],
+   "url": "https://app.pendle.finance/trade/dashboard",
+   "how": "",
+   "fields": [
+    "net_value_usd",
+    "implied_apy",
+    "pt_price"
+   ],
+   "expect_net_usd": 49414,
+   "per_debt": false
+  },
+  {
+   "key": "pos:aavev3-plasma-susde-usdt0",
+   "protocol": "Aave V3",
+   "chain": "Plasma",
+   "collateral": "sUSDe",
+   "debts": [
+    "USDT0"
+   ],
+   "url": "https://app.aave.com/dashboard/?marketName=proto_plasma_v3",
+   "how": "",
+   "fields": [
+    "net_value_usd",
+    "collateral_usd",
+    "debt_usd",
+    "health",
+    "supply_apy",
+    "borrow_apy"
+   ],
+   "expect_net_usd": 28387,
+   "per_debt": false
+  },
+  {
+   "key": "pos:fluid-plasma-susdai-usdt0",
+   "protocol": "Fluid",
+   "chain": "Plasma",
+   "collateral": "sUSDai",
+   "debts": [
+    "USDT0"
+   ],
+   "url": "https://fluid.io/9745/borrowing",
+   "how": "open the wallet's own position (sUSDai/USDT0), not the vault overview",
+   "fields": [
+    "net_value_usd",
+    "collateral_usd",
+    "debt_usd",
+    "health",
+    "supply_apy",
+    "borrow_apy"
+   ],
+   "expect_net_usd": 3067,
+   "per_debt": false
+  },
+  {
+   "key": "pos:loopscale-solana-prime-usdc",
+   "protocol": "Loopscale",
+   "chain": "Solana",
+   "collateral": "PRIME",
+   "debts": [
+    "USDC"
+   ],
+   "url": "https://app.loopscale.com/",
+   "how": "portfolio / loans for the Solana wallet",
+   "fields": [
+    "net_value_usd",
+    "collateral_usd",
+    "debt_usd",
+    "health",
+    "supply_apy",
+    "borrow_apy"
+   ],
+   "expect_net_usd": 37451,
+   "per_debt": false
+  },
+  {
+   "key": "pos:kamino-solana-onyc-usdc",
+   "protocol": "Kamino",
+   "chain": "Solana",
+   "collateral": "ONyc",
+   "debts": [
+    "USDC"
+   ],
+   "url": "https://kamino.com/home",
+   "how": "",
+   "fields": [
+    "net_value_usd",
+    "collateral_usd",
+    "debt_usd",
+    "health",
+    "supply_apy",
+    "borrow_apy"
+   ],
+   "expect_net_usd": 69885,
+   "per_debt": false
+  }
+ ],
+ "yields": [
+  "ONyc",
+  "PRIME",
+  "mF-ONE",
+  "mGLOBAL",
+  "reUSD",
+  "sUSDai",
+  "sUSDe",
+  "sfrxUSD",
+  "syrupUSDC",
+  "syrupUSDT"
+ ]
+}
