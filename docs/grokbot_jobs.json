@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-12T11:20:55+00:00",
+ "generated": "2026-12-12T11:54:48+00:00",
  "every_minutes": 10,
  "rules": [
   "read the page in the browser, never an API",
@@ -49,7 +49,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 12222,
+   "expect_net_usd": 12223,
    "per_debt": true
   },
   {
@@ -70,7 +70,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 29999,
+   "expect_net_usd": 29997,
    "per_debt": false
   },
   {
@@ -123,7 +123,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 6359,
+   "expect_net_usd": 6360,
    "per_debt": false
   },
   {
@@ -144,7 +144,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 11938,
+   "expect_net_usd": 11937,
    "per_debt": false
   },
   {
@@ -165,7 +165,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 26660,
+   "expect_net_usd": 26681,
    "per_debt": false
   },
   {
@@ -202,7 +202,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 24227,
+   "expect_net_usd": 24222,
    "per_debt": false
   },
   {
@@ -224,7 +224,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 38513,
+   "expect_net_usd": 38505,
    "per_debt": true
   },
   {
@@ -245,7 +245,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 6309,
+   "expect_net_usd": 6311,
    "per_debt": false
   },
   {
@@ -266,7 +266,28 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 15975,
+   "expect_net_usd": 15974,
+   "per_debt": false
+  },
+  {
+   "key": "pos:morpho-ethereum-reusde-usdc",
+   "protocol": "Morpho",
+   "chain": "Ethereum",
+   "collateral": "reUSDe",
+   "debts": [
+    "USDC"
+   ],
+   "url": "https://app.morpho.org/portfolio/0xe16be042f9433779909a972669be3a2003956348",
+   "how": "",
+   "fields": [
+    "net_value_usd",
+    "collateral_usd",
+    "debt_usd",
+    "health",
+    "supply_apy",
+    "borrow_apy"
+   ],
+   "expect_net_usd": 10573,
    "per_debt": false
   },
   {
@@ -287,7 +308,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 28433,
+   "expect_net_usd": 28430,
    "per_debt": false
   },
   {
@@ -329,7 +350,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 37455,
+   "expect_net_usd": 37457,
    "per_debt": false
   },
   {
@@ -350,7 +371,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 69908,
+   "expect_net_usd": 69911,
    "per_debt": false
   }
  ],
@@ -360,6 +381,7 @@
   "mF-ONE",
   "mGLOBAL",
   "reUSD",
+  "reUSDe",
   "sUSDai",
   "sUSDe",
   "sfrxUSD",
