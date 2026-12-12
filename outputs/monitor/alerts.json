@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-12T15:46:28+00:00",
+ "ts": "2026-12-12T17:09:14+00:00",
  "alerts": [
   {
    "sev": "critical",
@@ -9,7 +9,7 @@
   {
    "sev": "critical",
    "key": "Fluid|Ethereum|reUSD|USDT:out24",
-   "msg": "Fluid Ethereum reUSD/USDT: market deposits 11.35M -> 7.20M (-37%) in 24h - OUTFLOW"
+   "msg": "Fluid Ethereum reUSD/USDT: market deposits 11.36M -> 7.21M (-37%) in 24h - OUTFLOW"
   },
   {
    "sev": "critical",
@@ -19,12 +19,17 @@
   {
    "sev": "critical",
    "key": "Kamino|Solana|ONyc|USDC:util",
-   "msg": "Kamino Solana ONyc/USDC: utilization 96% - exits may be blocked"
+   "msg": "Kamino Solana ONyc/USDC: utilization 97% - exits may be blocked"
   },
   {
    "sev": "critical",
    "key": "mcap:reUSD",
    "msg": "reUSD: market cap 196M (-15% in 24h)"
+  },
+  {
+   "sev": "critical",
+   "key": "coldep6:PT-reUSD-20MAY2027",
+   "msg": "PT-reUSD-20MAY2027: deposits across lending markets -5.4% in 6h - money leaving"
   },
   {
    "sev": "critical",
@@ -39,22 +44,27 @@
   {
    "sev": "critical",
    "key": "coldep6:reUSD",
-   "msg": "reUSD: deposits across lending markets -21.1% in 6h - money leaving"
+   "msg": "reUSD: deposits across lending markets -20.2% in 6h - money leaving"
   },
   {
    "sev": "critical",
    "key": "coldep24:reUSD",
-   "msg": "reUSD: deposits across lending markets -17.7% in 24h - money leaving"
+   "msg": "reUSD: deposits across lending markets -17.5% in 24h - money leaving"
   },
   {
    "sev": "critical",
    "key": "aum24:reUSD",
-   "msg": "reUSD: supply x NAV -14.5% in 24h ($218.5M -> $186.8M) - redemptions/withdrawals"
+   "msg": "reUSD: supply x NAV -14.2% in 24h ($217.7M -> $186.8M) - redemptions/withdrawals"
   },
   {
    "sev": "critical",
    "key": "aum6:sUSDe",
-   "msg": "sUSDe: supply x NAV -7.3% in 6h ($109.0M -> $101.1M) - redemptions/withdrawals"
+   "msg": "sUSDe: supply x NAV -8.6% in 6h ($109.0M -> $99.6M) - redemptions/withdrawals"
+  },
+  {
+   "sev": "critical",
+   "key": "aum24:sUSDe",
+   "msg": "sUSDe: supply x NAV -8.6% in 24h ($109.1M -> $99.6M) - redemptions/withdrawals"
   },
   {
    "sev": "warn",
@@ -94,7 +104,7 @@
   {
    "sev": "warn",
    "key": "Morpho|Ethereum|reUSDe|USDC:util",
-   "msg": "Morpho Ethereum reUSDe/USDC: utilization 94%"
+   "msg": "Morpho Ethereum reUSDe/USDC: utilization 92%"
   },
   {
    "sev": "warn",
@@ -114,67 +124,72 @@
   {
    "sev": "warn",
    "key": "stale:quote:plasma-susdai-gho-250000",
-   "msg": "Grokbot reading 'quote:plasma-susdai-gho-250000' is 8.2h old"
+   "msg": "Grokbot reading 'quote:plasma-susdai-gho-250000' is 9.6h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:arbitrum-susdai-gho-250000",
-   "msg": "Grokbot reading 'quote:arbitrum-susdai-gho-250000' is 8.2h old"
+   "msg": "Grokbot reading 'quote:arbitrum-susdai-gho-250000' is 9.6h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:ethereum-susdai-gho-250000",
-   "msg": "Grokbot reading 'quote:ethereum-susdai-gho-250000' is 8.2h old"
+   "msg": "Grokbot reading 'quote:ethereum-susdai-gho-250000' is 9.6h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:plasma-susdai-usdt0-250000",
-   "msg": "Grokbot reading 'quote:plasma-susdai-usdt0-250000' is 8.2h old"
+   "msg": "Grokbot reading 'quote:plasma-susdai-usdt0-250000' is 9.6h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:arbitrum-susdai-usdc-250000",
-   "msg": "Grokbot reading 'quote:arbitrum-susdai-usdc-250000' is 8.2h old"
+   "msg": "Grokbot reading 'quote:arbitrum-susdai-usdc-250000' is 9.6h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:arbitrum-susdai-usdt-250000",
-   "msg": "Grokbot reading 'quote:arbitrum-susdai-usdt-250000' is 8.2h old"
+   "msg": "Grokbot reading 'quote:arbitrum-susdai-usdt-250000' is 9.6h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:fluid-ethereum",
-   "msg": "Grokbot reading 'scan:fluid-ethereum' is 8.3h old"
+   "msg": "Grokbot reading 'scan:fluid-ethereum' is 9.6h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:fluid-arbitrum",
-   "msg": "Grokbot reading 'scan:fluid-arbitrum' is 8.3h old"
+   "msg": "Grokbot reading 'scan:fluid-arbitrum' is 9.6h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:fluid-plasma",
-   "msg": "Grokbot reading 'scan:fluid-plasma' is 8.3h old"
+   "msg": "Grokbot reading 'scan:fluid-plasma' is 9.6h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:fluid-base",
-   "msg": "Grokbot reading 'scan:fluid-base' is 8.3h old"
+   "msg": "Grokbot reading 'scan:fluid-base' is 9.6h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:morpho-ethereum",
-   "msg": "Grokbot reading 'scan:morpho-ethereum' is 8.3h old"
+   "msg": "Grokbot reading 'scan:morpho-ethereum' is 9.6h old"
   },
   {
    "sev": "warn",
    "key": "stale:pos:morpho-ethereum-rockawayx-usdc",
-   "msg": "Grokbot reading 'pos:morpho-ethereum-rockawayx-usdc' is 13.6h old"
+   "msg": "Grokbot reading 'pos:morpho-ethereum-rockawayx-usdc' is 15.0h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:pos:morpho-ethereum-pt-reusd-may2027-usdc",
+   "msg": "Grokbot reading 'pos:morpho-ethereum-pt-reusd-may2027-usdc' is 4.0h old"
   },
   {
    "sev": "warn",
    "key": "aumup24:syrupUSDT",
-   "msg": "syrupUSDT: supply x NAV +22.6% in 24h (big inflow)"
+   "msg": "syrupUSDT: supply x NAV +26.7% in 24h (big inflow)"
   },
   {
    "sev": "warn",
@@ -209,12 +224,12 @@
   {
    "sev": "warn",
    "key": "pgsup:AaveV3|Monad|syrupUSDC|USDT0",
-   "msg": "Aave V3 Monad syrupUSDC/USDT0: supply APY page 0.90% vs yieldz 4.96%"
+   "msg": "Aave V3 Monad syrupUSDC/USDT0: supply APY page 0.89% vs yieldz 4.96%"
   },
   {
    "sev": "warn",
    "key": "pgbor:Morpho|Ethereum|reUSDe|USDC",
-   "msg": "Morpho Ethereum reUSDe/USDC: borrow APY page 14.23% vs yieldz 16.21%"
+   "msg": "Morpho Ethereum reUSDe/USDC: borrow APY page 17.15% vs yieldz 36.57%"
   },
   {
    "sev": "warn",
