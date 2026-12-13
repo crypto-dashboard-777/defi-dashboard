@@ -1,15 +1,10 @@
 {
- "ts": "2026-12-13T09:54:34+00:00",
+ "ts": "2026-12-13T10:28:35+00:00",
  "alerts": [
   {
    "sev": "critical",
    "key": "AaveV4|Ethereum|sUSDe|USDT:hf",
    "msg": "Aave V4 Ethereum sUSDe/USDT: health 1.011 (< 1.02)"
-  },
-  {
-   "sev": "critical",
-   "key": "Fluid|Ethereum|reUSD|USDT:util",
-   "msg": "Fluid Ethereum reUSD/USDT: utilization 96% - exits may be blocked"
   },
   {
    "sev": "critical",
@@ -19,12 +14,12 @@
   {
    "sev": "critical",
    "key": "AaveV3|Monad|syrupUSDC|USDT0:carry",
-   "msg": "Aave V3 Monad syrupUSDC/USDT0: collateral yield 4.90% < borrow 5.08% - negative carry"
+   "msg": "Aave V3 Monad syrupUSDC/USDT0: collateral yield 4.90% < borrow 5.03% - negative carry"
   },
   {
    "sev": "critical",
    "key": "Morpho|Ethereum|PT-reUSD-20MAY2027|USDC:out24",
-   "msg": "Morpho Ethereum PT-reUSD-20MAY2027/USDC: market deposits 26.63M -> 19.53M (-27%) in 24h - OUTFLOW"
+   "msg": "Morpho Ethereum PT-reUSD-20MAY2027/USDC: market deposits 26.63M -> 19.55M (-27%) in 24h - OUTFLOW"
   },
   {
    "sev": "critical",
@@ -59,17 +54,12 @@
   {
    "sev": "critical",
    "key": "aum24:reUSD",
-   "msg": "reUSD: supply x NAV -15.8% in 24h ($185.0M -> $155.8M) - redemptions/withdrawals"
-  },
-  {
-   "sev": "critical",
-   "key": "aum6:sUSDe",
-   "msg": "sUSDe: supply x NAV -4.0% in 6h ($90.7M -> $87.1M) - redemptions/withdrawals"
+   "msg": "reUSD: supply x NAV -15.7% in 24h ($185.0M -> $156.0M) - redemptions/withdrawals"
   },
   {
    "sev": "critical",
    "key": "aum24:sUSDe",
-   "msg": "sUSDe: supply x NAV -20.1% in 24h ($109.0M -> $87.1M) - redemptions/withdrawals"
+   "msg": "sUSDe: supply x NAV -19.8% in 24h ($109.0M -> $87.5M) - redemptions/withdrawals"
   },
   {
    "sev": "warn",
@@ -78,8 +68,8 @@
   },
   {
    "sev": "warn",
-   "key": "AaveV3|Mantle|syrupUSDT|GHO:hf",
-   "msg": "Aave V3 Mantle syrupUSDT/GHO: health 1.027 (< 1.04)"
+   "key": "Fluid|Ethereum|reUSD|USDT:util",
+   "msg": "Fluid Ethereum reUSD/USDT: utilization 95%"
   },
   {
    "sev": "warn",
@@ -94,7 +84,7 @@
   {
    "sev": "warn",
    "key": "AaveV3|Monad|syrupUSDC|USDT0:util",
-   "msg": "Aave V3 Monad syrupUSDC/USDT0: utilization 91%"
+   "msg": "Aave V3 Monad syrupUSDC/USDT0: utilization 90%"
   },
   {
    "sev": "warn",
@@ -114,12 +104,12 @@
   {
    "sev": "warn",
    "key": "stale:pos:morpho-ethereum-rockawayx-usdc",
-   "msg": "Grokbot reading 'pos:morpho-ethereum-rockawayx-usdc' is 31.7h old"
+   "msg": "Grokbot reading 'pos:morpho-ethereum-rockawayx-usdc' is 32.3h old"
   },
   {
    "sev": "warn",
    "key": "stale:pos:morpho-ethereum-pt-reusd-may2027-usdc",
-   "msg": "Grokbot reading 'pos:morpho-ethereum-pt-reusd-may2027-usdc' is 20.8h old"
+   "msg": "Grokbot reading 'pos:morpho-ethereum-pt-reusd-may2027-usdc' is 21.4h old"
   },
   {
    "sev": "warn",
