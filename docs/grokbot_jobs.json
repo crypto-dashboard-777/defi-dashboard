@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-14T10:59:25+00:00",
+ "generated": "2026-12-14T11:33:39+00:00",
  "every_minutes": 10,
  "rules": [
   "read the page in the browser, never an API",
@@ -27,7 +27,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 35621,
+   "expect_net_usd": 35635,
    "per_debt": false
   },
   {
@@ -49,7 +49,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 12237,
+   "expect_net_usd": 12238,
    "per_debt": true
   },
   {
@@ -70,7 +70,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 30027,
+   "expect_net_usd": 29983,
    "per_debt": false
   },
   {
@@ -86,7 +86,7 @@
     "implied_apy",
     "pt_price"
    ],
-   "expect_net_usd": 17555,
+   "expect_net_usd": 17557,
    "per_debt": false
   },
   {
@@ -102,7 +102,7 @@
     "implied_apy",
     "pt_price"
    ],
-   "expect_net_usd": 15702,
+   "expect_net_usd": 15703,
    "per_debt": false
   },
   {
@@ -123,7 +123,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 6406,
+   "expect_net_usd": 6410,
    "per_debt": false
   },
   {
@@ -144,7 +144,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 12006,
+   "expect_net_usd": 12000,
    "per_debt": false
   },
   {
@@ -169,6 +169,22 @@
    "per_debt": false
   },
   {
+   "key": "pos:maple-ethereum-usdt",
+   "protocol": "Maple",
+   "chain": "Ethereum",
+   "collateral": "USDT",
+   "debts": [],
+   "url": "",
+   "how": "",
+   "fields": [
+    "net_value_usd",
+    "implied_apy",
+    "pt_price"
+   ],
+   "expect_net_usd": 70302,
+   "per_debt": false
+  },
+  {
    "key": "pos:midas-ethereum-usdc",
    "protocol": "MIDAS",
    "chain": "Ethereum",
@@ -181,7 +197,7 @@
     "implied_apy",
     "pt_price"
    ],
-   "expect_net_usd": 44477,
+   "expect_net_usd": 44482,
    "per_debt": false
   },
   {
@@ -203,17 +219,17 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 24484,
+   "expect_net_usd": 15281,
    "per_debt": true
   },
   {
-   "key": "pos:aavev3-monad-syrupusdc-usdt0",
+   "key": "pos:aavev3-monad-syrupusdc-gho",
    "protocol": "Aave V3",
    "chain": "Monad",
    "collateral": "syrupUSDC",
    "debts": [
-    "USDT0",
-    "GHO"
+    "GHO",
+    "USDT0"
    ],
    "url": "https://app.aave.com/dashboard/?marketName=proto_monad_v3",
    "how": "",
@@ -225,7 +241,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 38633,
+   "expect_net_usd": 38800,
    "per_debt": true
   },
   {
@@ -246,7 +262,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 6256,
+   "expect_net_usd": 6252,
    "per_debt": false
   },
   {
@@ -267,7 +283,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 15956,
+   "expect_net_usd": 15957,
    "per_debt": false
   },
   {
@@ -288,7 +304,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 10551,
+   "expect_net_usd": 10548,
    "per_debt": false
   },
   {
@@ -309,7 +325,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 28415,
+   "expect_net_usd": 28450,
    "per_debt": false
   },
   {
@@ -330,7 +346,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 3064,
+   "expect_net_usd": 3065,
    "per_debt": false
   },
   {
@@ -372,13 +388,14 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 69956,
+   "expect_net_usd": 69957,
    "per_debt": false
   }
  ],
  "yields": [
   "ONyc",
   "PRIME",
+  "USDT",
   "mF-ONE",
   "mGLOBAL",
   "reUSD",
