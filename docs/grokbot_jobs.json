@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-14T11:33:39+00:00",
+ "generated": "2026-12-14T12:17:19+00:00",
  "every_minutes": 10,
  "rules": [
   "read the page in the browser, never an API",
@@ -27,7 +27,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 35635,
+   "expect_net_usd": 35620,
    "per_debt": false
   },
   {
@@ -49,7 +49,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 12238,
+   "expect_net_usd": 12242,
    "per_debt": true
   },
   {
@@ -70,7 +70,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 29983,
+   "expect_net_usd": 30003,
    "per_debt": false
   },
   {
@@ -86,7 +86,7 @@
     "implied_apy",
     "pt_price"
    ],
-   "expect_net_usd": 17557,
+   "expect_net_usd": 17555,
    "per_debt": false
   },
   {
@@ -102,7 +102,7 @@
     "implied_apy",
     "pt_price"
    ],
-   "expect_net_usd": 15703,
+   "expect_net_usd": 15702,
    "per_debt": false
   },
   {
@@ -123,7 +123,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 6410,
+   "expect_net_usd": 6409,
    "per_debt": false
   },
   {
@@ -144,7 +144,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 12000,
+   "expect_net_usd": 12006,
    "per_debt": false
   },
   {
@@ -165,23 +165,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 26758,
-   "per_debt": false
-  },
-  {
-   "key": "pos:maple-ethereum-usdt",
-   "protocol": "Maple",
-   "chain": "Ethereum",
-   "collateral": "USDT",
-   "debts": [],
-   "url": "",
-   "how": "",
-   "fields": [
-    "net_value_usd",
-    "implied_apy",
-    "pt_price"
-   ],
-   "expect_net_usd": 70302,
+   "expect_net_usd": 26754,
    "per_debt": false
   },
   {
@@ -197,7 +181,7 @@
     "implied_apy",
     "pt_price"
    ],
-   "expect_net_usd": 44482,
+   "expect_net_usd": 44477,
    "per_debt": false
   },
   {
@@ -219,7 +203,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 15281,
+   "expect_net_usd": 15290,
    "per_debt": true
   },
   {
@@ -241,8 +225,29 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 38800,
+   "expect_net_usd": 38780,
    "per_debt": true
+  },
+  {
+   "key": "pos:morpho-ethereum-syrupusdc-ausd",
+   "protocol": "Morpho",
+   "chain": "Ethereum",
+   "collateral": "syrupUSDC",
+   "debts": [
+    "AUSD"
+   ],
+   "url": "https://app.morpho.org/portfolio/0xe16be042f9433779909a972669be3a2003956348",
+   "how": "",
+   "fields": [
+    "net_value_usd",
+    "collateral_usd",
+    "debt_usd",
+    "health",
+    "supply_apy",
+    "borrow_apy"
+   ],
+   "expect_net_usd": 6806,
+   "per_debt": false
   },
   {
    "key": "pos:morpho-ethereum-pt-reusd-20may2027-usdc",
@@ -262,7 +267,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 6252,
+   "expect_net_usd": 6815,
    "per_debt": false
   },
   {
@@ -283,7 +288,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 15957,
+   "expect_net_usd": 15955,
    "per_debt": false
   },
   {
@@ -304,7 +309,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 10548,
+   "expect_net_usd": 10550,
    "per_debt": false
   },
   {
@@ -325,7 +330,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 28450,
+   "expect_net_usd": 28448,
    "per_debt": false
   },
   {
@@ -367,7 +372,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 37478,
+   "expect_net_usd": 37479,
    "per_debt": false
   },
   {
@@ -388,14 +393,13 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 69957,
+   "expect_net_usd": 69958,
    "per_debt": false
   }
  ],
  "yields": [
   "ONyc",
   "PRIME",
-  "USDT",
   "mF-ONE",
   "mGLOBAL",
   "reUSD",
