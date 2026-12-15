@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-15T09:31:51+00:00",
+ "ts": "2026-12-15T10:06:02+00:00",
  "alerts": [
   {
    "sev": "critical",
@@ -14,7 +14,7 @@
   {
    "sev": "critical",
    "key": "Morpho|Ethereum|syrupUSDC|AUSD:carry",
-   "msg": "Morpho Ethereum syrupUSDC/AUSD: collateral yield 4.90% < borrow 7.44% - negative carry"
+   "msg": "Morpho Ethereum syrupUSDC/AUSD: collateral yield 4.90% < borrow 7.47% - negative carry"
   },
   {
    "sev": "critical",
@@ -64,12 +64,17 @@
   {
    "sev": "warn",
    "key": "stale:pos:morpho-ethereum-rockawayx-usdc",
-   "msg": "Grokbot reading 'pos:morpho-ethereum-rockawayx-usdc' is 79.4h old"
+   "msg": "Grokbot reading 'pos:morpho-ethereum-rockawayx-usdc' is 79.9h old"
   },
   {
    "sev": "warn",
    "key": "stale:pos:morpho-ethereum-pt-reusd-may2027-usdc",
-   "msg": "Grokbot reading 'pos:morpho-ethereum-pt-reusd-may2027-usdc' is 68.4h old"
+   "msg": "Grokbot reading 'pos:morpho-ethereum-pt-reusd-may2027-usdc' is 69.0h old"
+  },
+  {
+   "sev": "warn",
+   "key": "pgstale:AaveV3|Ethereum|mGLOBAL|RLUSD",
+   "msg": "Aave V3 Ethereum mGLOBAL/RLUSD: page reading is 63 min old"
   },
   {
    "sev": "warn",
@@ -78,8 +83,18 @@
   },
   {
    "sev": "warn",
+   "key": "pgstale:Fluid|Arbitrum|sUSDai|GHO",
+   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 62 min old"
+  },
+  {
+   "sev": "warn",
    "key": "pgsup:Fluid|Arbitrum|sUSDai|GHO",
-   "msg": "Fluid Arbitrum sUSDai/GHO: supply APY page 7.00% vs yieldz 6.17%"
+   "msg": "Fluid Arbitrum sUSDai/GHO: supply APY page 7.00% vs yieldz 6.18%"
+  },
+  {
+   "sev": "warn",
+   "key": "pgstale:CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
+   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 61 min old"
   },
   {
    "sev": "warn",
@@ -88,8 +103,33 @@
   },
   {
    "sev": "warn",
+   "key": "pgstale:Morpho|Ethereum|syrupUSDC|AUSD",
+   "msg": "Morpho Ethereum syrupUSDC/AUSD: page reading is 61 min old"
+  },
+  {
+   "sev": "warn",
    "key": "pgbor:Morpho|Ethereum|syrupUSDC|AUSD",
-   "msg": "Morpho Ethereum syrupUSDC/AUSD: borrow APY page 7.92% vs yieldz 7.38%"
+   "msg": "Morpho Ethereum syrupUSDC/AUSD: borrow APY page 7.92% vs yieldz 7.41%"
+  },
+  {
+   "sev": "warn",
+   "key": "pgstale:Morpho|Ethereum|PT-reUSD-20MAY2027|USDC",
+   "msg": "Morpho Ethereum PT-reUSD-20MAY2027/USDC: page reading is 61 min old"
+  },
+  {
+   "sev": "warn",
+   "key": "pgstale:Morpho|Ethereum|mF-ONE|USDC",
+   "msg": "Morpho Ethereum mF-ONE/USDC: page reading is 61 min old"
+  },
+  {
+   "sev": "warn",
+   "key": "pgstale:Morpho|Ethereum|reUSDe|USDC",
+   "msg": "Morpho Ethereum reUSDe/USDC: page reading is 61 min old"
+  },
+  {
+   "sev": "warn",
+   "key": "pgstale:AaveV3|Plasma|sUSDe|USDT0",
+   "msg": "Aave V3 Plasma sUSDe/USDT0: page reading is 63 min old"
   },
   {
    "sev": "warn",
@@ -98,8 +138,13 @@
   },
   {
    "sev": "warn",
+   "key": "pgstale:Kamino|Solana|ONyc|USDC",
+   "msg": "Kamino Solana ONyc/USDC: page reading is 61 min old"
+  },
+  {
+   "sev": "warn",
    "key": "debtpeg:crvUSD",
-   "msg": "crvUSD (debt) trades at $0.9966, below 0.9975: valued at market"
+   "msg": "crvUSD (debt) trades at $0.9972, below 0.9975: valued at market"
   }
  ]
 }
