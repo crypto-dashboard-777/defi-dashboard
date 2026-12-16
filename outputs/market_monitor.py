@@ -1177,7 +1177,8 @@ def write_pages(holds, obs, coins, readings, alerts, snap_ts, hist, series, dual
     ncrit = sum(1 for a in alerts if a["sev"] == "critical")
     nwarn = sum(1 for a in alerts if a["sev"] == "warn")
     tiles = (f'<div class="tiles">'
-             f'<div class="tile"><div class="k">Total net value</div><div class="v">{_usd(tot_now)}</div></div>'
+             f'<div class="tile"><div class="k">Total net value (positions at issuer NAV + idle wallet)</div><div class="v">{_usd(tot_now)}</div></div>'
+             f'<div class="tile"><div class="k">Rabby total (what its app shows, plus Solana)</div><div class="v">{_usd(reported_at(hist[-1][0]) if hist else None)}</div></div>'
              f'<div class="tile"><div class="k">24h change</div><div class="v">{_pc(d(24), 2)}</div></div>'
              f'<div class="tile"><div class="k">7d change</div><div class="v">{_pc(d(168), 2)}</div></div>'
              f'<div class="tile"><div class="k">Net APY now (weighted)</div><div class="v">{_pc(w_roe, 1)}</div></div>'
@@ -3040,8 +3041,10 @@ def build_ledger(days=35):
                 moved[pid] = n1 - n0
                 if abs(n1 - n0) >= 150:
                     det.append((pid, n1 - n0))
+        r0_, r1_ = _r0, _r1
+        gd = ((tot1 - r1_) - (tot0 - r0_)) if (r0_ and r1_) else 0.0     # change in what our snapshot saw vs what Rabby's total says
         ivs.append({"t0": t0, "t1": t1, "gap_h": gap_h, "earned": earned, "moved": moved, "det": det,
-                    "e": sum(earned.values()), "m": sum(moved.values()), "tot0": tot0, "tot1": tot1})
+                    "e": sum(earned.values()), "m": sum(moved.values()) - gd, "gd": gd, "tot0": tot0, "tot1": tot1})
     res = {"end": snaps[-1][0] if snaps else None, "windows": {}, "pos": {}, "moves": [], "total_now": snaps[-1][2] if snaps else None}
     if not snaps:
         return res
@@ -3054,7 +3057,8 @@ def build_ledger(days=35):
         r0 = [r for t, r in rep if t <= end - timedelta(days=w)]
         r1 = rep[-1][1] if rep else None
         gap = sum(i["gap_h"] for i in sel if i["gap_h"] > 30)
-        res["windows"][w] = {"earned": sum(i["e"] for i in sel), "moved": sum(i["m"] for i in sel), "delta": sel[-1]["tot1"] - sel[0]["tot0"],
+        res["windows"][w] = {"earned": sum(i["e"] for i in sel), "moved": sum(i["m"] for i in sel), "gapchg": sum(i["gd"] for i in sel),
+                              "delta": sel[-1]["tot1"] - sel[0]["tot0"],
                               "from": sel[0]["t0"], "gap_h": gap, "reported_delta": (r1 - r0[-1]) if (r0 and r1) else None}
         per = {}
         for i in sel:
@@ -3078,7 +3082,7 @@ def build_ledger(days=35):
                 e_["eq"] += max((a.get(pid) or {}).get("net", 0.0), 0.0) * i["gap_h"]
                 e_["hrs"] = e_.get("hrs", 0.0) + i["gap_h"]
     for i in ivs:
-        if abs(i["m"]) >= 400 and i["gap_h"] <= 30:
+        if abs(i["m"]) >= 400 and i["gap_h"] <= 30 and abs(i["gd"]) < 0.8 * abs(i["m"] + i["gd"]) + 1:
             res["moves"].append({"t0": i["t0"], "t1": i["t1"], "moved": i["m"], "det": sorted(i["det"], key=lambda x: -abs(x[1]))[:4]})
     res["moves"] = res["moves"][-40:]
     LEDGER.clear()
@@ -3120,14 +3124,15 @@ def ledger_page(snap_ts, age_h):
         if not x:
             continue
         rd = x.get("reported_delta")
-        resid = (rd - x["delta"]) if rd is not None else None
-        rows += ("<tr><td><b>%s</b><div class=\"mut s\">from %s UTC</div></td><td>%s</td><td class=\"%s\"><b>%s</b></td><td>%s</td><td>%s</td><td class=\"mut\">%s</td></tr>" % (
-            lab, x["from"].strftime("%d %b %H:%M"), sg(x["delta"]), "up" if x["earned"] >= 0 else "dn", sg(x["earned"]), sg(x["moved"]), sg(rd),
-            ("%s unexplained vs Rabby" % sg(resid)) if resid is not None else ""))
-    head = ('<h2>Real dollars: what you earned vs what you moved</h2><div class="tblw"><table><tr><th>Window</th><th>Total changed by</th><th>Earned (carry, token yield, NAV moves)</th>'
-            '<th>Money moved (in/out, swaps, repositioning)</th><th>Rabby reported total changed by</th><th>Check</th></tr>' + rows + '</table></div>'
+        resid = (rd - x["earned"] - x["moved"]) if rd is not None else None
+        rows += ("<tr><td><b>%s</b><div class=\"mut s\">from %s UTC</div></td><td>%s</td><td class=\"%s\"><b>%s</b></td><td>%s</td><td class=\"mut\">%s</td><td class=\"mut\">%s</td></tr>" % (
+            lab, x["from"].strftime("%d %b %H:%M"), sg(rd), "up" if x["earned"] >= 0 else "dn", sg(x["earned"]), sg(x["moved"]), sg(x.get("gapchg")),
+            ("%s unexplained (price marks)" % sg(resid)) if resid is not None else ""))
+    head = ('<h2>Real dollars: what you earned vs what you moved</h2><div class="tblw"><table><tr><th>Window</th><th>Rabby total changed by</th><th>Earned (carry, token yield, NAV moves)</th>'
+            '<th>Money moved (in/out, swaps, repositioning)</th><th>Snapshot gap</th><th>Check: Rabby change minus earned minus moved</th></tr>' + rows + '</table></div>'
             '<p class="note">Method: every pair of consecutive snapshots is chained. A position\'s change in value counts as earned only while its token counts did not change; a resize, '
-            'a new or closed position, and any change in the idle wallet count as movement, so earned + moved = total change exactly. Collateral is valued at the issuer\'s on-chain rate where we have it '
+            'a new or closed position, and any change in the idle wallet count as movement. "Snapshot gap" is the part of a change that came from our snapshot missing or double-counting holdings that Rabby\'s total did include '
+            '(for example the idle reUSDe, missing until 16 Dec); it is shown separately so it is never mistaken for money you moved. Collateral is valued at the issuer\'s on-chain rate where we have it '
             '(Maple vaults), otherwise at Rabby\'s mark; stablecoin debt at $1 while it trades at or above 0.9975. Gaps over 30 hours in the snapshots are excluded.</p>')
     prow = ""
     for pid, r in sorted(((W_.get(30) or {}).get("per") or {}).items(), key=lambda kv: -abs(kv[1]["e"])):
@@ -3172,8 +3177,8 @@ def watchdog_alerts(hist):
     return al
 
 
-def _fm(x):
-    return "n/a" if x is None else ("-" if x < 0 else "") + "$" + ("%.1fk" % (abs(x) / 1e3) if abs(x) >= 1e4 else "{:,.0f}".format(abs(x)))
+def _fm(x, sign=False):
+    return "n/a" if x is None else ("-" if x < 0 else ("+" if sign else "")) + "$" + ("%.1fk" % (abs(x) / 1e3) if abs(x) >= 1e4 else "{:,.0f}".format(abs(x)))
 
 
 def write_digest(holds, alerts, snap_ts):
@@ -3186,7 +3191,9 @@ def write_digest(holds, alerts, snap_ts):
         old = reported_at(t0 - timedelta(hours=hrs))
         ch[lab] = (rep_now - old) if (rep_now and old) else None
     crit = [a for a in alerts if a["sev"] == "critical"]
-    warn = [a for a in alerts if a["sev"] == "warn"]
+    stale_n = sum(1 for a in alerts if a["sev"] == "warn" and ("Grokbot reading" in a["msg"] or "page reading is" in a["msg"]))
+    warn = [a for a in alerts if a["sev"] == "warn" and "Grokbot reading" not in a["msg"] and "page reading is" not in a["msg"]]
+    warn.sort(key=lambda a: (0 if a["key"].startswith(("size", "col", "aum", "stale")) else 1 if "borrow" in a["msg"].lower() else 2 if "health" in a["msg"] else 3))
     rows = []
     for h in holds:
         st = STATED.get(h["id"])
@@ -3194,9 +3201,9 @@ def write_digest(holds, alerts, snap_ts):
             rows.append((st[0], h))
     rows.sort(key=lambda x: -x[0])
     lines = ["DeFi digest %s UTC" % NOW.strftime("%d %b %H:%M"),
-             "Total %s (24h %s, 7d %s)." % (_fm(rep_now), _fm(ch["24h"]), _fm(ch["7d"])),
+             "Total %s (24h %s, 7d %s)." % (_fm(rep_now), _fm(ch["24h"], True), _fm(ch["7d"], True)),
              "Earned (real, moves excluded): 24h %s, 7d %s, 30d %s. Money moved 7d %s." % (
-                 _fm((W_.get(1) or {}).get("earned")), _fm((W_.get(7) or {}).get("earned")), _fm((W_.get(30) or {}).get("earned")), _fm((W_.get(7) or {}).get("moved")))]
+                 _fm((W_.get(1) or {}).get("earned"), True), _fm((W_.get(7) or {}).get("earned"), True), _fm((W_.get(30) or {}).get("earned"), True), _fm((W_.get(7) or {}).get("moved"), True))]
     if crit:
         lines.append("CRITICAL (%d): " % len(crit) + " | ".join(a["msg"][:110] for a in crit[:5]))
     if warn:
@@ -3212,6 +3219,8 @@ def write_digest(holds, alerts, snap_ts):
             jumps.append("%s/%s %.1f%%->%.1f%%" % (h["sup"], h["bor"], b24, st[2]))
     if jumps:
         lines.append("Borrow rate up >=1pt in 24h: " + ", ".join(jumps[:4]))
+    if stale_n:
+        lines.append("Grokbot: %d page readings older than expected." % stale_n)
     out = {"generated": NOW.isoformat(timespec="seconds"), "snapshot": snap_ts,
            "headline": "DeFi %s | %s | %d critical" % (_fm(rep_now), "7d earned " + _fm((W_.get(7) or {}).get("earned")), len(crit)),
            "message": "\n".join(lines)[:1800],
