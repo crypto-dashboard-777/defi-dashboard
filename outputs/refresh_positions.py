@@ -99,8 +99,22 @@ def rabby_protocols():
     return rabby_get("/user/complex_protocol_list", {"id": WALLET})
 
 
+TOKEN_SRC = ["token_list"]
+
+
 def rabby_tokens():
-    return rabby_get("/user/token_list", {"id": WALLET, "is_all": "true"})
+    """Wallet tokens. /user/token_list started returning an empty list (Dec 2026) while the wallet held
+    tokens, so fall back to /user/cache_token_list, which is what Rabby's own total is built from."""
+    toks = []
+    try:
+        toks = rabby_get("/user/token_list", {"id": WALLET, "is_all": "true"}, retries=5, backoff=2.5) or []
+    except Exception as e:  # noqa: BLE001
+        print(f"[refresh] token_list failed: {e}", file=sys.stderr)
+    if not toks:
+        toks = rabby_get("/user/cache_token_list", {"id": WALLET}, retries=6, backoff=3.0) or []
+        TOKEN_SRC[0] = "cache_token_list"
+        print(f"[refresh] token_list empty; used cache_token_list ({len(toks)} tokens)")
+    return toks
 
 
 def collect_position_token_ids(protocols) -> set:
@@ -134,7 +148,7 @@ def wallet_tokens(tokens, position_token_ids: set, min_usd: float = FILTER_USD) 
     STABLE_ISSUER_PIDS = {
         "tether", "usd-coin", "circle", "paypal", "paypal-usd",
         "paxos-standard", "binance-usd", "frax", "true-usd", "dai",
-        "ethereum", "weth", "wbtc", "bitcoin",
+        "ethereum", "weth", "wbtc", "bitcoin", "gho",
     }
     # Airdrop scam / illiquid junk tokens — blocked by contract address
     BLOCKED_IDS = {
@@ -155,7 +169,10 @@ def wallet_tokens(tokens, position_token_ids: set, min_usd: float = FILTER_USD) 
             continue
         # Drop position wrappers: token has a DeFi protocol_id (e.g., aave, pendle, morpho).
         # Plain assets (no protocol_id) and stablecoin issuers (tether, paypal) are kept.
-        if proto_id and proto_id not in STABLE_ISSUER_PIDS:
+        # cache_token_list is the feed Rabby's own total is built from: it already leaves out deposit receipts (aTokens, vault shares),
+        # and a protocol_id on it is just the issuer (e.g. reUSDe = rexyz), so nothing may be dropped on it. The older token_list does
+        # list receipts, which is what this filter was written for.
+        if TOKEN_SRC[0] == "token_list" and proto_id and proto_id not in STABLE_ISSUER_PIDS:
             continue
         out.append({
             "chain": chain_display(chain),
@@ -2309,13 +2326,23 @@ def main():
     positions = [p for p in positions if keep(p)]
     print(f"[refresh] {len(positions)} positions after $50 filter")
 
+    tokens_ok = True
     try:
         all_tokens = rabby_tokens()
     except Exception as e:
         print(f"[refresh] token_list fetch failed: {e}", file=sys.stderr)
-        all_tokens = []
+        all_tokens, tokens_ok = [], False
     pos_token_ids = collect_position_token_ids(protocols)
     wallet_toks = wallet_tokens(all_tokens, pos_token_ids)
+    if not tokens_ok:
+        # never save an empty wallet because a call failed: that would look like a loss of the whole idle balance
+        try:
+            prev = json.load(open(Path(args.snapshots_dir) / "latest.json"))
+            wallet_toks = [dict(w, stale=True) for w in prev.get("walletTokens", [])]
+            print(f"[refresh] wallet tokens not fetched: reusing the previous snapshot's {len(wallet_toks)} (marked stale)")
+        except Exception as e2:
+            print(f"[refresh] no previous wallet to reuse ({e2}); aborting so a wrong snapshot is not saved", file=sys.stderr)
+            return 1
     print(f"[refresh] {len(wallet_toks)} EVM wallet tokens over ${FILTER_USD:.0f}")
 
     try:

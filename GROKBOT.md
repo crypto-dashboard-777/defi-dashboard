@@ -36,15 +36,22 @@ Readings merge by `key`, so each job can post only its own keys.
 `ts` = UTC time you read the page, ends in Z. Numbers only. APY/LTV in percent numbers, health plain.
 Omit what you cannot see. If a page fails: `"values":{}` plus `"error"`.
 
-## Job 1, every 5-10 min: positions as the page shows them (key `pos:<slug>`)
-Fields: net_apy, supply_apy, borrow_apy (row APYs after incentives, NOT Aave's headline Net APY), health, ltv, liq_ltv,
-net_value_usd, debt_usd, collateral_usd. Never record claimable rewards.
-Keys: pos:aavev3-ethereum-mglobal-rlusd, pos:aavev3-mantle-syrupusdt-gho, pos:aavev3-monad-syrupusdc-usdt0,
-pos:aavev3-plasma-susde-usdt0, pos:fluid-ethereum-reusd-gho, pos:fluid-plasma-susdai-gho,
-pos:fluid-arbitrum-susdai-gho (https://fluid.io/42161/borrowing/vaults/92/strategies/multiply),
-pos:euler-monad-yzprime-usdc, pos:morpho-ethereum-pt-reusd-10dec2026-usdc, pos:morpho-ethereum-prime-pyusd,
-pos:morpho-ethereum-mf-one-usdc, pos:curvellamalend-ethereum-sfrxusd-crvusd, pos:kamino-solana-onyc-usdc,
-pos:pendlev2-ethereum-pt-reusde-10dec2026 (also pt_price, implied_apy).
+## Job 1, every 10 min: positions as the page shows them (key `pos:<slug>`)
+**The list of positions is NOT written here any more.** At the start of every cycle fetch
+
+    https://crypto-dashboard-777.github.io/defi-dashboard/grokbot_jobs.json
+
+(the monitor rebuilds it from the wallet every 30 min, so new, resized and closed positions appear there by themselves).
+For each entry in `positions`: open `url` in the browser (follow `how` when given), read the `fields`, post under `key`.
+- `debt_usd` is ALL debt rows added together. `expect_net_usd` is what the monitor thinks the net value is: if the page
+  differs by more than 2%, post what the page says and add `"mismatch": true`.
+- When `per_debt` is true (two or more borrowed tokens, e.g. Aave Monad GHO + USDT0) also post
+  `"debts": {"GHO": {"amount": 68817.9, "apy": 4.72}, "USDT0": {"amount": 270550, "apy": 5.19}}` and set `borrow_apy`
+  to the blended figure the page shows (Aave: "Your Borrows" APY, 5.09 in that example).
+- `supply_apy` is the supply ROW (Aave's bonus, e.g. 0.95), never Aave's headline Net APY.
+- An entry with an empty `url` has no page to read yet: skip it and post `"values":{}, "error":"no url"`.
+- Stop reading any key that is no longer in the list. Never record claimable rewards.
+- Job 2's token list is the `yields` array of the same file.
 
 ## Job 2, every 30-60 min: collateral tokens at the issuer (key `yield:<symbol>`)
 apy, nav, tvl_usd, redemption_queue_usd, queue_growing, market_price, nav_vs_market_pct.
@@ -56,3 +63,21 @@ sUSDai/USDT0 Plasma; sUSDai/USDC and USDT Arbitrum. Plus the top 10 loop strateg
 
 ## Job 4, watchdog
 `python3 outputs/market_monitor.py` runs on the Mac (launchd, every 30 min) and in GitHub Actions.
+
+## Job 5, daily (08:00 local): the digest, delivered by push
+Fetch `https://crypto-dashboard-777.github.io/defi-dashboard/digest.json` (rebuilt every 30 min by the monitor).
+Send the push notification with title = `headline` and body = `message` (already plain text, under 1,800 characters).
+Do not rewrite the numbers; if the file is older than 2 hours say so at the top ("data is N hours old").
+
+## Job 6, every 10 min: critical alerts, pushed immediately
+Fetch the same `digest.json`. Keep the list of `critical[].key` values you have already pushed. For every critical key you have
+not pushed yet, send a push right away (title "CRITICAL", body = its `msg`) and remember the key. A critical key that disappears
+and comes back counts as new. Warnings (`warnings[]`) are only included in the daily digest.
+Typical critical items: a token's size falling fast (e.g. reUSD supply -46% in 7d), health factor near liquidation, a borrow-rate jump,
+no fresh snapshot for hours (the Mac may be asleep).
+
+## What the monitor now does by itself (no Grokbot needed)
+- reads every borrow and supply rate from each protocol's own API every 30 min (Aave V3 and V4, Fluid, Morpho, Curve, Kamino, Loopscale)
+  and keeps a permanent log; Grokbot's page readings are the second source and any disagreement is shown under "Data checks".
+- tracks every token's size (on-chain supply, issuer page TVL, CoinGecko, DefiLlama) and flags falls over 1, 3, 7, 14 and 30 days.
+- keeps a ledger of real dollars earned vs money moved (Ledger page).

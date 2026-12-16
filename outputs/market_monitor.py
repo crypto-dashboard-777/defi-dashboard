@@ -31,14 +31,14 @@ READINGS = MON / "readings"
 UA = {"User-Agent": "Mozilla/5.0 (market-monitor)"}
 
 AAVE_CHAINS = {"Ethereum": 1, "Monad": 143, "Plasma": 9745, "Mantle": 5000}
-FLUID_CHAINS = {"Ethereum": 1, "Plasma": 9745}
+FLUID_CHAINS = {"Ethereum": 1, "Plasma": 9745, "Arbitrum": 42161, "Base": 8453}
 KAMINO_MARKETS = {"ONyc": "47tfyEG9SsdEnUm9cw5kY9BXngQGqu3LBoop9j5uTAv8"}  # OnRe Market
 
 # symbol -> CoinGecko id. Unlisted assets simply get no market cap.
 CG_IDS = {
     "sUSDe": "ethena-staked-usde", "syrupUSDC": "syrupusdc", "syrupUSDT": "syrupusdt",
     "GHO": "gho", "RLUSD": "ripple-usd", "PYUSD": "paypal-usd", "crvUSD": "crvusd",
-    "sfrxUSD": "frax-usd", "USDT": "tether", "USDC": "usd-coin", "USDT0": "usdt0",
+    "sfrxUSD": "staked-frax-usd", "USDT": "tether", "USDC": "usd-coin", "USDT0": "usdt0",
     "sUSDai": "susdai", "ONyc": "onyc", "mGLOBAL": "midas-fasanara-global-open",
 }
 
@@ -76,11 +76,83 @@ def f(x, d=None):
 
 
 # ----------------------------------------------------------------- holdings
+# ----------------------------------------------------------------- stable position ids
+# A position is "protocol|chain|collateral|main debt token". When you rebalance between two debt tokens the biggest one flips,
+# which used to rename the position and wipe its history. The id now keeps the token it already had while that token is still owed.
+DEBT_PREF = None
+
+
+def _pref_path():
+    return MON / "debt_pref.json"
+
+
+def _seed_pref():
+    cnt = {}
+    for fp in sorted(SNAPS.glob("2*.json"))[-700::8]:
+        try:
+            d = json.load(open(fp))
+        except Exception:  # noqa: BLE001
+            continue
+        for x in d.get("positions", []):
+            sup = sorted(x.get("supplied") or [], key=lambda t: -t["usd"])
+            bor = sorted(x.get("borrowed") or [], key=lambda t: -t["usd"])
+            if not sup or not bor:
+                continue
+            key = ("%s|%s|%s" % (x["protocol"], x["chain"], sup[0]["token"])).replace(" ", "")
+            c = cnt.setdefault(key, {})
+            c[bor[0]["token"]] = c.get(bor[0]["token"], 0) + 1
+    return {k: [t for t, _n in sorted(v.items(), key=lambda kv: -kv[1])] for k, v in cnt.items()}
+
+
+def _pref():
+    global DEBT_PREF
+    if DEBT_PREF is None:
+        try:
+            DEBT_PREF = json.load(open(_pref_path()))
+        except Exception:  # noqa: BLE001
+            DEBT_PREF = _seed_pref()
+            try:
+                MON.mkdir(parents=True, exist_ok=True)
+                json.dump(DEBT_PREF, open(_pref_path(), "w"))
+            except Exception:  # noqa: BLE001
+                pass
+    return DEBT_PREF
+
+
+def pos_id(p, sup, bor, learn=False):
+    """(id, key). learn=True records the choice so the next run keeps it."""
+    s0 = sup[0]["token"] if sup else "-"
+    key = ("%s|%s|%s" % (p["protocol"], p["chain"], s0)).replace(" ", "")
+    toks = [t["token"] for t in bor if t["usd"] >= 50] or [t["token"] for t in bor[:1]]
+    prefs = _pref().get(key, [])
+    tok = next((t for t in prefs if t in toks), bor[0]["token"] if bor else "-")
+    if learn and bor and tok not in prefs:
+        prefs.append(tok)
+        _pref()[key] = prefs
+        try:
+            json.dump(DEBT_PREF, open(_pref_path(), "w"))
+        except Exception:  # noqa: BLE001
+            pass
+    return ("%s|%s" % (key, tok)).replace(" ", "")
+
+
+def _with_wallet(snap):
+    """Snapshot positions plus one row for tokens sitting idle in the wallet, so totals include them and
+    money moved between the wallet and a position does not look like a gain or a loss."""
+    pos = list(snap.get("positions") or [])
+    w = sum(t.get("usd") or 0 for t in (snap.get("walletTokens") or []))
+    if w >= 1000:
+        pos.append({"protocol": "Wallet", "chain": "idle", "supplied": [{"token": "cash", "amount": w, "usd": w}], "borrowed": [],
+                    "supSum": w, "borSum": 0, "net": w, "healthRate": None, "poolId": "",
+                    "description": ", ".join("%s %.0f" % (t.get("token"), t.get("amount") or 0) for t in snap["walletTokens"] if (t.get("usd") or 0) >= 50)})
+    return pos
+
+
 def load_holdings():
     files = sorted(p for p in SNAPS.glob("2*.json"))
     snap = json.load(open(files[-1]))
     out = []
-    for p in snap["positions"]:
+    for p in _with_wallet(snap):
         if p.get("protocol") == "Merkl" or (p.get("net") or 0) < 1000:
             continue
         sup = sorted(p.get("supplied") or [], key=lambda t: -t["usd"])
@@ -89,9 +161,11 @@ def load_holdings():
         if p["protocol"] == "Euler" and p["chain"] == "Monad" and sup and sup[0]["token"] == "USDC":
             sup[0] = dict(sup[0], token="yzPrime")
         out.append({
-            "id": f'{p["protocol"]}|{p["chain"]}|{(sup[0]["token"] if sup else "-")}|{(bor[0]["token"] if bor else "-")}'.replace(" ", ""),
+            "id": pos_id(p, sup, bor, learn=True),
             "protocol": p["protocol"], "chain": p["chain"], "poolId": p.get("poolId", ""),
-            "sup": sup[0]["token"] if sup else None, "bor": bor[0]["token"] if bor else None,
+            "sup": sup[0]["token"] if sup else None, "bor": (pos_id(p, sup, bor).split("|")[3] if bor else None),
+            "bors": [(t["token"], t["amount"]) for t in bor if t["usd"] >= 50],
+            "sup_amt": sup[0]["amount"] if sup else None,
             "sup_usd": p.get("supSum"), "bor_usd": p.get("borSum"), "net": p.get("net"),
             "health": p.get("healthRate"), "desc": p.get("description", ""),
         })
@@ -108,7 +182,7 @@ def fetch_aave(holds):
     chains = sorted({AAVE_CHAINS[h["chain"]] for h in holds if h["protocol"] == "Aave V3" and h["chain"] in AAVE_CHAINS})
     if not chains:
         return obs
-    q = ("query{markets(request:{chainIds:%s}){name chain{chainId} reserves{underlyingToken{symbol} "
+    q = ("query{markets(request:{chainIds:%s}){name chain{chainId} reserves{underlyingToken{symbol address} "
          "supplyInfo{apy{value} total{value}} borrowInfo{apy{value} utilizationRate{value} availableLiquidity{usd} total{usd}}}}}"
          % json.dumps(chains))
     try:
@@ -139,12 +213,18 @@ def fetch_aave(holds):
         o = {"market": m["name"]}
         if h["sup"] in r:
             o["supply_apy"] = f(r[h["sup"]]["supplyInfo"]["apy"]["value"])
+            o["sup_addr"] = (r[h["sup"]]["underlyingToken"] or {}).get("address")
         if h["bor"] and h["bor"] in r:
             b = r[h["bor"]]["borrowInfo"]
             o["borrow_apy"] = f(b["apy"]["value"])
             o["utilization"] = f(b["utilizationRate"]["value"])
             o["liquidity_usd"] = f(b["availableLiquidity"]["usd"])
             o["market_debt_usd"] = f((b.get("total") or {}).get("usd"))
+            parts = [(amt, f(r[sym]["borrowInfo"]["apy"]["value"]), sym) for sym, amt in (h.get("bors") or []) if sym in r]
+            if len(parts) > 1 and all(x[1] is not None for x in parts):
+                o["borrow_apy_main"] = o["borrow_apy"]
+                o["borrow_apy"] = sum(a * x for a, x, _ in parts) / sum(a for a, _, _ in parts)
+                o["borrow_mix"] = ", ".join("%s %.2f%%" % (sy, x * 100) for _, x, sy in parts)
         if h["sup"] in r:
             o["market_supply_usd"] = f(((r[h["sup"]]["supplyInfo"].get("total") or {}).get("value")))
         obs[h["id"]] = o
@@ -167,13 +247,16 @@ def fetch_fluid(holds):
         for v in vs:
             try:
                 if v["supplyToken"]["token0"]["symbol"] == h["sup"] and v["borrowToken"]["token0"]["symbol"] == h["bor"]:
-                    if best is None or f(v["totalBorrow"], 0) > f(best["totalBorrow"], 0):
-                        best = v
+                    if f(v["borrowRate"]["vault"]["rate"], 0) <= 0:
+                        continue      # smart-collateral/debt rows report rate 0 and odd units: not our plain vault
+                    sz = f(v["totalBorrow"], 0) / 10 ** int(v["borrowToken"]["token0"]["decimals"])
+                    if best is None or sz > best[0]:
+                        best = (sz, v)
             except (KeyError, TypeError):
                 continue
         if not best:
             continue
-        v = best
+        v = best[1]
         bt = v["borrowToken"]["token0"]
         dec, px = int(bt["decimals"]), f(bt.get("price"), 1.0)
         st = v["supplyToken"]["token0"]
@@ -193,31 +276,134 @@ def fetch_fluid(holds):
     return obs
 
 
+def _morpho_wallet_markets():
+    """The markets our wallet is actually in (collateral or debt > 0), straight from Morpho."""
+    q = ('{marketPositions(first:100,where:{userAddress_in:["%s"],chainId_in:[1]}){items{market{marketId lltv collateralAsset{symbol} loanAsset{symbol} '
+         'state{borrowApy supplyApy utilization liquidityAssetsUsd supplyAssetsUsd borrowAssetsUsd}} state{borrowAssets collateral}}}}' % "0xe16be042f9433779909a972669be3a2003956348")
+    out = []
+    try:
+        for it in http("https://api.morpho.org/graphql", {"query": q})["data"]["marketPositions"]["items"]:
+            if f(it["state"].get("borrowAssets"), 0) > 0 or f(it["state"].get("collateral"), 0) > 0:
+                out.append(it["market"])
+    except Exception as e:  # noqa: BLE001
+        print("morpho positions failed:", str(e)[:80], file=sys.stderr)
+    return out
+
+
 def fetch_morpho(holds):
     obs = {}
+    mine = None
     for h in holds:
         if h["protocol"] != "Morpho" or not h["sup"] or not h["bor"]:
             continue
-        q = ('{markets(first:50,where:{chainId_in:[1],search:"%s"}){items{marketId lltv collateralAsset{symbol} loanAsset{symbol} '
-             'state{borrowApy supplyApy utilization liquidityAssetsUsd supplyAssetsUsd borrowAssetsUsd}}}}' % h["sup"])
-        try:
-            items = http("https://api.morpho.org/graphql", {"query": q})["data"]["markets"]["items"]
-        except Exception as e:  # noqa: BLE001
-            print("morpho fetch failed:", e, file=sys.stderr)
-            continue
-        c = [i for i in items if i["collateralAsset"] and i["loanAsset"]
+        if mine is None:
+            mine = _morpho_wallet_markets()
+        c = [i for i in mine if i["collateralAsset"] and i["loanAsset"]
              and i["collateralAsset"]["symbol"] == h["sup"] and i["loanAsset"]["symbol"] == h["bor"]]
+        if not c:   # fall back to a search by collateral symbol (largest market of that pair)
+            q = ('{markets(first:50,where:{chainId_in:[1],search:"%s"}){items{marketId lltv collateralAsset{symbol} loanAsset{symbol} '
+                 'state{borrowApy supplyApy utilization liquidityAssetsUsd supplyAssetsUsd borrowAssetsUsd}}}}' % h["sup"])
+            try:
+                items = http("https://api.morpho.org/graphql", {"query": q})["data"]["markets"]["items"]
+            except Exception as e:  # noqa: BLE001
+                print("morpho fetch failed:", e, file=sys.stderr)
+                continue
+            c = [i for i in items if i["collateralAsset"] and i["loanAsset"]
+                 and i["collateralAsset"]["symbol"] == h["sup"] and i["loanAsset"]["symbol"] == h["bor"]]
         if not c:
             continue
         m = max(c, key=lambda i: f(i["state"].get("borrowAssetsUsd"), 0))
-        s = m["state"]
+        s_ = m["state"]
         obs[h["id"]] = {
-            "market": m["marketId"][:10], "borrow_apy": f(s["borrowApy"]), "supply_apy": f(s["supplyApy"]),
-            "utilization": f(s["utilization"]), "liquidity_usd": f(s["liquidityAssetsUsd"]),
-            "market_supply_usd": f(s["supplyAssetsUsd"]), "market_debt_usd": f(s["borrowAssetsUsd"]),
+            "market": m["marketId"][:10], "borrow_apy": f(s_["borrowApy"]), "supply_apy": f(s_["supplyApy"]),
+            "utilization": f(s_["utilization"]), "liquidity_usd": f(s_["liquidityAssetsUsd"]),
+            "market_supply_usd": f(s_["supplyAssetsUsd"]), "market_debt_usd": f(s_["borrowAssetsUsd"]),
             "liq_threshold": f(m["lltv"], 0) / 1e18,
         }
     return obs
+
+
+def fetch_aave_v4(holds):
+    """Aave V4: the wallet's own borrows and supplies straight from Aave's API (exact reserves and rates)."""
+    obs = {}
+    v4 = [h for h in holds if h["protocol"] == "Aave V4"]
+    if not v4:
+        return obs
+    W_ = "0xe16be042f9433779909a972669be3a2003956348"
+    q = ('{b:userBorrows(request:{query:{userChains:{user:"%s",chainIds:[1]}},orderBy:{amount:DESC},includeZeroBalances:false}){reserve{asset{underlying{info{symbol}}} summary{borrowApy{value}}} debt{amount{value}}} '
+         's:userSupplies(request:{query:{userChains:{user:"%s",chainIds:[1]}},orderBy:{amount:DESC},includeZeroBalances:false}){reserve{asset{underlying{info{symbol}}} summary{supplyApy{value} underlyingApy{value}}} balance{amount{value}}}}' % (W_, W_))
+    try:
+        d = http("https://api.aave.com/graphql", {"query": q})["data"]
+    except Exception as e:  # noqa: BLE001
+        print("aave v4 fetch failed:", str(e)[:80], file=sys.stderr)
+        return obs
+    pool = [(x["reserve"]["asset"]["underlying"]["info"]["symbol"], f(x["debt"]["amount"]["value"], 0), f(x["reserve"]["summary"]["borrowApy"]["value"], 0)) for x in d.get("b") or []]
+    sup = {x["reserve"]["asset"]["underlying"]["info"]["symbol"]: x for x in d.get("s") or []}
+    for h in v4:
+        parts = []
+        for sym, amt in (h.get("bors") or []):
+            c = [x for x in pool if x[0] == sym]
+            if c:
+                m = min(c, key=lambda x: abs(x[1] - amt))
+                pool.remove(m)
+                parts.append((amt, m[2], sym))
+        if not parts:
+            continue
+        o = {"market": "Aave V4", "borrow_apy": sum(a * r for a, r, _ in parts) / sum(a for a, _, _ in parts),
+             "borrow_mix": ", ".join("%s %.2f%%" % (sy, r * 100) for _, r, sy in parts)}
+        sx = sup.get(h["sup"])
+        if sx:
+            o["supply_apy"] = f(sx["reserve"]["summary"]["supplyApy"]["value"], 0)
+            o["underlying_apy"] = f(sx["reserve"]["summary"]["underlyingApy"]["value"], 0)
+        obs[h["id"]] = o
+    return obs
+
+
+def fetch_pendle_implied():
+    """{"PT-reUSD-20MAY2027": implied APY in %} for every active Pendle market on Ethereum: the fixed yield a PT earns to maturity."""
+    out = {}
+    try:
+        for m_ in http("https://api-v2.pendle.finance/core/v1/1/markets/active", timeout=60).get("markets", []):
+            ex = datetime.fromisoformat(m_["expiry"].replace("Z", "+00:00"))
+            sym = "PT-%s-%s" % (m_["name"], ex.strftime("%d%b%Y").upper())
+            if (m_.get("details") or {}).get("impliedApy") is not None:
+                out[sym] = m_["details"]["impliedApy"] * 100
+    except Exception as e:  # noqa: BLE001
+        print("pendle implied failed:", str(e)[:80], file=sys.stderr)
+    return out
+
+
+def fetch_loopscale(holds):
+    """Loopscale: the loan's own APY, loan-to-value limits and end time from its API."""
+    obs = {}
+    hs = [h for h in holds if h["protocol"] == "Loopscale"]
+    if not hs:
+        return obs
+    try:
+        r = http("https://tars.loopscale.com/v1/markets/loans/info", {"borrowers": ["36RwE5mMFqZhkMrC445AYXSQpj8xDtRLC3QfnNx18e1F"], "page": 0, "pageSize": 20})
+    except Exception as e:  # noqa: BLE001
+        print("loopscale fetch failed:", str(e)[:80], file=sys.stderr)
+        return obs
+    loans = [x for x in r.get("items", []) if not (x.get("loan") or {}).get("closed") and x.get("ledgers")]
+    for h in hs:
+        amt = dict(h.get("bors") or []).get(h["bor"]) or 0
+        best = None
+        for x in loans:
+            led = x["ledgers"][0]
+            due = f(led.get("principalDue"), 0) / 1e6
+            if best is None or abs(due - amt) < abs(best[0] - amt):
+                best = (due, led, x)
+        if not best:
+            continue
+        led = best[1]
+        obs[h["id"]] = {"market": "loan " + best[2]["loan"]["address"][:8], "borrow_apy": f(led.get("apy"), 0) / 1e6,
+                        "max_ltv": f((led.get("ltvRatios") or [0])[0], 0) / 1e6, "liq_threshold": f((led.get("lqtRatios") or [0])[0], 0) / 1e6,
+                        "loan_end": led.get("endTime")}
+    return obs
+
+
+WALLET = "0xe16be042f9433779909a972669be3a2003956348"
+CURVE_POS = {}   # {position id: Curve's own health / band numbers}
 
 
 def fetch_curve(holds):
@@ -241,6 +427,15 @@ def fetch_curve(holds):
             "utilization": (td / ta) if ta else None, "liquidity_usd": max(ta - td, 0),
             "market_supply_usd": ta, "market_debt_usd": td,
         }
+        try:
+            u = http(f"https://prices.curve.finance/v1/lending/users/ethereum/{WALLET}/{m['controller']}/stats")
+            if u.get("health_full") is not None:
+                op, top = f(u.get("oracle_price")), f(u.get("price_high"))
+                CURVE_POS[h["id"]] = {"health_pct": f(u["health_full"]), "oracle": op, "band_top": top, "band_low": f(u.get("price_low")),
+                                      "dist_pct": (op / top - 1) * 100 if op and top else None, "soft_liq": bool(u.get("soft_liquidation")),
+                                      "collateral": f(u.get("collateral")), "debt": f(u.get("debt"))}
+        except Exception as e:  # noqa: BLE001
+            print("curve user stats failed:", e, file=sys.stderr)
     return obs
 
 
@@ -380,11 +575,15 @@ def _norm_pos(p):
     bor = sorted(p.get("borrowed") or [], key=lambda t: -t["usd"])
     if p["protocol"] == "Euler" and p["chain"] == "Monad" and sup and sup[0]["token"] == "USDC":
         sup[0] = dict(sup[0], token="yzPrime")
-    pid = f'{p["protocol"]}|{p["chain"]}|{(sup[0]["token"] if sup else "-")}|{(bor[0]["token"] if bor else "-")}'.replace(" ", "")
+    pid = pos_id(p, sup, bor)
     ca = sup[0]["amount"] if sup else 0.0
     cp = (sup[0]["usd"] / ca) if sup and ca else 0.0
     da = bor[0]["amount"] if bor else 0.0
     dp = (bor[0]["usd"] / da) if bor and da else 0.0
+    if len(bor) > 1 and all(t["token"] in STABLE_DEBT for t in bor):
+        # several stablecoin debts in one position (e.g. USDT0 + GHO): count all of them, not just the largest
+        da = sum(t["amount"] for t in bor)
+        dp = (sum(t["usd"] for t in bor) / da) if da else 0.0
     return pid, ca, cp, da, dp
 
 
@@ -396,7 +595,8 @@ def reported_at(t):
     if not REPORTED:
         return None
     best = min(REPORTED, key=lambda r: abs((r[0] - t).total_seconds()))
-    return best[1] if abs((best[0] - t).total_seconds()) <= 5400 else None
+    tol = 5400 if abs((NOW - t).total_seconds()) < 36 * 3600 else 8 * 3600     # snapshots have gaps when the Mac sleeps
+    return best[1] if abs((best[0] - t).total_seconds()) <= tol else None
 
 
 def load_hist(days=8):
@@ -418,7 +618,7 @@ def load_hist(days=8):
         m = {}
         if d.get("reportedTotal"):
             REPORTED.append((t, d["reportedTotal"]))
-        for x in d.get("positions", []):
+        for x in _with_wallet(d):
             if x.get("protocol") == "Merkl" or (x.get("net") or 0) < 1000:
                 continue
             pid, ca, cp, da, dp = _norm_pos(x)
@@ -543,6 +743,13 @@ def evaluate(holds, obs, coins, readings, series):
         o = obs.get(h["id"], {})
         name = f'{h["protocol"]} {h["chain"]} {h["sup"]}/{h["bor"] or "-"}'
         hf = h.get("health")
+        cp = CURVE_POS.get(h["id"])
+        if cp:
+            hf = None   # Rabby's figure is not Curve's; use the band distance instead
+            if cp["soft_liq"]:
+                add("critical", h["id"] + ":hf", f"{name}: IN SOFT LIQUIDATION (Curve)")
+            elif cp["dist_pct"] is not None and cp["dist_pct"] < 1.0:
+                add("warn", h["id"] + ":hf", f"{name}: {cp['dist_pct']:.2f}% from the top of the liquidation band (Curve)")
         if hf and hf < HF_CRIT:
             add("critical", h["id"] + ":hf", f"{name}: health {hf:.3f} (< {HF_CRIT})")
         elif hf and hf < HF_WARN:
@@ -890,7 +1097,7 @@ tr:last-child td{border-bottom:0}th:first-child,td:first-child{text-align:left;p
 .alerts li.crit{border-left:3px solid var(--dn)}.alerts li.warn{border-left:3px solid var(--warn)}.alerts li.ok{border-left:3px solid var(--up)}
 .note{color:var(--mut);font-size:12px;margin:8px 2px}
 """
-PAGES = [("monitor.html", "Dashboard"), ("details.html", "Details"), ("value.html", "Value over time"), ("returns.html", "Returns"), ("collateral.html", "Collateral"), ("snapshots.html", "Snapshots"), ("markets.html", "Markets"), ("reconcile.html", "Reconcile"), ("alerts.html", "Alerts")]
+PAGES = [("monitor.html", "Dashboard"), ("ledger.html", "Ledger"), ("details.html", "Details"), ("value.html", "Value over time"), ("returns.html", "Returns"), ("collateral.html", "Collateral"), ("snapshots.html", "Snapshots"), ("markets.html", "Markets"), ("reconcile.html", "Reconcile"), ("alerts.html", "Alerts")]
 
 
 def _page(fname, title, body, snap_ts, age_h):
@@ -957,7 +1164,14 @@ def write_pages(holds, obs, coins, readings, alerts, snap_ts, hist, series, dual
         return sum(pres) if pres else None
     tot_now = sum(h["net"] or 0 for h in holds)
     tot_series = [(t, sum(m[i]["net"] for i in ids if i in m)) for t, m in hist if any(i in m for i in ids)]
-    d = lambda hrs: (tot_now / tot_at(hrs) - 1) if tot_at(hrs) else None
+    def d(hrs):
+        # change in the reported grand total (Rabby EVM incl. idle wallet tokens + Solana), so money parked in the
+        # wallet or mid-transfer between positions is not shown as a gain or a loss
+        t0 = hist[-1][0] if hist else NOW
+        a_, b_ = reported_at(t0), reported_at(t0 - timedelta(hours=hrs))
+        if a_ and b_:
+            return a_ / b_ - 1
+        return None
     wsum = sum((h["net"] or 0) for h in holds if Y[h["id"]]["roe_now"] is not None)
     w_roe = (sum((h["net"] or 0) * Y[h["id"]]["roe_now"] for h in holds if Y[h["id"]]["roe_now"] is not None) / wsum) if wsum else None
     ncrit = sum(1 for a in alerts if a["sev"] == "critical")
@@ -1103,6 +1317,23 @@ YZ_PROTO = {"Aave V3": "aave_v3", "Morpho": "morpho", "Fluid": "fluid", "Euler":
             "Curve LlamaLend": "llamalend", "Kamino": "kamino"}
 
 
+MATCH_ISSUES = []   # [(position id, message)] filled while matching data sources to our exact pools
+
+
+def _our_market(c, h):
+    """The market that is our pool (by controller / vault / market id), never just the biggest with the same tokens.
+    Only if our pool id is unknown and there is a single candidate do we fall back to it."""
+    pid = (h.get("poolId") or "").lower()
+    if pid:
+        for m in c:
+            pd = m.get("protocol_data") or {}
+            keys = {str(m.get("id") or "").lower()} | {str(pd.get(k) or "").lower() for k in ("controller", "vault", "llamma", "market_id", "vault_address")}
+            if pid in keys:
+                return m
+        return None if len(c) > 1 else c[0]
+    return c[0] if len(c) == 1 else max(c, key=lambda x: x.get("total_borrow_usd") or 0)
+
+
 def fetch_yieldz(holds):
     """Per position: yieldz borrow/supply APY, collateral intrinsic APY (+rewards) and the issuer exchange rate (NAV)."""
     out = {}
@@ -1149,7 +1380,11 @@ def fetch_yieldz(holds):
                  and (m.get("collateral_asset") or {}).get("symbol") == h["sup"] and (m.get("loan_asset") or {}).get("symbol") == h["bor"]]
             if not c:
                 continue
-            m = max(c, key=lambda x: x.get("total_borrow_usd") or 0)
+            m = _our_market(c, h)
+            if m is None:
+                MATCH_ISSUES.append((h["id"], "yieldz has %d %s/%s markets on %s but none is our pool %s; borrow rate not taken from yieldz" % (
+                    len(c), h["sup"], h["bor"], ch, (h.get("poolId") or "?")[:10])))
+                continue
             o["borrow_apy"] = m["borrow_apy"] / 100.0
             o["borrow_reward"] = sum((r_.get("borrow_apr") or 0.0) for r_ in (m.get("rewards") or []))
             o["market_supply_apy"] = m["supply_apy"] / 100.0
@@ -1339,6 +1574,73 @@ ONCHAIN_NAV = {  # symbol -> (rpc, price feed). Midas token NAVs are published o
 }
 
 
+VAULT_NAV = {  # ERC-4626 vaults whose real redemption rate is on-chain; Rabby's mark for these is rounded/stale
+    "syrupUSDT": "0x356B8d89c1e1239Cbbb9dE4815c39A1474d5BA7D",
+    "syrupUSDC": "0x80ac24aA929eaF5013f6436cdA2a7ba190f5Cc0b",
+}
+ARCHIVE_RPC = "https://eth.drpc.org"
+ARCHIVE_RPCS = ["https://eth.drpc.org", "https://rpc.mevblocker.io", "https://eth-mainnet.public.blastapi.io"]   # all serve historical state; rotate on rate limits
+_ARCH_I = [0]
+
+
+def archive_call(to, data, blk, tries=6):
+    """eth_call at a past block, rotating across archive nodes and backing off when one rate-limits."""
+    last = None
+    for k in range(tries):
+        rpc = ARCHIVE_RPCS[(_ARCH_I[0] + k) % len(ARCHIVE_RPCS)]
+        try:
+            r = http(rpc, {"jsonrpc": "2.0", "id": 1, "method": "eth_call", "params": [{"to": to, "data": data}, hex(blk)]}, timeout=40)
+            if r.get("result") and r["result"] != "0x":
+                _ARCH_I[0] = (_ARCH_I[0] + k) % len(ARCHIVE_RPCS)
+                return int(r["result"], 16)
+            last = str(r.get("error"))[:60]
+        except Exception as e:  # noqa: BLE001
+            last = str(e)[:60]
+        time.sleep(1.0 + k)
+    raise RuntimeError("archive call failed: %s" % last)
+
+
+def vault_nav_series(sym, days=16):
+    """[(unix_ts, usd per token)] = vault.convertToAssets(1 share) sampled every 12h, cached on disk (only new points are fetched)."""
+    addr = VAULT_NAV[sym]
+    cdir = MON / "cache"
+    cdir.mkdir(parents=True, exist_ok=True)
+    cp = cdir / ("vnav_%s.json" % sym)
+    cache = {}
+    try:
+        cache = {int(k): v for k, v in json.load(open(cp)).items()}
+    except Exception:  # noqa: BLE001
+        pass
+    dec = 6
+    now = int(NOW.timestamp())
+    want = [now - h * 3600 for h in range(0, days * 24 + 1, 24)]   # daily points keep us under the free RPC rate limits
+    new = 0
+    for ts in want:
+        key = (ts // 86400) * 86400
+        if key in cache and ts != now:
+            continue
+        time.sleep(1.5)
+        try:
+            if ts == now:
+                v = int(_eth_call(ETH_RPC, addr, "07a2d13a" + hex(10 ** dec)[2:].rjust(64, "0")), 16) / 10 ** dec
+                cache[key] = v
+            else:
+                blk = http("https://coins.llama.fi/block/ethereum/%d" % ts, timeout=20)["height"]
+                r = http(ARCHIVE_RPC, {"jsonrpc": "2.0", "id": 1, "method": "eth_call",
+                                       "params": [{"to": addr, "data": "0x07a2d13a" + hex(10 ** dec)[2:].rjust(64, "0")}, hex(blk)]}, timeout=40)
+                if r.get("result"):
+                    cache[key] = int(r["result"], 16) / 10 ** dec
+            new += 1
+        except Exception as e:  # noqa: BLE001
+            print("vault nav", sym, ts, str(e)[:60], file=sys.stderr)
+            if new == 0 and ts != now:
+                break
+        if new >= 40:
+            break
+    json.dump({str(k): v for k, v in cache.items()}, open(cp, "w"))
+    return sorted((float(k), v) for k, v in cache.items())
+
+
 def _eth_call(rpc, to, data):
     body = {"jsonrpc": "2.0", "id": 1, "method": "eth_call", "params": [{"to": to, "data": "0x" + data}, "latest"]}
     return http(rpc, body, timeout=40).get("result")
@@ -1399,6 +1701,12 @@ def fetch_nav_now(holds, yz):
             out["sfrxUSD"] = int(_eth_call(ETH_RPC, "0xcf62F905562626CfcDD2261162a51fd02Fc9c5b6", "07a2d13a" + one), 16) / 1e18
         except Exception as e:  # noqa: BLE001
             print("nav sfrxUSD failed", e, file=sys.stderr)
+    for _vs in VAULT_NAV:
+        if _vs in syms:
+            try:
+                out[_vs] = int(_eth_call(ETH_RPC, VAULT_NAV[_vs], "07a2d13a" + hex(10 ** 6)[2:].rjust(64, "0")), 16) / 1e6
+            except Exception as e:  # noqa: BLE001
+                print("nav", _vs, "failed", e, file=sys.stderr)
     # yzPrime: Rabby's "amount" for the Euler collateral is already USD (223,773), matching Euler's page ($223.67K for
     # 215.67K yzPrime at 1.0371 vs Yuzu vault rate 1.0379), so its USD value is used as is.
     if "mGLOBAL" in syms:   # Aave Horizon oracle (Midas NAV feed)
@@ -1439,18 +1747,28 @@ def fetch_nav_now(holds, yz):
 CHAIN_RPC = {"Ethereum": ETH_RPC, "Monad": MONAD_RPC, "Plasma": "https://rpc.plasma.to", "Mantle": "https://rpc.mantle.xyz"}
 
 
-def fetch_aum(holds, yz, nav_now, coins):
-    """{symbol: {"supply": tokens, "usd": AUM}} from each token's own contract. Shrinking supply = redemptions/withdrawals."""
+SOL_MINTS = {"ONyc": None, "PRIME": "3b8X44fLF9ooXaUm3hhSgjpmVs6rZZ3pPoGnGahc3Uu7"}
+
+
+def fetch_aum(holds, yz, nav_now, coins, obs=None):
+    """{symbol: {"supply": tokens, "usd": size}} from each token's own contract. Shrinking supply = redemptions/withdrawals.
+    The price is NAV, else CoinGecko, else the mark of our own position, so a size is never silently 0."""
     out = {}
+    obs = obs or {}
+    dec = None
     for h in holds:
+        dec = None
         sym, z = h["sup"], yz.get(h["id"]) or {}
-        if not sym or sym in out or sym.startswith("PT-"):
+        if not sym or sym in out or sym.startswith("PT-") or h["protocol"] == "Wallet":
             continue
-        addr, rpc = z.get("supply_addr"), CHAIN_RPC.get(h["chain"])
+        addr = z.get("supply_addr") or (obs.get(h["id"]) or {}).get("sup_addr")
+        rpc = CHAIN_RPC.get(h["chain"])
         try:
-            if h["chain"] == "Solana" and sym == "ONyc":
-                ks = http("https://api.kamino.finance/kamino-market/47tfyEG9SsdEnUm9cw5kY9BXngQGqu3LBoop9j5uTAv8/reserves/metrics?env=mainnet-beta")
-                mint = next(x["liquidityTokenMint"] for x in ks if x["liquidityToken"] == "ONyc")
+            if h["chain"] == "Solana" and sym in SOL_MINTS:
+                mint = SOL_MINTS[sym]
+                if mint is None:
+                    ks = http("https://api.kamino.finance/kamino-market/47tfyEG9SsdEnUm9cw5kY9BXngQGqu3LBoop9j5uTAv8/reserves/metrics?env=mainnet-beta")
+                    mint = next(x["liquidityTokenMint"] for x in ks if x["liquidityToken"] == sym)
                 r = http("https://api.mainnet-beta.solana.com", {"jsonrpc": "2.0", "id": 1, "method": "getTokenSupply", "params": [mint]})
                 supply = float(r["result"]["value"]["uiAmountString"])
             elif addr and rpc:
@@ -1461,10 +1779,11 @@ def fetch_aum(holds, yz, nav_now, coins):
         except Exception as e:  # noqa: BLE001
             print("aum", sym, "failed:", str(e)[:80], file=sys.stderr)
             continue
-        px = nav_now.get(sym) or (((yz.get(h["id"]) or {}).get("exchange_rate")) if sym in ONCHAIN_NAV else None) or ((coins.get(sym) or {}).get("price")) or ((h.get("sup_usd") or 0) / (1 if not h.get("sup_usd") else 1) and None)
-        if px is None and h.get("sup_usd"):
-            px = None
-        out[sym] = {"supply": supply, "px": px, "usd": (supply * px) if px else None}
+        px = nav_now.get(sym) or (((yz.get(h["id"]) or {}).get("exchange_rate")) if sym in ONCHAIN_NAV else None) or ((coins.get(sym) or {}).get("price"))
+        if not px and h.get("sup_usd") and h.get("sup_amt"):
+            px = h["sup_usd"] / h["sup_amt"]          # the mark of our own position
+        out[sym] = {"supply": supply, "px": px, "usd": (supply * px) if px else None,
+                    "addr": addr if (addr and h["chain"] == "Ethereum") else None, "dec": dec if (addr and rpc) else None}
         time.sleep(0.3)
     return out
 
@@ -1504,6 +1823,190 @@ def divergence_alerts(holds_nav, div):
         elif abs(gap) > DIV_WARN:
             al.append({"sev": "warn", "key": "div:" + g["id"], "msg": f"{nm}: Rabby vs NAV gap {gap:+.2%}"})
     return al
+
+
+# ================================================================= size watch: how big is each token, from several sources, over several horizons
+# Protocol-wide TVL (DefiLlama) covers every product of the issuer, so it is labelled as such and is NOT the token's own size.
+LLAMA_SLUG = {"reUSD": "re", "reUSDe": "re", "sreUSD": "re", "syrupUSDC": "maple", "syrupUSDT": "maple", "syrupUSDG": "maple",
+              "sUSDe": "ethena-usde", "sfrxUSD": "frax-usd", "yzPrime": "yuzu-money"}
+SIZE_THR = {1: (-0.05, -0.10), 3: (-0.08, -0.15), 7: (-0.10, -0.20), 14: (-0.15, -0.30), 30: (-0.25, -0.40)}   # (warn, crit) change
+SIZE_SKIP = {"USDC", "USDT", "USDT0", "GHO", "cash", "USDai", "-", "None"}
+SIZE_MIN_USD = 2e6
+SIZE = {}
+
+
+def supply_hist(sym, addr, dec, new_cap=14):
+    """[(unix_day, total supply)] for the last 30 days from an archive node, cached on disk. Blocks are estimated at 12 s,
+    which is close enough for daily points. The horizons that drive alerts (1, 3, 7, 14, 30 days) are filled first."""
+    cdir = MON / "cache"
+    cdir.mkdir(parents=True, exist_ok=True)
+    cp = cdir / ("supply_%s.json" % sym)
+    cache = {}
+    try:
+        cache = {int(k): v for k, v in json.load(open(cp)).items()}
+    except Exception:  # noqa: BLE001
+        pass
+    now = int(NOW.timestamp())
+    new = 0
+    try:
+        latest = int(http(ETH_RPC, {"jsonrpc": "2.0", "id": 1, "method": "eth_blockNumber", "params": []}, timeout=20)["result"], 16)
+        for d_ in (1, 3, 7, 14, 30, 2, 5, 10, 21, 4, 6, 8, 12, 17, 25, 9, 11, 13, 15, 19, 23, 27, 16, 18, 20, 22, 24, 26, 28, 29):
+            key = ((now - d_ * 86400) // 86400) * 86400
+            if key in cache:
+                continue
+            blk = latest - int((now - key) / 12.0)
+            cache[key] = archive_call(addr, "0x18160ddd", blk) / 10 ** dec
+            new += 1
+            time.sleep(0.4)
+            if new >= new_cap:
+                break
+    except Exception as e:  # noqa: BLE001
+        print("supply history", sym, str(e)[:70], file=sys.stderr)
+    if new:
+        json.dump({str(k): v for k, v in cache.items()}, open(cp, "w"))
+    return sorted(cache.items())
+
+
+def size_sym(sym):
+    t = str(sym or "")
+    if t.startswith("PT-"):
+        t = t[3:].split("-")[0]          # PT-reUSD-20MAY2027 -> reUSD
+    return t
+
+
+def fetch_size(holds, aum, readings, coins):
+    """{token: {"src": {source name: usd}, "llama_chg": {days: change}}} for every collateral token we hold."""
+    out = {}
+    syms = sorted({size_sym(h["sup"]) for h in holds if h.get("sup") and h["protocol"] != "Wallet"} - SIZE_SKIP)
+    lp = {}
+    try:
+        lp = {p["slug"]: p for p in http("https://api.llama.fi/protocols", timeout=60)}
+    except Exception as e:  # noqa: BLE001
+        print("llama protocols failed:", str(e)[:80], file=sys.stderr)
+    for sy in syms:
+        src, chg = {}, {}
+        a = (aum or {}).get(sy) or {}
+        if a.get("usd"):
+            src["on-chain supply x price"] = a["usd"]
+        pv = ((readings.get("yield:" + sy) or {}).get("values") or {})
+        if f(pv.get("tvl_usd")):
+            src["issuer page TVL"] = f(pv["tvl_usd"])
+        c = coins.get(sy)
+        if c and c.get("mcap"):
+            src["CoinGecko market cap"] = c["mcap"]
+        slug = LLAMA_SLUG.get(sy)
+        p = lp.get(slug) if slug else None
+        if p and p.get("tvl"):
+            src["DefiLlama %s protocol TVL (all its products)" % slug] = p["tvl"]
+            for d_, k in ((1, "change_1d"), (7, "change_7d"), (30, "change_1m")):
+                if p.get(k) is not None:
+                    chg[d_] = p[k] / 100.0
+        out[sy] = {"src": src, "llama_chg": chg, "supply_now": a.get("supply"), "supply_hist": []}
+        if a.get("addr") and a.get("dec") is not None and a.get("usd"):
+            out[sy]["supply_hist"] = supply_hist(sy, a["addr"], a["dec"])
+    SIZE.clear()
+    SIZE.update(out)
+    return out
+
+
+def _size_prev(series, sym, src, days):
+    r = nearest_before(series, days * 24)
+    if not r:
+        return None
+    if (NOW - datetime.fromisoformat(r["ts"])).total_seconds() > (days * 24 + 36) * 3600:
+        return None
+    return (((r.get("size") or {}).get(sym) or {}).get(src))
+
+
+def size_eval(size, series):
+    """{token: {source: {days: (change, prev_usd, now_usd)}}} using our own history and DefiLlama's own change fields."""
+    res = {}
+    for sy, v in (size or {}).items():
+        for src, cur in v["src"].items():
+            row = {}
+            for d_ in SIZE_THR:
+                if "DefiLlama" in src and d_ in v["llama_chg"]:
+                    ch = v["llama_chg"][d_]
+                    row[d_] = (ch, cur / (1 + ch) if ch > -0.99 else None, cur)
+                    continue
+                if src.startswith("on-chain") and v.get("supply_hist") and v.get("supply_now"):
+                    tgt = NOW.timestamp() - d_ * 86400
+                    c_ = [x for x in v["supply_hist"] if x[0] <= tgt and tgt - x[0] <= 2 * 86400 and x[1] > 0]
+                    if c_:
+                        ch = v["supply_now"] / c_[-1][1] - 1
+                        row[d_] = (ch, cur / (1 + ch) if ch > -0.99 else None, cur)
+                        continue
+                pv = _size_prev(series, sy, src, d_)
+                if pv and pv > 0:
+                    row[d_] = (cur / pv - 1, pv, cur)
+            res.setdefault(sy, {})[src] = row
+    return res
+
+
+def size_alerts(size, series):
+    al = []
+    llama_seen = {}
+    for sy, srcs in size_eval(size, series).items():
+        for src, row in srcs.items():
+            worst = None
+            for d_, (ch, pv, cur) in row.items():
+                if not pv or max(pv, cur) < SIZE_MIN_USD:
+                    continue
+                warn, crit = SIZE_THR[d_]
+                sev = "critical" if ch <= crit else ("warn" if ch <= warn else None)
+                if sev and (worst is None or (sev == "critical", -ch) > (worst[0] == "critical", -worst[1])):
+                    worst = (sev, ch, d_, pv, cur)
+            if worst and "DefiLlama" in src:
+                sev, ch, d_, pv, cur = worst
+                k_ = src
+                if k_ in llama_seen:
+                    llama_seen[k_]["toks"].append(sy)
+                else:
+                    llama_seen[k_] = {"toks": [sy], "ch": ch, "d": d_, "pv": pv, "cur": cur}
+                continue
+            if worst:
+                sev, ch, d_, pv, cur = worst
+                al.append({"sev": sev, "key": "size:%s:%s" % (sy, src[:12]),
+                           "msg": "%s: %s %+.0f%% in %dd ($%.0fM -> $%.0fM)%s" % (sy, src, ch * 100, d_, pv / 1e6, cur / 1e6, " - money leaving" if sev == "critical" else "")})
+    for src, x in llama_seen.items():
+        al.append({"sev": "warn", "key": "size:llama:" + src[10:20],
+                   "msg": "%s (our tokens: %s) %+.0f%% in %dd ($%.0fM -> $%.0fM): protocol-wide context, check the token's own size" % (
+                       src, ", ".join(sorted(x["toks"])), x["ch"] * 100, x["d"], x["pv"] / 1e6, x["cur"] / 1e6)})
+    return al
+
+
+def size_table_html(size, series):
+    e = html.escape
+    ev = size_eval(size, series)
+    money = lambda x: "-" if x is None else ("$%.2fB" % (x / 1e9) if x >= 1e9 else "$%.0fM" % (x / 1e6) if x >= 1e6 else "$%.0fK" % (x / 1e3))
+
+    def best(sy, d_):
+        # the token's own size first (on-chain, then issuer page, then market cap); protocol-wide TVL only as a last resort
+        for pref in ("on-chain", "issuer page", "CoinGecko", "DefiLlama"):
+            for src, row in ev.get(sy, {}).items():
+                if src.startswith(pref) and d_ in row:
+                    return row[d_][0], src
+        return None, None
+    rows = []
+    for sy, v in sorted(size.items(), key=lambda kv: -max(list(kv[1]["src"].values()) or [0])):
+        cells = ""
+        for pref in ("on-chain", "issuer page", "CoinGecko", "DefiLlama"):
+            sv = [(n, x) for n, x in v["src"].items() if n.startswith(pref)]
+            cells += "<td>%s</td>" % (money(sv[0][1]) if sv else "-")
+        chg = ""
+        for d_ in (1, 3, 7, 14, 30):
+            ch, src = best(sy, d_)
+            cls = "" if ch is None else ("dn" if ch <= SIZE_THR[d_][0] else "")
+            chg += '<td class="%s">%s</td>' % (cls, "-" if ch is None else "%+.0f%%" % (ch * 100))
+        flag = [a for a in size_alerts({sy: v}, series) if a["key"].startswith("size:%s:" % sy)]
+        n = len(v["src"])
+        st = ('<span class="dn">%s</span>' % ("LEAVING" if any(a["sev"] == "critical" for a in flag) else "falling")) if flag else \
+            ('<span class="warn">%d source%s only</span>' % (n, "" if n == 1 else "s") if n < 2 else "ok")
+        rows.append("<tr><td><b>%s</b></td>%s%s<td>%s</td></tr>" % (e(sy), cells, chg, st))
+    return ('<h2>Size watch: how big is each token you hold</h2><div class="tblw"><table><tr><th>Token</th><th>On-chain supply x price</th><th>Issuer page TVL</th>'
+            '<th>CoinGecko mcap</th><th>Protocol TVL (DefiLlama, all products)</th><th>1d</th><th>3d</th><th>7d</th><th>14d</th><th>30d</th><th>Status</th></tr>'
+            + "".join(rows) + '</table></div><p class="note">Changes are of the token\'s own size (on-chain first). Flags: 1d -5%/-10%, 3d -8%/-15%, 7d -10%/-20%, 14d -15%/-30%, 30d -25%/-40% (warn/critical). '
+            'DefiLlama\'s figure covers every product of the issuer, so it is shown for context only.</p>')
 
 
 def aum_alerts(aum, series):
@@ -1617,7 +2120,9 @@ def to_nav_basis(holds, hist, yz, stable=None, nav_now=None):
     navs = {}
     for h in holds:
         a = (yz.get(h["id"]) or {}).get("supply_addr")
-        if a and h["sup"] not in navs:
+        if h["sup"] in VAULT_NAV and h["sup"] not in navs:
+            navs[h["sup"]] = vault_nav_series(h["sup"])
+        elif a and h["sup"] not in navs:
             navs[h["sup"]] = nav_series(a, h["sup"])
     basis = {}
     hist2 = []
@@ -1639,11 +2144,17 @@ def to_nav_basis(holds, hist, yz, stable=None, nav_now=None):
             debt_v = x["da"] * dpx
             y["debt"] = debt_v
             y["dpx"] = dpx
-            if sym in nav_now and sym not in ONCHAIN_NAV and x["ca"] and x["cp"] and mark_now.get(sym):
+            if sym in VAULT_NAV and xr and x["ca"]:
+                y["cp"] = xr                                   # real on-chain rate; the gain calculations use this, not Rabby's mark
+                y["net"] = x["ca"] * xr - debt_v
+                y["nav"] = True
+            elif sym in nav_now and sym not in ONCHAIN_NAV and x["ca"] and x["cp"] and mark_now.get(sym):
                 ratio = nav_now[sym] / mark_now[sym]
+                y["cp"] = x["cp"] * ratio
                 y["net"] = x["ca"] * x["cp"] * ratio - debt_v   # source value now, history scaled from Rabby's mark
                 y["nav"] = True
             elif xr and x["ca"] and x["cp"] and (sym in ONCHAIN_NAV or abs(xr / x["cp"] - 1) <= 0.03):
+                y["cp"] = xr                                   # NAV, so realised gains come from NAV not Rabby's mark
                 y["net"] = x["ca"] * xr - debt_v
                 y["nav"] = True
             m2[pid] = y
@@ -1928,11 +2439,24 @@ def _loop_net(h, v, d, readings, Y):
             src = "fund page %.2f + Aave bonus %.2f" % (sup - bonus, bonus)
     elif d.get("yz_sup"):
         sup, src = d["yz_sup"] * 100, "yieldz"
+    elif f(((CTX.get("obs") or {}).get(h["id"]) or {}).get("underlying_apy")):
+        sup, src = f(CTX["obs"][h["id"]]["underlying_apy"]) * 100, "Aave V4 API (token's own yield)"
     elif f(v.get("supply_apy")):
         sup, src = f(v["supply_apy"]), "lending page"
+    if "aave" in h["protocol"].lower() and sup is not None and "Aave bonus" not in src and src != "lending page":
+        bonus = f(v.get("supply_apy")) or 0.0   # whatever branch gave the token's own yield, Aave's supply-row bonus is on top
+        sup += bonus
+        src = "%s + Aave bonus %.2f" % (src, bonus)
     bor = f(v.get("borrow_apy"))
+    api = f(((CTX.get("obs") or {}).get(h["id"]) or {}).get("borrow_apy"))
+    if api is not None and h["protocol"] in NO_INCENTIVE_PROTOCOLS:
+        bor = api * 100   # the protocol's own data for OUR pool; a page reading may be of another pool
+    if api is not None and ((CTX.get("obs") or {}).get(h["id"]) or {}).get("borrow_mix"):
+        bor = api * 100   # several debt tokens: the page row is one token's rate; use the rate blended over what we owe
     if bor is None and d.get("yz_bor") is not None:
         bor = d["yz_bor"] * 100
+    if bor is None and api is not None:
+        bor = api * 100
     col, net = f(v.get("collateral_usd")), f(v.get("net_value_usd"))
     L = (col / net) if col and net else (Y.get(h["id"]) or {}).get("L")
     # the page itself gives the loop return: Euler shows ROE (= its Net APY x leverage)
@@ -1947,6 +2471,8 @@ def _loop_net(h, v, d, readings, Y):
         for r in pr:
             if f((r.get("values") or {}).get("implied_apy")) is not None:
                 sup, src = f(r["values"]["implied_apy"]), "Pendle implied (fixed to maturity)"
+    if sup is None and str(h["sup"]).startswith("PT-") and (CTX.get("pendle") or {}).get(h["sup"]) is not None:
+        sup, src = CTX["pendle"][h["sup"]], "Pendle implied (fixed to maturity)"
     if sup is None or bor is None or not L:
         return None, sup, bor, L, src
     return L * sup - (L - 1) * bor, sup, bor, L, src
@@ -1965,6 +2491,7 @@ def page_table(holds, readings, dual, Y=None):
         def yzp(x):
             return "-" if x is None else "%.2f%%" % (x * 100)
         if v is None:
+            loop_net(h, {}, d, readings, Y)    # still compute the return from the protocol's own API / yieldz / issuer data
             rows.append('<tr><td>%s %s<div class="mut s">%s / %s</div></td><td colspan="6" class="mut">no Grokbot page reading yet (key pos:%s)</td><td>%s</td></tr>' % (
                 html.escape(h["protocol"]), html.escape(h["chain"]), html.escape(str(h["sup"])), html.escape(str(h["bor"] or "-")), slug(h["id"]), yzp(d.get("yz_net"))))
             continue
@@ -2049,6 +2576,70 @@ def euler_carry(hist, pid, net):
     return days, carry, carry / net * (365.0 / days) * 100
 
 
+CTX = {}
+NO_INCENTIVE_PROTOCOLS = ("Curve LlamaLend", "Morpho", "Kamino", "Loopscale", "Aave V4")   # borrow rate from the protocol API is the rate paid (no reward offsets)
+
+
+def data_checks(holds, coins):
+    """Automatic sanity checks run every refresh: is each number coming from OUR pool and the right coin?"""
+    obs, nav = CTX.get("obs") or {}, CTX.get("nav") or {}
+    out = [msg for _pid, msg in MATCH_ISSUES]
+    for h in holds:
+        pid, name = h["id"], "%s %s %s/%s" % (h["protocol"], h["chain"], h["sup"], h["bor"] or "-")
+        if not h.get("bor"):
+            continue
+        st = STATED.get(pid)
+        ours, api = (st[2] if st else None), f((obs.get(pid) or {}).get("borrow_apy"))
+        # a rate ABOVE our pool's own rate cannot be explained by incentives: wrong pool
+        if api is not None and api * 100 < 60 and ours is not None and ours - api * 100 > 0.75:
+            out.append("%s: borrow rate used %.2f%% but the protocol's own data for our pool says %.2f%% (wrong pool?)" % (name, ours, api * 100))
+        pg = f((((CTX.get("readings") or {}).get("pos:" + slug(h["id"]))) or {}).get("values", {}).get("borrow_apy"))
+        if h["protocol"] in NO_INCENTIVE_PROTOCOLS and api is not None and pg is not None and abs(pg - api * 100) > 0.5:
+            out.append("%s: Grokbot's page shows borrow %.2f%% but our pool is at %.2f%%: Grokbot is probably on the old pool's page" % (name, pg, api * 100))
+        if ours is None:
+            out.append("%s: no borrow rate found for this pool" % name)
+        if h["protocol"].startswith("Aave"):   # Aave rows are checked against Aave's own page on every refresh
+            pv = (((CTX.get("readings") or {}).get("pos:" + slug(h["id"]))) or {}).get("values") or {}
+            if not pv:
+                out.append("%s: no Aave page reading from Grokbot, so net value, bonus and borrow rate are unchecked" % name)
+            else:
+                pb, pn, pd = f(pv.get("supply_apy")), f(pv.get("net_value_usd")), f(pv.get("debt_usd"))
+                if pb and (not st or "Aave bonus" not in str(st[4])):
+                    out.append("%s: Aave page shows a %.2f%% supply bonus that is NOT in the yield used" % (name, pb))
+                if pn and h.get("net") and abs(h["net"] / pn - 1) > 0.015:
+                    out.append("%s: net value $%.0f here vs $%.0f on Aave's page" % (name, h["net"], pn))
+                if pd and h.get("bor_usd") and abs(h["bor_usd"] / pd - 1) > 0.02:
+                    out.append("%s: debt $%.0f here vs $%.0f in Grokbot's reading; Grokbot is reading only one of the debt rows" % (name, h["bor_usd"], pd))
+    for sym, c in coins.items():
+        n = nav.get(sym)
+        if c and c.get("price") and n and abs(c["price"] / n - 1) > 0.03:
+            out.append("%s: CoinGecko price $%.4f vs NAV $%.4f (%+.1f%%); wrong coin id, market cap suspect" % (
+                sym, c["price"], n, (c["price"] / n - 1) * 100))
+    for pid_, o_ in sorted(obs.items()):
+        if o_.get("stale_min"):
+            out.append("%s: protocol rate fetch failed, showing the last good reading from %d min ago" % (pid_.replace("|", " "), o_["stale_min"]))
+    for sy, v in sorted(SIZE.items()):
+        n = len(v["src"])
+        if n == 0:
+            out.append("%s: no size or market-cap source at all, so a collapse in it would go unnoticed" % sy)
+        elif n == 1:
+            out.append("%s: size comes from one source only (%s)" % (sy, next(iter(v["src"]))))
+    for h in CTX.get("raw") or []:
+        if h.get("bor") and h["id"] not in STATED:
+            out.append("%s %s %s/%s: in the snapshot but no return computed" % (h["protocol"], h["chain"], h["sup"], h["bor"]))
+    return out
+
+
+def _short_src(src):
+    """Where the collateral yield came from, in a few words."""
+    s = str(src or "")
+    for k, v in (("realised", "14d realised"), ("Aave bonus", "issuer + Aave bonus"), ("issuer page", "issuer page"), ("fund page", "typed from fund page"),
+                 ("yieldz", "yieldz"), ("lending page", "lending page"), ("Pendle", "fixed to maturity"), ("Euler", "Euler page")):
+        if k in s:
+            return v
+    return s[:30]
+
+
 def dashboard_page(holds, hist, readings, coins, tiles, snap_ts, age_h):
     e = html.escape
     rows, counts, earned_tot = [], {"Known": 0, "On track": 0, "Below expected": 0, "Losing": 0, "Too new": 0, "No price": 0}, 0.0
@@ -2067,8 +2658,13 @@ def dashboard_page(holds, hist, readings, coins, tiles, snap_ts, age_h):
             dd, carry, roe = euler_carry(hist, pid, h["net"])
             r = {"span": dd} if carry is not None else None
             euler_note = dd
+        sr = sampled_return(hist, pid, 7) if h["protocol"] != "Euler" else None
+        if sr:
+            roe = sr["roe"]
         if h["protocol"] == "Euler" and carry is None:
             verdict = "No price"
+        elif sr:
+            verdict = "Losing" if roe < 0 else "Below expected" if (ln is not None and roe < ln - 4) else "On track"
         elif r is None:
             # position resized recently, but the token's own return is known: use it with the average borrow rate of the last 14d
             ah = (APYH.get(pid) or {}).get("bor") or []
@@ -2103,25 +2699,35 @@ def dashboard_page(holds, hist, readings, coins, tiles, snap_ts, age_h):
             jump = '<span class="warn"> up +%.1f pts in 7d</span>' % (bnow - b7)
         elif bnow is not None and b24 is not None and bnow - b24 <= -1.0:
             jump = '<span class="up"> fell %.1f pts in 24h</span>' % (b24 - bnow)
+        spread = (st[1] - bnow) if st and st[1] is not None and bnow is not None else None
         hf = h.get("health")
         hc = "dn" if hf and hf < HF_CRIT else "warn" if hf and hf < HF_WARN else ""
+        cp = CURVE_POS.get(pid)
+        if cp:
+            hc = "dn" if cp["soft_liq"] else "warn" if (cp["dist_pct"] or 9) < 1.0 else ""
+            hf = "%.2f%% <div class=\"mut s\">Curve; %s to band</div>" % (cp["health_pct"], "-" if cp["dist_pct"] is None else "%.2f%%" % cp["dist_pct"])
         fp1 = lambda x: "-" if x is None else "%.1f%%" % x
-        rows.append((order[verdict], -(h["net"] or 0), "<tr><td>%s %s<div class=\"mut s\">%s / %s</div></td><td>%s</td><td><b>%s</b>%s</td><td>%s</td><td>%s</td>"
-                     "<td class=\"%s\"><b>%s</b></td><td>%s<div class=\"mut s\">24h ago %s &middot; 7d ago %s</div>%s</td><td class=\"%s\">%s</td></tr>" % (
+        rows.append((order[verdict], -(h["net"] or 0), "<tr><td>%s %s<div class=\"mut s\">%s / %s</div></td><td>%s</td><td><b>%s</b>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td>"
+                     "<td class=\"%s\"><b>%s</b></td><td>%s<div class=\"mut s\">%s</div></td><td>%s<div class=\"mut s\">24h ago %s &middot; 7d ago %s</div>%s</td><td class=\"%s\"><b>%s</b></td><td class=\"%s\">%s</td></tr>" % (
             e(h["protocol"]), e(h["chain"]), e(str(h["sup"])), e(str(h["bor"] or "-")), _usd(h["net"]),
             "-" if carry is None else "{:+,.0f}".format(carry), "" if r is None else '<div class="mut s">%.0f days</div>' % r["span"],
-            fp1(ln), fp1(roe), cls, label, fp1(bnow), fp1(b24), fp1(b7), jump, hc, hf if hf else "-")))
+            ledger_cell(pid, 7), ledger_cell(pid, 30), fp1(ln), fp1(roe) + ('<div class="mut s">%d samples &middot; avg yield %.1f%% &middot; avg borrow %.1f%% &middot; avg L %.1fx%s</div>' % (sr["n"], sr["y"], sr["b"], sr["L"], (" &middot; yield includes %.2f%% Aave bonus" % sr["bonus"]) if sr.get("bonus") else "") if sr else ""), cls, label, fp1(st[1] if st else None), e(_short_src(st[4] if st else "")),
+            fp1(bnow), fp1(b24), fp1(b7), jump, "up" if spread is not None and spread > 0 else "dn" if spread is not None else "mut",
+            "-" if spread is None else "%+.1f" % spread, hc, hf if hf else "-")))
     rows.sort(key=lambda x: (x[0], x[1]))
     summary = ('<div class="tiles"><div class="tile"><div class="k">Making money</div><div class="v up">%d</div></div>'
                '<div class="tile"><div class="k">Below expected</div><div class="v warn">%d</div></div>'
                '<div class="tile"><div class="k">Losing</div><div class="v dn">%d</div></div>'
-               '<div class="tile"><div class="k">Earned, last 14d (carry)</div><div class="v">%s</div></div></div>' % (
-                   counts["On track"] + counts["Known"], counts["Below expected"], counts["Losing"], "{:+,.0f}".format(earned_tot)))
-    pos = ('<h2>Where am I making money?</h2><div class="tblw"><table><tr><th>Position</th><th>Net value</th><th>Earned $ (collateral gain minus interest)</th>'
-           '<th>Expected return (stated APYs)</th><th>Actual return (realised)</th><th>Verdict</th><th>Borrow rate now</th><th>Health</th></tr>'
+               '<div class="tile"><div class="k">Earned, last 14d (carry)</div><div class="v">%s</div></div>'
+               '<div class="tile"><div class="k">Earned 7d (real $, moves excluded)</div><div class="v %s">%s</div></div>'
+               '<div class="tile"><div class="k">Earned 30d (real $)</div><div class="v %s">%s</div></div>'
+               '<div class="tile"><div class="k">Money moved in/out, 7d</div><div class="v">%s</div></div></div>' % (
+                   counts["On track"] + counts["Known"], counts["Below expected"], counts["Losing"], "{:+,.0f}".format(earned_tot),
+                   *_ledger_tiles()))
+    pos = ('<h2>Where am I making money?</h2><div class="tblw"><table><tr><th>Position</th><th>Net value</th><th>Earned $ (collateral gain minus interest)</th><th>Earned 7d (real $)</th><th>Earned 30d (real $)</th>'
+           '<th>Expected return (stated APYs)</th><th>Actual return (7d, averaged samples)</th><th>Verdict</th><th>Collateral yield now</th><th>Borrow rate now</th><th>Spread</th><th>Health</th></tr>'
            + "".join(r[2] for r in rows) + '</table></div>'
-           '<p class="note">Expected = L x collateral yield - (L-1) x borrow rate from today\'s pages. Actual = what our own tokens really earned over the last 14 days (7 if the position is newer; fund prices move in lumps, so shorter windows mislead), '
-           'valued at NAV, annualised on your equity. Below expected = more than 4 points short. A borrow rate flags when it rises 1 point in 24h or 2 points in 7d.</p>')
+           '<p class="note">Expected = L x collateral yield - (L-1) x borrow rate from today\'s pages. Actual = the average over the last 7 days of L x collateral yield - (L-1) x borrow rate, sampled every 3 hours (our own samples of the borrow rate for our pool, yieldz history of the token yield, our leverage at that time). No price marks. "Earned $" is the realised collateral gain minus interest at NAV. Below expected = more than 4 points short. A borrow rate flags when it rises 1 point in 24h or 2 points in 7d.</p>')
 
     def money(x):
         return "-" if x is None else ("$%.2fB" % (x / 1e9) if x >= 1e9 else "$%.0fM" % (x / 1e6) if x >= 1e6 else "$%.0fK" % (x / 1e3))
@@ -2150,7 +2756,11 @@ def dashboard_page(holds, hist, readings, coins, tiles, snap_ts, age_h):
     crow.sort(key=lambda x: -x[0])
     mc = ('<h2>Collateral coins: market cap</h2><div class="tblw"><table><tr><th>Coin</th><th>Price</th><th>Market cap / AUM</th><th>24h</th><th>7d</th><th>Source</th></tr>'
           + "".join(r[1] for r in crow) + '</table></div><p class="note">A coin whose market cap falls 3% or more in a day is flagged (usually a sign to leave). Full history is on the Collateral tab.</p>')
-    body = tiles + summary + pos + mc + '<p class="note">More detail (all APYs, Rabby vs NAV, history): see Details, Reconcile, Value over time.</p>'
+    dc = data_checks(holds, coins)
+    chk = ('<h2>Data checks</h2><ul class="alerts">' + ("".join('<li class="warn">%s</li>' % e(m) for m in dc) if dc else
+           '<li class="ok">All numbers matched to our own pools and the right coins.</li>') + '</ul>'
+           '<p class="note">Run on every refresh: each rate must come from our exact pool, each coin price must agree with its NAV, every borrow position must have a computed return.</p>')
+    body = tiles + summary + chk + pos + size_table_html(SIZE, CTX.get("series") or []) + mc + '<p class="note">More detail (all APYs, Rabby vs NAV, history): see Details, Reconcile, Value over time.</p>'
     (ROOT / "docs" / "monitor.html").write_text(_page("monitor.html", "Dashboard", body, snap_ts, age_h))
 
 
@@ -2186,6 +2796,83 @@ def reconcile_rows(hist, pid, days):
             "roe_real": (d_net / st["net"]) * ann * 100, "roe_ex": ((col_gain - interest) / st["net"]) * ann * 100}
 
 
+def sampled_return(hist, pid, days=7, step_h=3):
+    """The measured way: every step_h hours in the window take the borrow rate (our own samples of the protocol's rate for our pool,
+    else yieldz's history), the collateral token's yield (yieldz history) and our leverage then; the loop return at that moment is
+    L*yield - (L-1)*borrow. Average over the window. No price marks involved. Returns {"roe","n","L","y","b"} or None."""
+    ah = APYH.get(pid) or {}
+    bor = list(ah.get("bor") or [])
+    for r_ in CTX.get("series") or []:
+        v = ((r_.get("obs") or {}).get(pid) or {}).get("borrow_apy")
+        if v is not None:
+            try:
+                bor.append((datetime.fromisoformat(r_["ts"]).timestamp(), v))
+            except Exception:  # noqa: BLE001
+                pass
+    bor = sorted(set(bor))
+    sup = sorted(set(ah.get("sup") or []))
+    st = STATED.get(pid)
+    if not hist or not (bor or (st and st[2] is not None)):
+        return None
+    t1 = hist[-1][0]
+    bonus = 0.0
+    if pid.startswith("Aave"):   # what Aave's page shows on the supply row today (Grokbot); applied to the whole window
+        bonus = f((((CTX.get("readings") or {}).get("pos:" + slug(pid)) or {}).get("values") or {}).get("supply_apy")) or 0.0
+    tot, n, Ls, ys, bs = 0.0, 0, [], [], []
+    for k in range(days * 24 // step_h + 1):
+        t = t1 - timedelta(hours=k * step_h)
+        snap = _at(hist, t, tol_h=6)
+        x = snap[1].get(pid) if snap else None
+        if not x or not x.get("net") or x["net"] <= 0 or not x.get("da"):
+            continue
+        L = (x["net"] + x["da"] * x["dp"]) / x["net"]
+        b = _interp(bor, t.timestamp()) if bor else None
+        y = _interp(sup, t.timestamp()) if sup else None
+        b = b * 100 if b is not None else (st[2] if st else None)
+        y = (y * 100 + bonus) if y is not None else (st[1] if st else None)   # st[1] already includes the bonus
+        if b is None or y is None:
+            continue
+        tot += L * y - (L - 1) * b
+        n += 1
+        Ls.append(L); ys.append(y); bs.append(b)
+    if n < 6:
+        return None
+    return {"roe": tot / n, "n": n, "L": sum(Ls) / n, "y": sum(ys) / n, "b": sum(bs) / n, "bonus": bonus}
+
+
+def window_return(hist, pid, days, min_span):
+    """Realised carry over a trailing window at NAV prices: (collateral tokens x change in NAV - interest) / equity, annualised.
+    A resize inside the window restarts it at the resize (flagged). None if the window is shorter than min_span days."""
+    pts = [(t, m[pid]) for t, m in hist if pid in m and m[pid].get("ca") and m[pid].get("cp")]
+    if len(pts) < 2:
+        return None
+    end_t, end = pts[-1]
+    start_i = 0
+    for i in range(len(pts) - 1, 0, -1):
+        a, b = pts[i - 1][1], pts[i][1]
+        if abs(b["ca"] / a["ca"] - 1) > 0.003 or (a["da"] and abs(b["da"] / a["da"] - 1) > 0.004):
+            start_i = i
+            break
+    want = end_t - timedelta(days=days)
+    cand = [i for i, (t, _) in enumerate(pts) if t <= want and i >= start_i]
+    i0 = cand[-1] if cand else start_i
+    t0, st = pts[i0]
+    span = (end_t - t0).total_seconds() / 86400.0
+    if span < min_span or not st["da"] or not st["dp"] or not st["net"]:
+        return None
+    carry = st["ca"] * (end["cp"] - st["cp"]) - (end["da"] - st["da"]) * st["dp"]
+    return {"roe": carry / st["net"] * (365.0 / span) * 100, "span": span, "resized": not cand, "carry": carry}
+
+
+def _wcell(w, days):
+    if not w:
+        return '<td class="mut">-</td>'
+    cls = "up" if w["roe"] > 0 else "dn"
+    note = ("since resize, %.1fd" % w["span"]) if w["resized"] else ("%dd" % days if days > 1 else "24h")
+    return '<td class="%s"><b>%.1f%%</b><div class="mut s">%s &middot; %s$%s</div></td>' % (
+        cls, w["roe"], note, "+" if w["carry"] >= 0 else "-", "{:,.0f}".format(abs(w["carry"])))
+
+
 def reconcile_page(holds, hist, snap_ts, age_h):
     rows = []
     for h in holds:
@@ -2217,12 +2904,349 @@ def reconcile_page(holds, hist, snap_ts, age_h):
     (ROOT / "docs" / "reconcile.html").write_text(_page("reconcile.html", "Reconcile", body, snap_ts, age_h))
 
 
+# ================================================================= Grokbot job list, regenerated from the current positions
+GROK_AAVE = {"Ethereum": "proto_horizon_v3", "Mantle": "proto_mantle_v3", "Monad": "proto_monad_v3", "Plasma": "proto_plasma_v3", "Base": "proto_base_v3"}
+GROK_FLUID = {"Ethereum": 1, "Arbitrum": 42161, "Plasma": 9745, "Base": 8453}
+
+
+def grokbot_jobs(holds):
+    """docs/grokbot_jobs.json: the pages Grokbot must read, built from the positions in the latest snapshot, so a new,
+    resized or closed position changes Grokbot's list on the next run without anyone editing its instructions."""
+    jobs = []
+    for h in holds:
+        if h["protocol"] == "Wallet":
+            continue
+        pr, ch, url, how = h["protocol"], h["chain"], "", ""
+        if pr == "Aave V3" and ch in GROK_AAVE:
+            url = "https://app.aave.com/dashboard/?marketName=" + GROK_AAVE[ch]
+        elif pr == "Aave V4":
+            url, how = "https://app.aave.com/", "switch to Aave V4, open the dashboard for the watched wallet"
+        elif pr == "Fluid" and ch in GROK_FLUID:
+            url, how = "https://fluid.io/%d/borrowing" % GROK_FLUID[ch], "open the wallet's own position (%s/%s), not the vault overview" % (h["sup"], h["bor"])
+        elif pr == "Morpho":
+            url = "https://app.morpho.org/portfolio/" + WALLET
+        elif pr == "Curve LlamaLend" and h.get("poolId"):
+            url = "https://www.curve.finance/lend/ethereum/markets/" + h["poolId"]
+        elif pr == "Kamino":
+            url = "https://kamino.com/home"
+        elif pr == "Loopscale":
+            url, how = "https://app.loopscale.com/", "portfolio / loans for the Solana wallet"
+        elif pr == "Pendle V2":
+            url = "https://app.pendle.finance/trade/dashboard"
+        debts = [t for t, _a in (h.get("bors") or [])]
+        fields = ["net_value_usd", "collateral_usd", "debt_usd", "health", "supply_apy", "borrow_apy"] if debts else ["net_value_usd", "implied_apy", "pt_price"]
+        jobs.append({"key": "pos:" + slug(h["id"]), "protocol": pr, "chain": ch, "collateral": h["sup"], "debts": debts,
+                     "url": url, "how": how, "fields": fields, "expect_net_usd": round(h.get("net") or 0),
+                     "per_debt": bool(len(debts) > 1)})
+    out = {"generated": NOW.isoformat(timespec="seconds"), "every_minutes": 10,
+           "rules": ["read the page in the browser, never an API", "debt_usd = ALL debt rows added up",
+                     "when per_debt is true also post values.debts = {SYMBOL: {\"amount\": n, \"apy\": pct}} for every debt row and borrow_apy = the blended rate the page shows",
+                     "supply_apy = the supply ROW (Aave bonus), not the header", "a key not in this list is closed: stop reading it"],
+           "positions": jobs,
+           "yields": sorted({h["sup"] for h in holds if h.get("sup") and h["protocol"] != "Wallet" and not str(h["sup"]).startswith("PT-") and h["sup"] not in ("USDC", "USDai")})}
+    for d_ in (ROOT / "docs", ROOT):
+        try:
+            json.dump(out, open(d_ / "grokbot_jobs.json", "w"), indent=1)
+        except Exception as e:  # noqa: BLE001
+            print("grokbot jobs write failed", e, file=sys.stderr)
+    return out
+
+
+# ================================================================= ledger: real dollars earned, money moved, reconciled to the total
+LEDGER = {}
+
+
+def _vnav_cached(sym):
+    try:
+        return sorted((float(k), v) for k, v in json.load(open(MON / "cache" / ("vnav_%s.json" % sym))).items())
+    except Exception:  # noqa: BLE001
+        return []
+
+
+def _ledger_state(d, t, vn):
+    """{pid: {"sup": {token: (amount, usd)}, "bor": {token: (amount, usd valued by the stablecoin rule)}, "net": x}} for one snapshot."""
+    out = {}
+    for x in _with_wallet(d):
+        if x.get("protocol") == "Merkl":
+            continue
+        sup = sorted(x.get("supplied") or [], key=lambda q: -q["usd"])
+        bor = sorted(x.get("borrowed") or [], key=lambda q: -q["usd"])
+        pid = pos_id(x, sup, bor)
+        e_ = out.setdefault(pid, {"sup": {}, "bor": {}, "net": 0.0})
+        for q in sup:
+            usd = q["usd"]
+            if q["token"] in vn and q["amount"]:
+                r = _interp(vn[q["token"]], t.timestamp())
+                if r:
+                    usd = q["amount"] * r            # real on-chain redemption rate, not Rabby's rounded mark
+            a0, u0 = e_["sup"].get(q["token"], (0.0, 0.0))
+            e_["sup"][q["token"]] = (a0 + q["amount"], u0 + usd)
+            e_["net"] += usd
+        for q in bor:
+            usd = q["usd"]
+            if q["token"] in STABLE_DEBT and q["amount"] and usd / q["amount"] >= 0.9975:
+                usd = q["amount"] * 1.0              # standing rule: stablecoin debt is $1 at or above 0.9975
+            a0, u0 = e_["bor"].get(q["token"], (0.0, 0.0))
+            e_["bor"][q["token"]] = (a0 + q["amount"], u0 + usd)
+            e_["net"] -= usd
+    return out
+
+
+def _ledger_resized(a, b):
+    if set(a["sup"]) != set(b["sup"]) or {k for k, v in a["bor"].items() if v[0] > 50} != {k for k, v in b["bor"].items() if v[0] > 50}:
+        return True
+    for k, (x, _u) in a["sup"].items():
+        y = b["sup"].get(k, (0, 0))[0]
+        if x and abs(y / x - 1) > 0.003:
+            return True
+    for k, (x, _u) in a["bor"].items():
+        y = b["bor"].get(k, (0, 0))[0]
+        if x > 50 and abs(y / x - 1) > 0.004:
+            return True
+    return False
+
+
+def build_ledger(days=35):
+    """Chain-link every pair of consecutive snapshots. Per position the gain is its change in net value while its token counts did
+    not change (so only price/NAV moves and interest, valued at NAV and the stablecoin rule); any change in token counts, a new or a closed
+    position, or a change in the idle wallet is MOVEMENT. total change = earned + movement, exactly."""
+    files = sorted(SNAPS.glob("2*.json"))
+    vn = {k: _vnav_cached(k) for k in VAULT_NAV}
+    cut = NOW - timedelta(days=days)
+    snaps = []
+    for fp in files:
+        try:
+            t = datetime.strptime(fp.name[:19], "%Y-%m-%dT%H-%M-%S").replace(tzinfo=timezone.utc)
+        except ValueError:
+            continue
+        if t < cut:
+            continue
+        try:
+            d = json.load(open(fp))
+        except Exception:  # noqa: BLE001
+            continue
+        st = _ledger_state(d, t, vn)
+        snaps.append((t, st, sum(v["net"] for v in st.values()), d.get("reportedTotal")))
+    ivs = []
+    for (t0, a, tot0, _r0), (t1, b, tot1, _r1) in zip(snaps, snaps[1:]):
+        gap_h = (t1 - t0).total_seconds() / 3600.0
+        earned, moved, det = {}, {}, []
+        for pid in set(a) | set(b):
+            x, y = a.get(pid), b.get(pid)
+            n0, n1 = (x["net"] if x else 0.0), (y["net"] if y else 0.0)
+            if x and y and gap_h <= 30 and not _ledger_resized(x, y) and not pid.startswith("Wallet"):
+                earned[pid] = n1 - n0
+            else:
+                moved[pid] = n1 - n0
+                if abs(n1 - n0) >= 150:
+                    det.append((pid, n1 - n0))
+        ivs.append({"t0": t0, "t1": t1, "gap_h": gap_h, "earned": earned, "moved": moved, "det": det,
+                    "e": sum(earned.values()), "m": sum(moved.values()), "tot0": tot0, "tot1": tot1})
+    res = {"end": snaps[-1][0] if snaps else None, "windows": {}, "pos": {}, "moves": [], "total_now": snaps[-1][2] if snaps else None}
+    if not snaps:
+        return res
+    end = snaps[-1][0]
+    rep = [(t, r) for t, _s, _tot, r in snaps if r]
+    for w in (1, 7, 30):
+        sel = [i for i in ivs if i["t1"] > end - timedelta(days=w)]
+        if not sel:
+            continue
+        r0 = [r for t, r in rep if t <= end - timedelta(days=w)]
+        r1 = rep[-1][1] if rep else None
+        gap = sum(i["gap_h"] for i in sel if i["gap_h"] > 30)
+        res["windows"][w] = {"earned": sum(i["e"] for i in sel), "moved": sum(i["m"] for i in sel), "delta": sel[-1]["tot1"] - sel[0]["tot0"],
+                              "from": sel[0]["t0"], "gap_h": gap, "reported_delta": (r1 - r0[-1]) if (r0 and r1) else None}
+        per = {}
+        for i in sel:
+            for pid, v in i["earned"].items():
+                e_ = per.setdefault(pid, {"e": 0.0, "h": 0.0, "eq": 0.0})
+                e_["e"] += v
+                e_["h"] += i["gap_h"]
+                e_["eq"] += (snaps[0][1].get(pid, {}).get("net", 0.0) if False else 0.0)
+        res["windows"][w]["per"] = per
+    # average equity per position (for annualised %), from the same intervals
+    eqmap = {}
+    st_by_t = {t: st for t, st, _tot, _r in snaps}
+    for w in (1, 7, 30):
+        W_ = res["windows"].get(w)
+        if not W_:
+            continue
+        for i in [i for i in ivs if i["t1"] > end - timedelta(days=w)]:
+            a = st_by_t.get(i["t0"]) or {}
+            for pid in i["earned"]:
+                e_ = W_["per"].setdefault(pid, {"e": 0.0, "h": 0.0, "eq": 0.0})
+                e_["eq"] += max((a.get(pid) or {}).get("net", 0.0), 0.0) * i["gap_h"]
+                e_["hrs"] = e_.get("hrs", 0.0) + i["gap_h"]
+    for i in ivs:
+        if abs(i["m"]) >= 400 and i["gap_h"] <= 30:
+            res["moves"].append({"t0": i["t0"], "t1": i["t1"], "moved": i["m"], "det": sorted(i["det"], key=lambda x: -abs(x[1]))[:4]})
+    res["moves"] = res["moves"][-40:]
+    LEDGER.clear()
+    LEDGER.update(res)
+    try:
+        MON.mkdir(parents=True, exist_ok=True)
+        with open(MON / "log" / "ledger-daily.jsonl", "a") as fh:     # one permanent line per run: the running record of earned vs moved
+            fh.write(json.dumps({"ts": NOW.isoformat(timespec="seconds"), "total": res["total_now"],
+                                 "earned_1d": (res["windows"].get(1) or {}).get("earned"), "earned_7d": (res["windows"].get(7) or {}).get("earned"),
+                                 "earned_30d": (res["windows"].get(30) or {}).get("earned"), "moved_7d": (res["windows"].get(7) or {}).get("moved")}) + "\n")
+    except Exception as e:  # noqa: BLE001
+        print("ledger log failed:", str(e)[:60], file=sys.stderr)
+    return res
+
+
+def _ledger_tiles():
+    W_ = LEDGER.get("windows") or {}
+    sg = lambda x: "-" if x is None else ("+" if x >= 0 else "-") + "${:,.0f}".format(abs(x))
+    e7, e30, m7 = (W_.get(7) or {}).get("earned"), (W_.get(30) or {}).get("earned"), (W_.get(7) or {}).get("moved")
+    return ("up" if (e7 or 0) >= 0 else "dn", sg(e7), "up" if (e30 or 0) >= 0 else "dn", sg(e30), sg(m7))
+
+
+def ledger_cell(pid, w):
+    W_ = (LEDGER.get("windows") or {}).get(w)
+    r = ((W_ or {}).get("per") or {}).get(pid)
+    if not r or not r.get("hrs") or r["hrs"] < (12 if w == 1 else 24):
+        return "-"
+    ann = (r["e"] / (r["eq"] / r["hrs"]) * 8760.0 / r["hrs"] * 100) if r["eq"] > 0 else None
+    return "{:+,.0f}".format(r["e"]) + ('<div class="mut s">%.1f%%/yr &middot; %.0f d</div>' % (ann, r["hrs"] / 24) if ann is not None else "")
+
+
+def ledger_page(snap_ts, age_h):
+    e = html.escape
+    W_ = LEDGER.get("windows") or {}
+    sg = lambda x: "-" if x is None else ("+" if x >= 0 else "-") + "${:,.0f}".format(abs(x))
+    rows = ""
+    for w, lab in ((1, "24 hours"), (7, "7 days"), (30, "30 days")):
+        x = W_.get(w)
+        if not x:
+            continue
+        rd = x.get("reported_delta")
+        resid = (rd - x["delta"]) if rd is not None else None
+        rows += ("<tr><td><b>%s</b><div class=\"mut s\">from %s UTC</div></td><td>%s</td><td class=\"%s\"><b>%s</b></td><td>%s</td><td>%s</td><td class=\"mut\">%s</td></tr>" % (
+            lab, x["from"].strftime("%d %b %H:%M"), sg(x["delta"]), "up" if x["earned"] >= 0 else "dn", sg(x["earned"]), sg(x["moved"]), sg(rd),
+            ("%s unexplained vs Rabby" % sg(resid)) if resid is not None else ""))
+    head = ('<h2>Real dollars: what you earned vs what you moved</h2><div class="tblw"><table><tr><th>Window</th><th>Total changed by</th><th>Earned (carry, token yield, NAV moves)</th>'
+            '<th>Money moved (in/out, swaps, repositioning)</th><th>Rabby reported total changed by</th><th>Check</th></tr>' + rows + '</table></div>'
+            '<p class="note">Method: every pair of consecutive snapshots is chained. A position\'s change in value counts as earned only while its token counts did not change; a resize, '
+            'a new or closed position, and any change in the idle wallet count as movement, so earned + moved = total change exactly. Collateral is valued at the issuer\'s on-chain rate where we have it '
+            '(Maple vaults), otherwise at Rabby\'s mark; stablecoin debt at $1 while it trades at or above 0.9975. Gaps over 30 hours in the snapshots are excluded.</p>')
+    prow = ""
+    for pid, r in sorted(((W_.get(30) or {}).get("per") or {}).items(), key=lambda kv: -abs(kv[1]["e"])):
+        if abs(r["e"]) < 5 or pid.startswith("Wallet"):
+            continue
+        prow += "<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (e(pid.replace("|", " / ")), ledger_cell(pid, 1), ledger_cell(pid, 7), ledger_cell(pid, 30))
+    pos = ('<h2>Earned per position (only while its size did not change)</h2><div class="tblw"><table><tr><th>Position</th><th>24h</th><th>7d</th><th>30d</th></tr>' + prow + '</table></div>')
+    mv = ""
+    for m_ in reversed(LEDGER.get("moves") or []):
+        mv += "<tr><td>%s &rarr; %s</td><td class=\"%s\"><b>%s</b></td><td class=\"mut s\">%s</td></tr>" % (
+            m_["t0"].strftime("%d %b %H:%M"), m_["t1"].strftime("%H:%M"), "up" if m_["moved"] >= 0 else "dn", sg(m_["moved"]),
+            e("; ".join("%s %s" % (pid.replace("|", "/"), sg(v)) for pid, v in m_["det"])))
+    moves = ('<h2>Movement log (net money moved in an interval, $400 or more)</h2><div class="tblw"><table><tr><th>Interval (UTC)</th><th>Net moved</th><th>Where</th></tr>' + (mv or '<tr><td colspan="3" class="mut">none</td></tr>') + '</table></div>'
+             '<p class="note">Positive = money added or positions opened; negative = withdrawn or closed. Swaps between wallet and positions net to about zero; the ledger also keeps a permanent daily line in outputs/monitor/log/ledger-daily.jsonl.</p>')
+    (ROOT / "docs" / "ledger.html").write_text(_page("ledger.html", "Ledger", head + pos + moves, snap_ts, age_h))
+
+
+def fill_stale_obs(holds, obs, series, max_h=6):
+    """If a rate fetch failed for a position, reuse its last good reading (up to max_h old) and say so, instead of showing a blank."""
+    for h in holds:
+        if not h.get("bor") or h["id"] in obs:
+            continue
+        for r_ in reversed(series[-24:]):
+            o = (r_.get("obs") or {}).get(h["id"])
+            if not o or o.get("borrow_apy") is None:
+                continue
+            t0 = o.get("obs_ts") or r_["ts"]
+            age = (NOW - datetime.fromisoformat(t0)).total_seconds() / 3600.0
+            if age <= max_h:
+                obs[h["id"]] = dict(o, obs_ts=t0, stale_min=round(age * 60))
+            break
+    return obs
+
+
+def watchdog_alerts(hist):
+    al = []
+    if hist:
+        age = (NOW - hist[-1][0]).total_seconds() / 3600.0
+        if age > 1.6:
+            al.append({"sev": "critical" if age > 4 else "warn", "key": "stale:snapshot",
+                       "msg": "no fresh snapshot for %.1f hours (the Mac may be asleep): every number on the dashboard is that old" % age})
+    return al
+
+
+def _fm(x):
+    return "n/a" if x is None else ("-" if x < 0 else "") + "$" + ("%.1fk" % (abs(x) / 1e3) if abs(x) >= 1e4 else "{:,.0f}".format(abs(x)))
+
+
+def write_digest(holds, alerts, snap_ts):
+    """docs/digest.json: the daily message Grokbot pushes, plus the critical items it should push immediately."""
+    W_ = LEDGER.get("windows") or {}
+    t0 = (CTX.get("hist_end") or NOW)
+    rep_now = reported_at(t0)
+    ch = {}
+    for lab, hrs in (("24h", 24), ("7d", 168)):
+        old = reported_at(t0 - timedelta(hours=hrs))
+        ch[lab] = (rep_now - old) if (rep_now and old) else None
+    crit = [a for a in alerts if a["sev"] == "critical"]
+    warn = [a for a in alerts if a["sev"] == "warn"]
+    rows = []
+    for h in holds:
+        st = STATED.get(h["id"])
+        if h.get("bor") and st and st[0] is not None:
+            rows.append((st[0], h))
+    rows.sort(key=lambda x: -x[0])
+    lines = ["DeFi digest %s UTC" % NOW.strftime("%d %b %H:%M"),
+             "Total %s (24h %s, 7d %s)." % (_fm(rep_now), _fm(ch["24h"]), _fm(ch["7d"])),
+             "Earned (real, moves excluded): 24h %s, 7d %s, 30d %s. Money moved 7d %s." % (
+                 _fm((W_.get(1) or {}).get("earned")), _fm((W_.get(7) or {}).get("earned")), _fm((W_.get(30) or {}).get("earned")), _fm((W_.get(7) or {}).get("moved")))]
+    if crit:
+        lines.append("CRITICAL (%d): " % len(crit) + " | ".join(a["msg"][:110] for a in crit[:5]))
+    if warn:
+        lines.append("Warnings (%d): " % len(warn) + " | ".join(a["msg"][:90] for a in warn[:4]))
+    if rows:
+        lines.append("Best now: " + ", ".join("%s/%s %.0f%%" % (h["sup"], h["bor"], v) for v, h in rows[:3]))
+        lines.append("Worst now: " + ", ".join("%s/%s %.0f%%" % (h["sup"], h["bor"], v) for v, h in rows[-3:]))
+    jumps = []
+    for h in holds:
+        st = STATED.get(h["id"])
+        b24 = _borrow_then(h["id"], 24)
+        if st and st[2] is not None and b24 is not None and st[2] - b24 >= 1.0:
+            jumps.append("%s/%s %.1f%%->%.1f%%" % (h["sup"], h["bor"], b24, st[2]))
+    if jumps:
+        lines.append("Borrow rate up >=1pt in 24h: " + ", ".join(jumps[:4]))
+    out = {"generated": NOW.isoformat(timespec="seconds"), "snapshot": snap_ts,
+           "headline": "DeFi %s | %s | %d critical" % (_fm(rep_now), "7d earned " + _fm((W_.get(7) or {}).get("earned")), len(crit)),
+           "message": "\n".join(lines)[:1800],
+           "critical": [{"key": a["key"], "msg": a["msg"]} for a in crit],
+           "warnings": [{"key": a["key"], "msg": a["msg"]} for a in warn][:20],
+           "total": rep_now, "change_24h": ch["24h"], "change_7d": ch["7d"],
+           "earned": {k: (W_.get(w) or {}).get("earned") for k, w in (("24h", 1), ("7d", 7), ("30d", 30))},
+           "moved_7d": (W_.get(7) or {}).get("moved"),
+           "positions": [{"id": h["id"], "net": round(h.get("net") or 0), "live_return_pct": round(STATED[h["id"]][0], 1) if STATED.get(h["id"]) and STATED[h["id"]][0] is not None else None,
+                          "borrow_pct": round(STATED[h["id"]][2], 2) if STATED.get(h["id"]) and STATED[h["id"]][2] is not None else None,
+                          "health": h.get("health")} for h in holds if h["protocol"] != "Wallet"],
+           "size": {k: {n: round(x) for n, x in v["src"].items()} for k, v in SIZE.items()}}
+    for d_ in (ROOT / "docs", ROOT):
+        try:
+            json.dump(out, open(d_ / "digest.json", "w"), indent=1)
+        except Exception as e:  # noqa: BLE001
+            print("digest write failed", e, file=sys.stderr)
+    try:
+        with open(MON / "log" / "digest-%s.jsonl" % NOW.strftime("%Y-%m"), "a") as fh:
+            fh.write(json.dumps({"ts": out["generated"], "total": rep_now, "earned": out["earned"], "critical": len(crit), "warn": len(warn)}) + "\n")
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
 def main():
     MON.mkdir(parents=True, exist_ok=True)
     READINGS.mkdir(parents=True, exist_ok=True)
     holds, snap_ts, _ = load_holdings()
+    try:
+        grokbot_jobs(holds)
+    except Exception as e:  # noqa: BLE001
+        print("grokbot jobs failed:", e, file=sys.stderr)
     obs = {}
-    for fn in (fetch_aave, fetch_fluid, fetch_morpho, fetch_curve, fetch_kamino):
+    for fn in (fetch_aave, fetch_aave_v4, fetch_fluid, fetch_morpho, fetch_curve, fetch_kamino, fetch_loopscale):
         try:
             obs.update(fn(holds))
         except Exception as e:  # noqa: BLE001
@@ -2234,15 +3258,19 @@ def main():
     log_yzprime(readings)
     series = load_series()
     hist = load_hist(days=15)
+    obs = fill_stale_obs(holds, obs, series)
     stable = fetch_stable_hist(holds, coins)
     nav_now = fetch_nav_now(holds, yz)
     holds_nav, hist_nav, basis = to_nav_basis(holds, hist, yz, stable, nav_now)
     print('NAV sources:', {k: round(v, 5) for k, v in nav_now.items()}, '| still on Rabby mark:', [k.split('|')[2] for k, v in basis.items() if v != 'fund NAV'])
     div = divergence(holds_nav, holds, hist_nav)
-    aum = fetch_aum(holds, yz, nav_now, coins)
+    aum = fetch_aum(holds, yz, nav_now, coins, obs)
     alerts = evaluate(holds, obs, coins, readings, series)
     alerts += collateral_alerts(holds, coins, yz, series)
     alerts += aum_alerts(aum, series)
+    alerts += watchdog_alerts(hist)
+    size = fetch_size(holds, aum, readings, coins)
+    alerts += size_alerts(size, series)
     alerts += divergence_alerts(holds_nav, div)
     _dual0 = build_dual(holds, obs, yz, compute_yields(hist, holds, obs, readings), hist)
     alerts += page_alerts(holds, readings, _dual0)
@@ -2264,6 +3292,7 @@ def main():
                    "dep": {k: round(v) for k, v in (yz.get("__dep__") or {}).items() if k in {h["sup"] for h in holds}},
                    "aum": {k: round(v["usd"]) for k, v in aum.items() if v.get("usd")},
                    "supply": {k: round(v["supply"], 2) for k, v in aum.items()},
+                   "size": {k: {n: round(x) for n, x in v["src"].items()} for k, v in size.items()},
                    "div": {k: round(v["gap"], 5) for k, v in div.items() if v.get("gap") is not None}})
     with open(MON / "series.jsonl", "w") as fh:
         for r in series:
@@ -2286,16 +3315,30 @@ def main():
     _T0 = hist_nav[-1][0] if hist_nav else NOW
     rep = {o: reported_at(_T0 - timedelta(hours=o)) for o in MATRIX_OFFSETS}
     mx = matrix_html(matrix_data(holds_all, hist_nav, yz, apyh), rep)
+    try:
+        build_ledger()
+    except Exception as e:  # noqa: BLE001
+        print("ledger failed:", e, file=sys.stderr)
+    CTX["hist_end"] = hist_nav[-1][0] if hist_nav else NOW
+    CTX.update({"obs": obs, "yz": yz, "nav": nav_now, "raw": holds, "readings": readings, "series": series, "pendle": fetch_pendle_implied()})
     write_pages(holds_nav, obs, coins, readings, alerts, snap_ts, hist_nav, series, dual, mx, holds_all, div)
+    try:
+        ledger_page(snap_ts, (NOW - hist[-1][0]).total_seconds() / 3600.0 if hist else None)
+    except Exception as e:  # noqa: BLE001
+        print("ledger page failed:", e, file=sys.stderr)
     snapshots_page(holds_nav, hist_nav, snap_ts, (NOW - hist[-1][0]).total_seconds() / 3600.0 if hist else None)
     collateral_page(holds, coins, yz, series, snap_ts, (NOW - hist[-1][0]).total_seconds() / 3600.0 if hist else None, aum)
     # GitHub Pages serves the repo root, so publish copies there too
     import shutil
-    for _f in ("monitor.html", "value.html", "returns.html", "collateral.html", "markets.html", "snapshots.html", "snapshots.csv", "alerts.html", "reconcile.html", "details.html"):
+    for _f in ("monitor.html", "ledger.html", "value.html", "returns.html", "collateral.html", "markets.html", "snapshots.html", "snapshots.csv", "alerts.html", "reconcile.html", "details.html"):
         try:
             shutil.copy(ROOT / "docs" / _f, ROOT / _f)
         except Exception as e:  # noqa: BLE001
             print("publish copy failed", _f, e, file=sys.stderr)
+    try:
+        write_digest(holds_nav, alerts, snap_ts)
+    except Exception as e:  # noqa: BLE001
+        print("digest failed:", e, file=sys.stderr)
     if "--no-notify" not in sys.argv:
         notify(alerts)
     print(f"monitor ok: {len(obs)}/{len(holds)} markets, {len(coins)} coins, {len(readings)} readings, {len(alerts)} alerts")
