@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-17T14:21:35+00:00",
+ "ts": "2026-12-17T14:55:46+00:00",
  "alerts": [
   {
    "sev": "critical",
@@ -35,6 +35,11 @@
    "sev": "critical",
    "key": "coldep24:reUSDe",
    "msg": "reUSDe: deposits across lending markets -44.5% in 24h - money leaving"
+  },
+  {
+   "sev": "critical",
+   "key": "nav:reUSDe",
+   "msg": "reUSDe: market price $1.4000 is -4.17% vs NAV 1.4608 (more than 2% away)"
   },
   {
    "sev": "critical",
@@ -94,72 +99,67 @@
   {
    "sev": "warn",
    "key": "stale:quote:plasma-susdai-gho-250000",
-   "msg": "Grokbot reading 'quote:plasma-susdai-gho-250000' is 6.8h old"
+   "msg": "Grokbot reading 'quote:plasma-susdai-gho-250000' is 7.4h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:arbitrum-susdai-gho-250000",
-   "msg": "Grokbot reading 'quote:arbitrum-susdai-gho-250000' is 6.8h old"
+   "msg": "Grokbot reading 'quote:arbitrum-susdai-gho-250000' is 7.4h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:ethereum-susdai-gho-250000",
-   "msg": "Grokbot reading 'quote:ethereum-susdai-gho-250000' is 6.8h old"
+   "msg": "Grokbot reading 'quote:ethereum-susdai-gho-250000' is 7.4h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:plasma-susdai-usdt0-250000",
-   "msg": "Grokbot reading 'quote:plasma-susdai-usdt0-250000' is 6.8h old"
+   "msg": "Grokbot reading 'quote:plasma-susdai-usdt0-250000' is 7.4h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:arbitrum-susdai-usdc-250000",
-   "msg": "Grokbot reading 'quote:arbitrum-susdai-usdc-250000' is 6.8h old"
+   "msg": "Grokbot reading 'quote:arbitrum-susdai-usdc-250000' is 7.4h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:arbitrum-susdai-usdt-250000",
-   "msg": "Grokbot reading 'quote:arbitrum-susdai-usdt-250000' is 6.8h old"
+   "msg": "Grokbot reading 'quote:arbitrum-susdai-usdt-250000' is 7.4h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:fluid-ethereum",
-   "msg": "Grokbot reading 'scan:fluid-ethereum' is 6.8h old"
+   "msg": "Grokbot reading 'scan:fluid-ethereum' is 7.4h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:fluid-arbitrum",
-   "msg": "Grokbot reading 'scan:fluid-arbitrum' is 6.8h old"
+   "msg": "Grokbot reading 'scan:fluid-arbitrum' is 7.4h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:fluid-plasma",
-   "msg": "Grokbot reading 'scan:fluid-plasma' is 6.8h old"
+   "msg": "Grokbot reading 'scan:fluid-plasma' is 7.4h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:fluid-base",
-   "msg": "Grokbot reading 'scan:fluid-base' is 6.8h old"
+   "msg": "Grokbot reading 'scan:fluid-base' is 7.4h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:morpho-ethereum",
-   "msg": "Grokbot reading 'scan:morpho-ethereum' is 6.8h old"
+   "msg": "Grokbot reading 'scan:morpho-ethereum' is 7.4h old"
   },
   {
    "sev": "warn",
    "key": "stale:pos:morpho-ethereum-rockawayx-usdc",
-   "msg": "Grokbot reading 'pos:morpho-ethereum-rockawayx-usdc' is 132.2h old"
+   "msg": "Grokbot reading 'pos:morpho-ethereum-rockawayx-usdc' is 132.7h old"
   },
   {
    "sev": "warn",
    "key": "stale:pos:morpho-ethereum-pt-reusd-may2027-usdc",
-   "msg": "Grokbot reading 'pos:morpho-ethereum-pt-reusd-may2027-usdc' is 121.2h old"
-  },
-  {
-   "sev": "warn",
-   "key": "aumup6:reUSDe",
-   "msg": "reUSDe: supply x NAV +3.1% in 6h (big inflow)"
+   "msg": "Grokbot reading 'pos:morpho-ethereum-pt-reusd-may2027-usdc' is 121.8h old"
   },
   {
    "sev": "warn",
@@ -169,7 +169,7 @@
   {
    "sev": "warn",
    "key": "size:llama:maple prot",
-   "msg": "DefiLlama maple protocol TVL (all its products) (our tokens: syrupUSDC, syrupUSDG, syrupUSDT) -19% in 7d ($1847M -> $1490M): protocol-wide context, check the token's own size"
+   "msg": "DefiLlama maple protocol TVL (all its products) (our tokens: syrupUSDC, syrupUSDG, syrupUSDT) -19% in 7d ($1847M -> $1487M): protocol-wide context, check the token's own size"
   },
   {
    "sev": "warn",
@@ -209,7 +209,7 @@
   {
    "sev": "warn",
    "key": "debtpeg:crvUSD",
-   "msg": "crvUSD (debt) trades at $0.9966, below 0.9975: valued at market"
+   "msg": "crvUSD (debt) trades at $0.9970, below 0.9975: valued at market"
   }
  ]
 }
