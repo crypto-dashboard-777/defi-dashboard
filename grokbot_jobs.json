@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-17T18:16:56+00:00",
+ "generated": "2026-12-17T18:54:31+00:00",
  "every_minutes": 10,
  "rules": [
   "read the page in the browser, never an API",
@@ -27,7 +27,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 35611,
+   "expect_net_usd": 35607,
    "per_debt": false
   },
   {
@@ -71,7 +71,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 12306,
+   "expect_net_usd": 12287,
    "per_debt": true
   },
   {
@@ -92,7 +92,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 31396,
+   "expect_net_usd": 31419,
    "per_debt": false
   },
   {
@@ -129,7 +129,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 17393,
+   "expect_net_usd": 17383,
    "per_debt": false
   },
   {
@@ -150,7 +150,23 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 26898,
+   "expect_net_usd": 26950,
+   "per_debt": false
+  },
+  {
+   "key": "pos:maple-ethereum-usdc",
+   "protocol": "Maple",
+   "chain": "Ethereum",
+   "collateral": "USDC",
+   "debts": [],
+   "url": "",
+   "how": "",
+   "fields": [
+    "net_value_usd",
+    "implied_apy",
+    "pt_price"
+   ],
+   "expect_net_usd": 78123,
    "per_debt": false
   },
   {
@@ -188,7 +204,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 17173,
+   "expect_net_usd": 17174,
    "per_debt": true
   },
   {
@@ -210,7 +226,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 40353,
+   "expect_net_usd": 40322,
    "per_debt": true
   },
   {
@@ -231,7 +247,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 6561,
+   "expect_net_usd": 6560,
    "per_debt": false
   },
   {
@@ -252,7 +268,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 16027,
+   "expect_net_usd": 16019,
    "per_debt": false
   },
   {
@@ -294,7 +310,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 28688,
+   "expect_net_usd": 28668,
    "per_debt": false
   },
   {
@@ -315,7 +331,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 3057,
+   "expect_net_usd": 3056,
    "per_debt": false
   },
   {
@@ -336,7 +352,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 20825,
+   "expect_net_usd": 24418,
    "per_debt": false
   },
   {
@@ -357,34 +373,12 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 37564,
-   "per_debt": false
-  },
-  {
-   "key": "pos:kamino-solana-onyc-usdc",
-   "protocol": "Kamino",
-   "chain": "Solana",
-   "collateral": "ONyc",
-   "debts": [
-    "USDC"
-   ],
-   "url": "https://kamino.com/home",
-   "how": "",
-   "fields": [
-    "net_value_usd",
-    "collateral_usd",
-    "debt_usd",
-    "health",
-    "supply_apy",
-    "borrow_apy"
-   ],
-   "expect_net_usd": 95177,
+   "expect_net_usd": 37567,
    "per_debt": false
   }
  ],
  "yields": [
   "ONYC",
-  "ONyc",
   "PRIME",
   "mF-ONE",
   "mGLOBAL",
