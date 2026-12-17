@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-17T17:40:44+00:00",
+ "generated": "2026-12-17T18:16:56+00:00",
  "every_minutes": 10,
  "rules": [
   "read the page in the browser, never an API",
@@ -49,7 +49,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 11163,
+   "expect_net_usd": 11157,
    "per_debt": true
   },
   {
@@ -71,7 +71,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 12311,
+   "expect_net_usd": 12306,
    "per_debt": true
   },
   {
@@ -92,23 +92,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 29861,
-   "per_debt": false
-  },
-  {
-   "key": "pos:usd.ai-arbitrum-usdai",
-   "protocol": "USD.AI",
-   "chain": "Arbitrum",
-   "collateral": "USDai",
-   "debts": [],
-   "url": "",
-   "how": "",
-   "fields": [
-    "net_value_usd",
-    "implied_apy",
-    "pt_price"
-   ],
-   "expect_net_usd": 17574,
+   "expect_net_usd": 31396,
    "per_debt": false
   },
   {
@@ -145,7 +129,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 17402,
+   "expect_net_usd": 17393,
    "per_debt": false
   },
   {
@@ -166,7 +150,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 26922,
+   "expect_net_usd": 26898,
    "per_debt": false
   },
   {
@@ -204,7 +188,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 17192,
+   "expect_net_usd": 17173,
    "per_debt": true
   },
   {
@@ -226,7 +210,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 40366,
+   "expect_net_usd": 40353,
    "per_debt": true
   },
   {
@@ -247,7 +231,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 6560,
+   "expect_net_usd": 6561,
    "per_debt": false
   },
   {
@@ -268,7 +252,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 16011,
+   "expect_net_usd": 16027,
    "per_debt": false
   },
   {
@@ -310,7 +294,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 28739,
+   "expect_net_usd": 28688,
    "per_debt": false
   },
   {
@@ -331,7 +315,28 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 3059,
+   "expect_net_usd": 3057,
+   "per_debt": false
+  },
+  {
+   "key": "pos:loopscale-solana-onyc-usdc",
+   "protocol": "Loopscale",
+   "chain": "Solana",
+   "collateral": "ONYC",
+   "debts": [
+    "USDC"
+   ],
+   "url": "https://app.loopscale.com/",
+   "how": "portfolio / loans for the Solana wallet",
+   "fields": [
+    "net_value_usd",
+    "collateral_usd",
+    "debt_usd",
+    "health",
+    "supply_apy",
+    "borrow_apy"
+   ],
+   "expect_net_usd": 20825,
    "per_debt": false
   },
   {
@@ -373,11 +378,12 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 70024,
+   "expect_net_usd": 95177,
    "per_debt": false
   }
  ],
  "yields": [
+  "ONYC",
   "ONyc",
   "PRIME",
   "mF-ONE",
