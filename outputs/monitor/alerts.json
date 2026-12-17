@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-17T09:49:28+00:00",
+ "ts": "2026-12-17T10:23:44+00:00",
  "alerts": [
   {
    "sev": "critical",
@@ -14,7 +14,7 @@
   {
    "sev": "critical",
    "key": "Morpho|Ethereum|PT-reUSD-20MAY2027|USDC:out24",
-   "msg": "Morpho Ethereum PT-reUSD-20MAY2027/USDC: market deposits 24.84M -> 22.07M (-11%) in 24h - OUTFLOW"
+   "msg": "Morpho Ethereum PT-reUSD-20MAY2027/USDC: market deposits 24.84M -> 22.05M (-11%) in 24h - OUTFLOW"
   },
   {
    "sev": "critical",
@@ -40,6 +40,16 @@
    "sev": "critical",
    "key": "coldep24:reUSDe",
    "msg": "reUSDe: deposits across lending markets -42.7% in 24h - money leaving"
+  },
+  {
+   "sev": "critical",
+   "key": "nav:reUSDe",
+   "msg": "reUSDe: market price $1.3800 is -5.53% vs NAV 1.4608 (more than 2% away)"
+  },
+  {
+   "sev": "critical",
+   "key": "aum6:reUSDe",
+   "msg": "reUSDe: supply x NAV -4.4% in 6h ($29.6M -> $28.3M) - redemptions/withdrawals"
   },
   {
    "sev": "critical",
@@ -84,7 +94,7 @@
   {
    "sev": "warn",
    "key": "Morpho|Ethereum|PT-reUSD-20MAY2027|USDC:bjump",
-   "msg": "Morpho Ethereum PT-reUSD-20MAY2027/USDC: borrow APY 4.18% -> 5.79% in 24h"
+   "msg": "Morpho Ethereum PT-reUSD-20MAY2027/USDC: borrow APY 4.18% -> 5.89% in 24h"
   },
   {
    "sev": "warn",
@@ -99,12 +109,12 @@
   {
    "sev": "warn",
    "key": "stale:pos:morpho-ethereum-rockawayx-usdc",
-   "msg": "Grokbot reading 'pos:morpho-ethereum-rockawayx-usdc' is 127.6h old"
+   "msg": "Grokbot reading 'pos:morpho-ethereum-rockawayx-usdc' is 128.2h old"
   },
   {
    "sev": "warn",
    "key": "stale:pos:morpho-ethereum-pt-reusd-may2027-usdc",
-   "msg": "Grokbot reading 'pos:morpho-ethereum-pt-reusd-may2027-usdc' is 116.7h old"
+   "msg": "Grokbot reading 'pos:morpho-ethereum-pt-reusd-may2027-usdc' is 117.3h old"
   },
   {
    "sev": "warn",
@@ -159,7 +169,7 @@
   {
    "sev": "warn",
    "key": "debtpeg:crvUSD",
-   "msg": "crvUSD (debt) trades at $0.9965, below 0.9975: valued at market"
+   "msg": "crvUSD (debt) trades at $0.9966, below 0.9975: valued at market"
   }
  ]
 }
