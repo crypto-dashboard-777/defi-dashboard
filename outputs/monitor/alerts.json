@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-18T02:06:08+00:00",
+ "ts": "2026-12-18T07:11:10+00:00",
  "alerts": [
   {
    "sev": "critical",
@@ -14,7 +14,7 @@
   {
    "sev": "critical",
    "key": "Morpho|Arc|syrupUSDC|USDC:carry",
-   "msg": "Morpho Arc syrupUSDC/USDC: collateral yield 5.00% < borrow 7.41% - negative carry"
+   "msg": "Morpho Arc syrupUSDC/USDC: collateral yield 5.00% < borrow 5.17% - negative carry"
   },
   {
    "sev": "critical",
@@ -23,13 +23,13 @@
   },
   {
    "sev": "critical",
-   "key": "AaveV3|Plasma|sUSDe|USDT0:carry",
-   "msg": "Aave V3 Plasma sUSDe/USDT0: collateral yield 4.70% < borrow 4.72% - negative carry"
+   "key": "coldep24:reUSDe",
+   "msg": "reUSDe: deposits across lending markets -41.1% in 24h - money leaving"
   },
   {
    "sev": "critical",
-   "key": "coldep24:reUSDe",
-   "msg": "reUSDe: deposits across lending markets -41.1% in 24h - money leaving"
+   "key": "aum6:sUSDe",
+   "msg": "sUSDe: supply x NAV -4.4% in 6h ($99.4M -> $94.9M) - redemptions/withdrawals"
   },
   {
    "sev": "critical",
@@ -49,7 +49,7 @@
   {
    "sev": "warn",
    "key": "Morpho|Arc|syrupUSDC|USDC:util",
-   "msg": "Morpho Arc syrupUSDC/USDC: utilization 93%"
+   "msg": "Morpho Arc syrupUSDC/USDC: utilization 91%"
   },
   {
    "sev": "warn",
@@ -73,18 +73,8 @@
   },
   {
    "sev": "warn",
-   "key": "Morpho|Ethereum|PT-reUSD-20MAY2027|USDC:util",
-   "msg": "Morpho Ethereum PT-reUSD-20MAY2027/USDC: utilization 92%"
-  },
-  {
-   "sev": "warn",
-   "key": "Morpho|Ethereum|PT-reUSD-20MAY2027|USDC:bjump",
-   "msg": "Morpho Ethereum PT-reUSD-20MAY2027/USDC: borrow APY 4.62% -> 7.11% in 24h"
-  },
-  {
-   "sev": "warn",
-   "key": "Morpho|Ethereum|mF-ONE|USDC:util",
-   "msg": "Morpho Ethereum mF-ONE/USDC: utilization 90%"
+   "key": "Morpho|Ethereum|PT-reUSD-20MAY2027|USDT:util",
+   "msg": "Morpho Ethereum PT-reUSD-20MAY2027/USDT: utilization 90%"
   },
   {
    "sev": "warn",
@@ -94,7 +84,7 @@
   {
    "sev": "warn",
    "key": "Morpho|Ethereum|reUSDe|USDC:bjump",
-   "msg": "Morpho Ethereum reUSDe/USDC: borrow APY 9.31% -> 13.76% in 24h"
+   "msg": "Morpho Ethereum reUSDe/USDC: borrow APY 9.31% -> 13.75% in 24h"
   },
   {
    "sev": "warn",
@@ -104,87 +94,87 @@
   {
    "sev": "warn",
    "key": "AaveV3|Plasma|sUSDe|USDT0:util",
-   "msg": "Aave V3 Plasma sUSDe/USDT0: utilization 92%"
+   "msg": "Aave V3 Plasma sUSDe/USDT0: utilization 91%"
   },
   {
    "sev": "warn",
    "key": "stale:quote:plasma-susdai-gho-250000",
-   "msg": "Grokbot reading 'quote:plasma-susdai-gho-250000' is 18.5h old"
+   "msg": "Grokbot reading 'quote:plasma-susdai-gho-250000' is 23.6h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:arbitrum-susdai-gho-250000",
-   "msg": "Grokbot reading 'quote:arbitrum-susdai-gho-250000' is 18.5h old"
+   "msg": "Grokbot reading 'quote:arbitrum-susdai-gho-250000' is 23.6h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:ethereum-susdai-gho-250000",
-   "msg": "Grokbot reading 'quote:ethereum-susdai-gho-250000' is 18.5h old"
+   "msg": "Grokbot reading 'quote:ethereum-susdai-gho-250000' is 23.6h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:plasma-susdai-usdt0-250000",
-   "msg": "Grokbot reading 'quote:plasma-susdai-usdt0-250000' is 18.5h old"
+   "msg": "Grokbot reading 'quote:plasma-susdai-usdt0-250000' is 23.6h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:arbitrum-susdai-usdc-250000",
-   "msg": "Grokbot reading 'quote:arbitrum-susdai-usdc-250000' is 18.5h old"
+   "msg": "Grokbot reading 'quote:arbitrum-susdai-usdc-250000' is 23.6h old"
   },
   {
    "sev": "warn",
    "key": "stale:quote:arbitrum-susdai-usdt-250000",
-   "msg": "Grokbot reading 'quote:arbitrum-susdai-usdt-250000' is 18.5h old"
+   "msg": "Grokbot reading 'quote:arbitrum-susdai-usdt-250000' is 23.6h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:fluid-ethereum",
-   "msg": "Grokbot reading 'scan:fluid-ethereum' is 18.6h old"
+   "msg": "Grokbot reading 'scan:fluid-ethereum' is 23.6h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:fluid-arbitrum",
-   "msg": "Grokbot reading 'scan:fluid-arbitrum' is 18.5h old"
+   "msg": "Grokbot reading 'scan:fluid-arbitrum' is 23.6h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:fluid-plasma",
-   "msg": "Grokbot reading 'scan:fluid-plasma' is 18.5h old"
+   "msg": "Grokbot reading 'scan:fluid-plasma' is 23.6h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:fluid-base",
-   "msg": "Grokbot reading 'scan:fluid-base' is 18.5h old"
+   "msg": "Grokbot reading 'scan:fluid-base' is 23.6h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:morpho-ethereum",
-   "msg": "Grokbot reading 'scan:morpho-ethereum' is 18.5h old"
+   "msg": "Grokbot reading 'scan:morpho-ethereum' is 23.6h old"
   },
   {
    "sev": "warn",
    "key": "stale:pos:morpho-ethereum-rockawayx-usdc",
-   "msg": "Grokbot reading 'pos:morpho-ethereum-rockawayx-usdc' is 143.9h old"
+   "msg": "Grokbot reading 'pos:morpho-ethereum-rockawayx-usdc' is 149.0h old"
   },
   {
    "sev": "warn",
    "key": "stale:pos:morpho-ethereum-pt-reusd-may2027-usdc",
-   "msg": "Grokbot reading 'pos:morpho-ethereum-pt-reusd-may2027-usdc' is 133.0h old"
+   "msg": "Grokbot reading 'pos:morpho-ethereum-pt-reusd-may2027-usdc' is 138.1h old"
   },
   {
    "sev": "warn",
    "key": "stale:pos:morpho-ethereum-syrupusdc-usdc",
-   "msg": "Grokbot reading 'pos:morpho-ethereum-syrupusdc-usdc' is 5.0h old"
+   "msg": "Grokbot reading 'pos:morpho-ethereum-syrupusdc-usdc' is 10.1h old"
   },
   {
    "sev": "warn",
    "key": "size:llama:re protoco",
-   "msg": "DefiLlama re protocol TVL (all its products) (our tokens: reUSD, reUSDe) -28% in 7d ($374M -> $269M): protocol-wide context, check the token's own size"
+   "msg": "DefiLlama re protocol TVL (all its products) (our tokens: reUSD, reUSDe) -21% in 7d ($341M -> $269M): protocol-wide context, check the token's own size"
   },
   {
    "sev": "warn",
    "key": "size:llama:maple prot",
-   "msg": "DefiLlama maple protocol TVL (all its products) (our tokens: syrupUSDC, syrupUSDG, syrupUSDT) -17% in 7d ($1811M -> $1500M): protocol-wide context, check the token's own size"
+   "msg": "DefiLlama maple protocol TVL (all its products) (our tokens: syrupUSDC, syrupUSDG, syrupUSDT) -18% in 7d ($1811M -> $1492M): protocol-wide context, check the token's own size"
   },
   {
    "sev": "warn",
@@ -214,7 +204,12 @@
   {
    "sev": "warn",
    "key": "pgsup:AaveV3|Monad|syrupUSDC|USDT0",
-   "msg": "Aave V3 Monad syrupUSDC/USDT0: supply APY page 1.00% vs yieldz 5.06%"
+   "msg": "Aave V3 Monad syrupUSDC/USDT0: supply APY page 1.00% vs yieldz 4.79%"
+  },
+  {
+   "sev": "warn",
+   "key": "pgbor:Morpho|Ethereum|mF-ONE|USDC",
+   "msg": "Morpho Ethereum mF-ONE/USDC: borrow APY page 7.53% vs yieldz 6.06%"
   },
   {
    "sev": "warn",
@@ -224,7 +219,7 @@
   {
    "sev": "warn",
    "key": "debtpeg:crvUSD",
-   "msg": "crvUSD (debt) trades at $0.9961, below 0.9975: valued at market"
+   "msg": "crvUSD (debt) trades at $0.9964, below 0.9975: valued at market"
   }
  ]
 }
