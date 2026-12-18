@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-18T17:04:43+00:00",
+ "generated": "2026-12-18T17:37:27+00:00",
  "every_minutes": 10,
  "rules": [
   "read the page in the browser, never an API",
@@ -27,7 +27,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 35602,
+   "expect_net_usd": 35605,
    "per_debt": false
   },
   {
@@ -71,7 +71,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 12298,
+   "expect_net_usd": 12299,
    "per_debt": true
   },
   {
@@ -150,7 +150,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 17469,
+   "expect_net_usd": 17470,
    "per_debt": false
   },
   {
@@ -171,7 +171,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 26899,
+   "expect_net_usd": 26935,
    "per_debt": false
   },
   {
@@ -268,7 +268,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 6362,
+   "expect_net_usd": 6363,
    "per_debt": false
   },
   {
@@ -289,7 +289,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 16010,
+   "expect_net_usd": 16018,
    "per_debt": false
   },
   {
@@ -356,6 +356,27 @@
    "per_debt": false
   },
   {
+   "key": "pos:loopscale-solana-prime-usdc",
+   "protocol": "Loopscale",
+   "chain": "Solana",
+   "collateral": "PRIME",
+   "debts": [
+    "USDC"
+   ],
+   "url": "https://app.loopscale.com/",
+   "how": "portfolio / loans for the Solana wallet",
+   "fields": [
+    "net_value_usd",
+    "collateral_usd",
+    "debt_usd",
+    "health",
+    "supply_apy",
+    "borrow_apy"
+   ],
+   "expect_net_usd": 37597,
+   "per_debt": false
+  },
+  {
    "key": "pos:loopscale-solana-onyc-usdc",
    "protocol": "Loopscale",
    "chain": "Solana",
@@ -374,27 +395,6 @@
     "borrow_apy"
    ],
    "expect_net_usd": 24469,
-   "per_debt": false
-  },
-  {
-   "key": "pos:loopscale-solana-prime-usdc",
-   "protocol": "Loopscale",
-   "chain": "Solana",
-   "collateral": "PRIME",
-   "debts": [
-    "USDC"
-   ],
-   "url": "https://app.loopscale.com/",
-   "how": "portfolio / loans for the Solana wallet",
-   "fields": [
-    "net_value_usd",
-    "collateral_usd",
-    "debt_usd",
-    "health",
-    "supply_apy",
-    "borrow_apy"
-   ],
-   "expect_net_usd": 37635,
    "per_debt": false
   }
  ],
