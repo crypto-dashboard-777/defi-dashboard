@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-18T15:23:22+00:00",
+ "generated": "2026-12-18T15:58:21+00:00",
  "every_minutes": 10,
  "rules": [
   "read the page in the browser, never an API",
@@ -27,7 +27,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 35591,
+   "expect_net_usd": 35616,
    "per_debt": false
   },
   {
@@ -49,7 +49,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 11163,
+   "expect_net_usd": 11153,
    "per_debt": true
   },
   {
@@ -71,7 +71,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 12289,
+   "expect_net_usd": 12283,
    "per_debt": true
   },
   {
@@ -92,7 +92,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 31446,
+   "expect_net_usd": 31468,
    "per_debt": false
   },
   {
@@ -113,7 +113,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 26814,
+   "expect_net_usd": 26796,
    "per_debt": false
   },
   {
@@ -129,7 +129,7 @@
     "implied_apy",
     "pt_price"
    ],
-   "expect_net_usd": 15707,
+   "expect_net_usd": 15708,
    "per_debt": false
   },
   {
@@ -150,7 +150,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 17476,
+   "expect_net_usd": 17488,
    "per_debt": false
   },
   {
@@ -171,7 +171,23 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 26910,
+   "expect_net_usd": 26906,
+   "per_debt": false
+  },
+  {
+   "key": "pos:maple-ethereum-usdt",
+   "protocol": "Maple",
+   "chain": "Ethereum",
+   "collateral": "USDT",
+   "debts": [],
+   "url": "",
+   "how": "",
+   "fields": [
+    "net_value_usd",
+    "implied_apy",
+    "pt_price"
+   ],
+   "expect_net_usd": 58404,
    "per_debt": false
   },
   {
@@ -187,7 +203,7 @@
     "implied_apy",
     "pt_price"
    ],
-   "expect_net_usd": 44491,
+   "expect_net_usd": 44495,
    "per_debt": false
   },
   {
@@ -209,7 +225,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 17194,
+   "expect_net_usd": 9905,
    "per_debt": true
   },
   {
@@ -231,7 +247,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 40401,
+   "expect_net_usd": 40847,
    "per_debt": true
   },
   {
@@ -252,7 +268,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 6385,
+   "expect_net_usd": 6365,
    "per_debt": false
   },
   {
@@ -273,7 +289,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 16010,
+   "expect_net_usd": 16012,
    "per_debt": false
   },
   {
@@ -294,7 +310,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 6299,
+   "expect_net_usd": 6297,
    "per_debt": false
   },
   {
@@ -315,7 +331,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 28756,
+   "expect_net_usd": 28727,
    "per_debt": false
   },
   {
@@ -378,13 +394,14 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 37630,
+   "expect_net_usd": 37632,
    "per_debt": false
   }
  ],
  "yields": [
   "ONYC",
   "PRIME",
+  "USDT",
   "mF-ONE",
   "mGLOBAL",
   "reUSD",
