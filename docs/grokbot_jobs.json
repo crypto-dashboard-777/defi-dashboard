@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-18T17:37:27+00:00",
+ "generated": "2026-12-18T19:12:13+00:00",
  "every_minutes": 10,
  "rules": [
   "read the page in the browser, never an API",
@@ -27,7 +27,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 35605,
+   "expect_net_usd": 35602,
    "per_debt": false
   },
   {
@@ -49,7 +49,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 11159,
+   "expect_net_usd": 11161,
    "per_debt": true
   },
   {
@@ -92,7 +92,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 31495,
+   "expect_net_usd": 31483,
    "per_debt": false
   },
   {
@@ -150,7 +150,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 17470,
+   "expect_net_usd": 17481,
    "per_debt": false
   },
   {
@@ -171,23 +171,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 26935,
-   "per_debt": false
-  },
-  {
-   "key": "pos:maple-ethereum-usdt",
-   "protocol": "Maple",
-   "chain": "Ethereum",
-   "collateral": "USDT",
-   "debts": [],
-   "url": "",
-   "how": "",
-   "fields": [
-    "net_value_usd",
-    "implied_apy",
-    "pt_price"
-   ],
-   "expect_net_usd": 64190,
+   "expect_net_usd": 26882,
    "per_debt": false
   },
   {
@@ -225,7 +209,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 4233,
+   "expect_net_usd": 4234,
    "per_debt": true
   },
   {
@@ -247,7 +231,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 40842,
+   "expect_net_usd": 40840,
    "per_debt": true
   },
   {
@@ -268,7 +252,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 6363,
+   "expect_net_usd": 6352,
    "per_debt": false
   },
   {
@@ -289,7 +273,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 16018,
+   "expect_net_usd": 16027,
    "per_debt": false
   },
   {
@@ -331,7 +315,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 28718,
+   "expect_net_usd": 28721,
    "per_debt": false
   },
   {
@@ -356,27 +340,6 @@
    "per_debt": false
   },
   {
-   "key": "pos:loopscale-solana-prime-usdc",
-   "protocol": "Loopscale",
-   "chain": "Solana",
-   "collateral": "PRIME",
-   "debts": [
-    "USDC"
-   ],
-   "url": "https://app.loopscale.com/",
-   "how": "portfolio / loans for the Solana wallet",
-   "fields": [
-    "net_value_usd",
-    "collateral_usd",
-    "debt_usd",
-    "health",
-    "supply_apy",
-    "borrow_apy"
-   ],
-   "expect_net_usd": 37597,
-   "per_debt": false
-  },
-  {
    "key": "pos:loopscale-solana-onyc-usdc",
    "protocol": "Loopscale",
    "chain": "Solana",
@@ -394,14 +357,34 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 24469,
+   "expect_net_usd": 54438,
+   "per_debt": false
+  },
+  {
+   "key": "pos:loopscale-solana-prime-usdc",
+   "protocol": "Loopscale",
+   "chain": "Solana",
+   "collateral": "PRIME",
+   "debts": [
+    "USDC"
+   ],
+   "url": "https://app.loopscale.com/",
+   "how": "portfolio / loans for the Solana wallet",
+   "fields": [
+    "net_value_usd",
+    "collateral_usd",
+    "debt_usd",
+    "health",
+    "supply_apy",
+    "borrow_apy"
+   ],
+   "expect_net_usd": 37603,
    "per_debt": false
   }
  ],
  "yields": [
   "ONYC",
   "PRIME",
-  "USDT",
   "mF-ONE",
   "mGLOBAL",
   "reUSD",
