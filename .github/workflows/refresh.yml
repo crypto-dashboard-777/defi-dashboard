@@ -9,7 +9,8 @@ name: Refresh DeFi Dashboard
 # exits in a few seconds.
 #
 # To stop it: cancel the running job in the Actions tab (a cancelled run does
-# not start a successor) and disable the workflow.
+# not start a successor) and disable the workflow. Pushing a change to this
+# file makes the running loop hand over to a fresh run within 10 minutes.
 on:
   schedule:
     - cron: '*/30 * * * *'
