@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-19T10:47:10+00:00",
+ "generated": "2026-12-19T13:07:26+00:00",
  "snapshot": "2026-12-19 09:36:32",
- "headline": "DeFi $498.4k | 7d earned $675 | 4 critical",
- "message": "DeFi digest 19 Dec 10:47 UTC\nTotal $498.4k (24h n/a, 7d -$7,530).\nEarned (real, moves excluded): 24h +$278, 7d +$675, 30d +$3,408. Money moved 7d -$8,435.\nCRITICAL (4): Aave V4 Ethereum syrupUSDG/USDG: health 1.010 (< 1.02) | Aave V4 Ethereum sUSDe/USDT: health 1.011 (< 1.02) | Morpho Arc syrupUSDC/USDC: collateral yield 4.90% < borrow 5.97% - negative carry | syrupUSDC: issuer page TVL -18% in 3d ($1310M -> $1080M) - money leaving\nWarnings (13): Fluid Arbitrum sUSDai/GHO: health 1.024 (< 1.04) | Fluid Ethereum reUSD/USDT: health 1.039 (< 1.04) | Curve LlamaLend Ethereum sfrxUSD/crvUSD: health 1.026 (< 1.04) | Aave V3 Monad syrupUSDC/USDT0: health 1.023 (< 1.04)\nBest now: PRIME/USDC 41%, sfrxUSD/crvUSD 27%, sUSDai/GHO 26%\nWorst now: sUSDe/USDT0 10%, sUSDe/USDT 7%, syrupUSDC/USDC -2%\nGrokbot: 60 page readings older than expected.",
+ "headline": "DeFi $498.4k | 7d earned $675 | 3 critical",
+ "message": "DeFi digest 19 Dec 13:07 UTC\nTotal $498.4k (24h n/a, 7d -$7,530).\nEarned (real, moves excluded): 24h +$278, 7d +$675, 30d +$3,408. Money moved 7d -$8,435.\nCRITICAL (3): Aave V4 Ethereum syrupUSDG/USDG: health 1.010 (< 1.02) | Aave V4 Ethereum sUSDe/USDT: health 1.011 (< 1.02) | Morpho Arc syrupUSDC/USDC: collateral yield 4.90% < borrow 5.97% - negative carry\nWarnings (15): no fresh snapshot for 3.5 hours (the Mac may be asleep): every number on the dashboard is  | syrupUSDC: issuer page TVL -11% in 3d ($1220M -> $1080M) | Fluid Arbitrum sUSDai/GHO: health 1.024 (< 1.04) | Fluid Ethereum reUSD/USDT: health 1.039 (< 1.04)\nBest now: PRIME/USDC 41%, sfrxUSD/crvUSD 27%, sUSDai/GHO 26%\nWorst now: sUSDe/USDT0 10%, sUSDe/USDT 7%, syrupUSDC/USDC -2%\nGrokbot: 60 page readings older than expected.",
  "critical": [
   {
    "key": "AaveV4|Ethereum|syrupUSDG|USDG:hf",
@@ -15,13 +15,17 @@
   {
    "key": "Morpho|Arc|syrupUSDC|USDC:carry",
    "msg": "Morpho Arc syrupUSDC/USDC: collateral yield 4.90% < borrow 5.97% - negative carry"
-  },
-  {
-   "key": "size:syrupUSDC:issuer page ",
-   "msg": "syrupUSDC: issuer page TVL -18% in 3d ($1310M -> $1080M) - money leaving"
   }
  ],
  "warnings": [
+  {
+   "key": "stale:snapshot",
+   "msg": "no fresh snapshot for 3.5 hours (the Mac may be asleep): every number on the dashboard is that old"
+  },
+  {
+   "key": "size:syrupUSDC:issuer page ",
+   "msg": "syrupUSDC: issuer page TVL -11% in 3d ($1220M -> $1080M)"
+  },
   {
    "key": "Fluid|Arbitrum|sUSDai|GHO:hf",
    "msg": "Fluid Arbitrum sUSDai/GHO: health 1.024 (< 1.04)"
@@ -83,7 +87,7 @@
   "7d": 675.4750227094773,
   "30d": 3407.616875701955
  },
- "moved_7d": -8434.837878459144,
+ "moved_7d": -8434.837878459115,
  "positions": [
   {
    "id": "AaveV3|Ethereum|mGLOBAL|RLUSD",
