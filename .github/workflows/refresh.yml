@@ -1,12 +1,23 @@
 name: Refresh DeFi Dashboard
 
-# Cloud copy of refresh_and_push.sh. GitHub's scheduler is best effort and can
-# skip runs, so an always-on worker (Railway) should also trigger this via
-# workflow_dispatch / repository_dispatch.
+# Cloud copy of refresh_and_push.sh, run as a continuous loop.
+#
+# GitHub's own scheduler is best effort (it fired every 4-6 hours, not every
+# 30 minutes), so one run loops for ~5h20m, refreshing every 10 minutes, and
+# then starts its successor. The schedule below is only a watchdog that
+# restarts the loop if it ever stops. A run that finds a loop already going
+# exits in a few seconds.
+#
+# To stop it: cancel the running job in the Actions tab (a cancelled run does
+# not start a successor) and disable the workflow.
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '*/30 * * * *'
   workflow_dispatch:
+    inputs:
+      takeover:
+        description: 'Set by a finishing loop when it starts its successor'
+        default: 'false'
   repository_dispatch:
     types: [refresh]
   push:
@@ -15,62 +26,119 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
-concurrency:
-  group: refresh
-  cancel-in-progress: false
+env:
+  GH_TOKEN: ${{ github.token }}
+  DEBANK_WALLET: ${{ vars.DEBANK_WALLET || '0xe16be042f9433779909a972669be3a2003956348' }}
+  SOL_WALLET: ${{ vars.SOL_WALLET || '36RwE5mMFqZhkMrC445AYXSQpj8xDtRLC3QfnNx18e1F' }}
+  OFFCHAIN_USD: '0'
+  INBOX_URL: ${{ secrets.INBOX_URL }}
+  INBOX_KEY: ${{ secrets.INBOX_KEY }}
+  NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+  TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+  TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+  TAKEOVER: ${{ inputs.takeover }}
+  INTERVAL_SECONDS: '600'
+  LOOP_SECONDS: '19200'
 
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 350
     steps:
+      - name: Yield if a loop is already running
+        id: guard
+        run: |
+          if [ "$TAKEOVER" != "true" ]; then
+            N=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/refresh.yml/runs?status=in_progress&per_page=30" \
+                  --jq "[.workflow_runs[] | select(.id < $GITHUB_RUN_ID)] | length" 2>/dev/null || echo 0)
+            if [ "${N:-0}" -gt 0 ]; then
+              echo "A loop is already running - nothing to do."
+              echo "run=no" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "run=yes" >> "$GITHUB_OUTPUT"
+
       # Shallow clone: the full history is several GB and is not needed.
       - uses: actions/checkout@v4
+        if: steps.guard.outputs.run == 'yes'
         with:
           fetch-depth: 1
 
       - uses: actions/setup-python@v5
+        if: steps.guard.outputs.run == 'yes'
         with:
           python-version: '3.11'
 
       - name: Install dependencies
+        if: steps.guard.outputs.run == 'yes'
         run: |
           pip install -r requirements.txt
           playwright install --with-deps chromium
 
-      - name: Refresh positions
-        env:
-          DEBANK_WALLET: ${{ vars.DEBANK_WALLET || '0xe16be042f9433779909a972669be3a2003956348' }}
-          SOL_WALLET: ${{ vars.SOL_WALLET || '36RwE5mMFqZhkMrC445AYXSQpj8xDtRLC3QfnNx18e1F' }}
-          OFFCHAIN_USD: '0'
-        run: python outputs/refresh_positions.py
-
-      - name: Run market monitor
-        env:
-          INBOX_URL: ${{ secrets.INBOX_URL }}
-          INBOX_KEY: ${{ secrets.INBOX_KEY }}
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python outputs/market_monitor.py
-
-      - name: Commit and push
+      - name: Refresh loop
+        if: steps.guard.outputs.run == 'yes'
         run: |
-          cp docs/index.html index.html
-          cp docs/history.html history.html
+          set +e
           git config user.name  "defi-dashboard-bot"
           git config user.email "defi-dashboard-bot@users.noreply.github.com"
-          git add docs/ index.html history.html monitor.html ledger.html value.html returns.html collateral.html markets.html snapshots.html snapshots.csv digest.json grokbot_jobs.json alerts.html details.html reconcile.html GROKBOT.md outputs/monitor outputs/snapshots/ outputs/debank_positions_log.xlsx
-          git diff --staged --quiet && exit 0
-          git commit -m "refresh: $(date -u '+%Y-%m-%d %H:%M UTC') (cloud)"
-          # Another writer (a second run, or the Mac) may have pushed meanwhile.
-          # Snapshots have unique names; generated pages are regenerated every
-          # run, so on a conflict keep this run's copy (-X theirs in a rebase).
-          for i in 1 2 3 4; do
-            git push origin HEAD:main && exit 0
-            git fetch --depth=50 origin main
-            git rebase -X theirs origin/main || git rebase --abort
-            sleep $((i * 3))
+          WF0=$(git rev-parse HEAD:.github/workflows/refresh.yml)
+          END=$((SECONDS + LOOP_SECONDS))
+          I=0
+          while [ $SECONDS -lt $END ]; do
+            I=$((I + 1)); T0=$SECONDS
+            echo "::group::iteration $I $(date -u '+%H:%M:%S UTC')"
+
+            # Pick up anything pushed meanwhile (code changes, the Mac's runs).
+            git fetch -q --depth=1 origin main && git reset -q --hard FETCH_HEAD
+            if [ "$(git rev-parse HEAD:.github/workflows/refresh.yml)" != "$WF0" ]; then
+              echo "Workflow file changed - handing over to a fresh run."
+              echo "::endgroup::"; break
+            fi
+            # Two loops can start at the same moment; the younger one leaves.
+            if [ $I -gt 1 ]; then
+              N=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/refresh.yml/runs?status=in_progress&per_page=30" \
+                    --jq "[.workflow_runs[] | select(.id < $GITHUB_RUN_ID)] | length" 2>/dev/null || echo 0)
+              if [ "${N:-0}" -gt 0 ]; then
+                echo "An older loop is running - leaving."
+                echo "handover=no" >> "$GITHUB_ENV"
+                echo "::endgroup::"; break
+              fi
+            fi
+
+            python outputs/refresh_positions.py || echo "::warning::refresh_positions failed in iteration $I"
+            python outputs/market_monitor.py    || echo "::warning::market_monitor failed in iteration $I"
+
+            cp docs/index.html index.html
+            cp docs/history.html history.html
+            git add docs/ index.html history.html monitor.html ledger.html value.html returns.html collateral.html markets.html snapshots.html snapshots.csv digest.json grokbot_jobs.json alerts.html details.html reconcile.html GROKBOT.md outputs/monitor outputs/snapshots/ outputs/debank_positions_log.xlsx
+            if ! git diff --staged --quiet; then
+              git commit -q -m "refresh: $(date -u '+%Y-%m-%d %H:%M UTC') (cloud)"
+              # Snapshots have unique names and the pages are regenerated every
+              # run, so on a conflict this run's copy wins (-X theirs in a rebase).
+              PUSHED=no
+              for n in 1 2 3 4; do
+                git push -q origin HEAD:main && { PUSHED=yes; break; }
+                git fetch -q --depth=50 origin main
+                git rebase -X theirs FETCH_HEAD || git rebase --abort
+                sleep $((n * 3))
+              done
+              [ $PUSHED = yes ] || echo "::warning::push failed in iteration $I"
+            fi
+            echo "::endgroup::"
+
+            LEFT=$((INTERVAL_SECONDS - (SECONDS - T0)))
+            [ $LEFT -gt 0 ] && [ $((SECONDS + LEFT)) -lt $END ] && sleep $LEFT
+            [ $LEFT -gt 0 ] && [ $((SECONDS + LEFT)) -ge $END ] && break
           done
-          exit 1
+          exit 0
+
+      - name: Start the next loop
+        if: ${{ !cancelled() && steps.guard.outputs.run == 'yes' && env.handover != 'no' }}
+        run: |
+          # If this run broke early, wait before retrying so a broken setup
+          # cannot spin in a tight loop.
+          [ "${{ job.status }}" = "success" ] || sleep 300
+          gh workflow run refresh.yml --repo "$GITHUB_REPOSITORY" --ref main -f takeover=true
