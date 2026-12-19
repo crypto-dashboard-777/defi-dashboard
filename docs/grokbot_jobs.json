@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-19T18:06:48+00:00",
+ "generated": "2026-12-19T18:41:23+00:00",
  "every_minutes": 10,
  "rules": [
   "read the page in the browser, never an API",
@@ -27,7 +27,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 81388,
+   "expect_net_usd": 81398,
    "per_debt": false
   },
   {
@@ -71,7 +71,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 12256,
+   "expect_net_usd": 12279,
    "per_debt": true
   },
   {
@@ -150,7 +150,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 17520,
+   "expect_net_usd": 17536,
    "per_debt": false
   },
   {
@@ -171,7 +171,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 26973,
+   "expect_net_usd": 26982,
    "per_debt": false
   },
   {
@@ -209,7 +209,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 40200,
+   "expect_net_usd": 40207,
    "per_debt": true
   },
   {
@@ -230,7 +230,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 6431,
+   "expect_net_usd": 6434,
    "per_debt": false
   },
   {
@@ -293,7 +293,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 28698,
+   "expect_net_usd": 28729,
    "per_debt": false
   },
   {
@@ -314,28 +314,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 3054,
-   "per_debt": false
-  },
-  {
-   "key": "pos:loopscale-solana-prime-usdc",
-   "protocol": "Loopscale",
-   "chain": "Solana",
-   "collateral": "PRIME",
-   "debts": [
-    "USDC"
-   ],
-   "url": "https://app.loopscale.com/",
-   "how": "portfolio / loans for the Solana wallet",
-   "fields": [
-    "net_value_usd",
-    "collateral_usd",
-    "debt_usd",
-    "health",
-    "supply_apy",
-    "borrow_apy"
-   ],
-   "expect_net_usd": 37606,
+   "expect_net_usd": 3056,
    "per_debt": false
   },
   {
@@ -356,7 +335,28 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 39535,
+   "expect_net_usd": 49506,
+   "per_debt": false
+  },
+  {
+   "key": "pos:loopscale-solana-prime-usdc",
+   "protocol": "Loopscale",
+   "chain": "Solana",
+   "collateral": "PRIME",
+   "debts": [
+    "USDC"
+   ],
+   "url": "https://app.loopscale.com/",
+   "how": "portfolio / loans for the Solana wallet",
+   "fields": [
+    "net_value_usd",
+    "collateral_usd",
+    "debt_usd",
+    "health",
+    "supply_apy",
+    "borrow_apy"
+   ],
+   "expect_net_usd": 37607,
    "per_debt": false
   },
   {
@@ -377,7 +377,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 28245,
+   "expect_net_usd": 28285,
    "per_debt": false
   }
  ],
