@@ -1,29 +1,34 @@
 name: Refresh DeFi Dashboard
 
+# Cloud copy of refresh_and_push.sh. GitHub's scheduler is best effort and can
+# skip runs, so an always-on worker (Railway) should also trigger this via
+# workflow_dispatch / repository_dispatch.
 on:
   schedule:
-    - cron: '*/30 * * * *'   # every 30 min (GitHub may delay a few minutes)
-  workflow_dispatch:           # manual trigger via GitHub UI
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+  repository_dispatch:
+    types: [refresh]
+  push:
+    paths:
+      - '.github/workflows/refresh.yml'
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: refresh
   cancel-in-progress: false
 
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    timeout-minutes: 25
     steps:
+      # Shallow clone: the full history is several GB and is not needed.
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       - uses: actions/setup-python@v5
         with:
@@ -43,38 +48,29 @@ jobs:
 
       - name: Run market monitor
         env:
+          INBOX_URL: ${{ secrets.INBOX_URL }}
+          INBOX_KEY: ${{ secrets.INBOX_KEY }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python outputs/market_monitor.py
 
-      - name: Prepare site files
+      - name: Commit and push
         run: |
-          mkdir -p _site/career-calculator
-          cp docs/index.html _site/index.html
-          cp docs/history.html _site/history.html
-          cp docs/monitor.html docs/value.html docs/returns.html docs/collateral.html docs/snapshots.html docs/snapshots.csv docs/markets.html _site/
-          cp career-calculator/index.html _site/career-calculator/index.html
-          touch _site/.nojekyll
-
-      - name: Commit snapshot and data back to repo
-        run: |
-          git config user.name  "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add monitor.html value.html returns.html collateral.html markets.html snapshots.html snapshots.csv docs/index.html docs/history.html docs/monitor.html docs/value.html docs/returns.html docs/collateral.html docs/snapshots.html docs/snapshots.csv docs/markets.html outputs/monitor outputs/snapshots/ outputs/debank_positions_log.xlsx
-          git diff --staged --quiet || git commit -m "refresh: $(date -u '+%Y-%m-%d %H:%M UTC')"
-          git fetch origin main
-          git rebase origin/main
-          git push
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: '_site'
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+          cp docs/index.html index.html
+          cp docs/history.html history.html
+          git config user.name  "defi-dashboard-bot"
+          git config user.email "defi-dashboard-bot@users.noreply.github.com"
+          git add docs/ index.html history.html monitor.html ledger.html value.html returns.html collateral.html markets.html snapshots.html snapshots.csv digest.json grokbot_jobs.json alerts.html details.html reconcile.html GROKBOT.md outputs/monitor outputs/snapshots/ outputs/debank_positions_log.xlsx
+          git diff --staged --quiet && exit 0
+          git commit -m "refresh: $(date -u '+%Y-%m-%d %H:%M UTC') (cloud)"
+          # Another writer (a second run, or the Mac) may have pushed meanwhile.
+          # Snapshots have unique names; generated pages are regenerated every
+          # run, so on a conflict keep this run's copy (-X theirs in a rebase).
+          for i in 1 2 3 4; do
+            git push origin HEAD:main && exit 0
+            git fetch --depth=50 origin main
+            git rebase -X theirs origin/main || git rebase --abort
+            sleep $((i * 3))
+          done
+          exit 1
