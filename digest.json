@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-20T07:24:35+00:00",
- "snapshot": "2026-12-20 07:24:07",
- "headline": "DeFi $508.4k | 7d earned $580 | 5 critical",
- "message": "DeFi digest 20 Dec 07:24 UTC\nTotal $508.4k (24h n/a, 7d +$1,548).\nEarned (real, moves excluded): 24h -$69, 7d +$580, 30d +$3,094. Money moved 7d +$969.\nCRITICAL (5): Aave V4 Ethereum syrupUSDG/USDG: health 1.010 (< 1.02) | Aave V4 Ethereum sUSDe/USDT: health 1.011 (< 1.02) | Morpho Arc syrupUSDC/USDC: collateral yield 4.90% < borrow 6.11% - negative carry | reUSDe: market price $1.4100 is -3.58% vs NAV 1.4623 (more than 2% away) | reUSD: on-chain supply x price -54% in 30d ($341M -> $156M) - money leaving\nWarnings (21): sUSDe: supply x NAV +3.8% in 6h (big inflow) | syrupUSDC: issuer page TVL -11% in 3d ($1220M -> $1080M) | DefiLlama maple protocol TVL (all its products) (our tokens: syrupUSDC, syrupUSDG) -13% in | Aave V3 Ethereum mGLOBAL/RLUSD: borrow APY page 3.46% vs yieldz 4.79%\nBest now: PRIME/USDC 41%, PT-reUSD-20MAY2027/USDT 33%, sfrxUSD/crvUSD 25%\nWorst now: sUSDe/USDT0 10%, sUSDe/USDT 6%, syrupUSDC/USDC -3%\nBorrow rate up >=1pt in 24h: syrupUSDC/USDC 2.6%->6.1%\nGrokbot: 60 page readings older than expected.",
+ "generated": "2026-12-20T07:24:29+00:00",
+ "snapshot": "2026-12-20 06:50:27",
+ "headline": "DeFi $508.4k | 7d earned $640 | 4 critical",
+ "message": "DeFi digest 20 Dec 07:24 UTC\nTotal $508.4k (24h n/a, 7d +$1,626).\nEarned (real, moves excluded): 24h -$57, 7d +$640, 30d +$3,107. Money moved 7d +$986.\nCRITICAL (4): Aave V4 Ethereum syrupUSDG/USDG: health 1.010 (< 1.02) | Aave V4 Ethereum sUSDe/USDT: health 1.011 (< 1.02) | Morpho Arc syrupUSDC/USDC: collateral yield 4.90% < borrow 6.11% - negative carry | reUSD: on-chain supply x price -54% in 30d ($341M -> $156M) - money leaving\nWarnings (21): sUSDe: supply x NAV +3.8% in 6h (big inflow) | syrupUSDC: issuer page TVL -11% in 3d ($1220M -> $1080M) | DefiLlama maple protocol TVL (all its products) (our tokens: syrupUSDC, syrupUSDG) -13% in | Aave V3 Ethereum mGLOBAL/RLUSD: borrow APY page 3.46% vs yieldz 4.79%\nBest now: PRIME/USDC 41%, PT-reUSD-20MAY2027/USDT 33%, sfrxUSD/crvUSD 25%\nWorst now: sUSDe/USDT0 10%, sUSDe/USDT 6%, syrupUSDC/USDC -3%\nBorrow rate up >=1pt in 24h: syrupUSDC/USDC 2.6%->6.1%\nGrokbot: 60 page readings older than expected.",
  "critical": [
   {
    "key": "AaveV4|Ethereum|syrupUSDG|USDG:hf",
@@ -111,11 +111,11 @@
  "change_24h": null,
  "change_7d": 1548.207121859421,
  "earned": {
-  "24h": -69.41501076102213,
-  "7d": 579.619368429534,
-  "30d": 3094.0095232508393
+  "24h": -56.58744824640962,
+  "7d": 640.4107494967157,
+  "30d": 3106.837085765452
  },
- "moved_7d": 968.5877534298816,
+ "moved_7d": 986.0425303410084,
  "positions": [
   {
    "id": "AaveV3|Ethereum|mGLOBAL|RLUSD",
@@ -168,8 +168,8 @@
   },
   {
    "id": "CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
-   "net": 27804,
-   "live_return_pct": 25.2,
+   "net": 27678,
+   "live_return_pct": 25.3,
    "borrow_pct": 2.3,
    "health": 1.0257
   },
@@ -238,7 +238,7 @@
   },
   {
    "id": "Kamino|Solana|PST|PYUSD",
-   "net": 28267,
+   "net": 28268,
    "live_return_pct": 16.4,
    "borrow_pct": 6.54,
    "health": 1.0272
@@ -270,8 +270,7 @@
    "DefiLlama re protocol TVL (all its products)": 269317225
   },
   "reUSDe": {
-   "on-chain supply x price": 28875812,
-   "CoinGecko market cap": 28968766,
+   "on-chain supply x price": 29555047,
    "DefiLlama re protocol TVL (all its products)": 269317225
   },
   "sUSDai": {
@@ -285,7 +284,7 @@
    "DefiLlama ethena-usde protocol TVL (all its products)": 4767652834
   },
   "sfrxUSD": {
-   "on-chain supply x price": 29773712,
+   "on-chain supply x price": 29773714,
    "CoinGecko market cap": 30012195,
    "DefiLlama frax-usd protocol TVL (all its products)": 86366846
   },
