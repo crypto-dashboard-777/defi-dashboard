@@ -1,0 +1,121 @@
+{
+ "readings": [
+  {
+   "key": "pos:aavev3-ethereum-mglobal-rlusd",
+   "label": "Aave V3 Ethereum mGLOBAL",
+   "url": "https://app.aave.com/dashboard/?marketName=proto_horizon_v3",
+   "ts": "2026-12-20T07:57:43Z",
+   "source": "cloud browser (watch-only)",
+   "values": {
+    "net_apy": -1.87,
+    "health": 1.07,
+    "net_value_usd": 81340.0,
+    "supply_apy": 0.0,
+    "collateral_usd": 139110.0,
+    "collateral_tokens": 134600.0,
+    "supplies": {
+     "mGLOBAL": {
+      "amount": 134600.0,
+      "usd": 139110.0,
+      "apy": 0.0
+     },
+     "USDC": {
+      "amount": 45787.58,
+      "usd": 45783.07,
+      "apy": 4.51
+     }
+    },
+    "debts": {
+     "RLUSD": {
+      "amount": 103560.0,
+      "usd": 103550.0,
+      "apy": 3.46
+     }
+    },
+    "debt_usd": 103550.0,
+    "borrow_apy": 3.46,
+    "borrow_apy_before_incentives": 3.46,
+    "borrow_power_used": 99.26
+   },
+   "note": "Supply mGLOBAL 0.00% (row APY = Aave incentive/bonus). Borrow rows: RLUSD $103550 at 3.46%. Read by the cloud job in watch-only mode."
+  },
+  {
+   "key": "pos:aavev3-monad-syrupusdc-usdt0",
+   "label": "Aave V3 Monad syrupUSDC",
+   "url": "https://app.aave.com/dashboard/?marketName=proto_monad_v3",
+   "ts": "2026-12-20T07:57:52Z",
+   "source": "cloud browser (watch-only)",
+   "values": {
+    "net_apy": -39.4,
+    "health": 1.02,
+    "net_value_usd": 40190.0,
+    "supply_apy": 0.99,
+    "collateral_usd": 399250.0,
+    "collateral_tokens": 333070.0,
+    "supplies": {
+     "syrupUSDC": {
+      "amount": 333070.0,
+      "usd": 399250.0,
+      "apy": 0.99
+     }
+    },
+    "debts": {
+     "GHO": {
+      "amount": 305860.0,
+      "usd": 305860.0,
+      "apy": 4.33
+     },
+     "USDT0": {
+      "amount": 53236.51,
+      "usd": 53196.86,
+      "apy": 4.89
+     }
+    },
+    "debt_usd": 359056.86,
+    "borrow_apy": 4.413,
+    "borrow_apy_before_incentives": 4.41,
+    "borrow_power_used": 99.93
+   },
+   "note": "Supply syrupUSDC 0.99% (row APY = Aave incentive/bonus). Borrow rows: GHO $305860 at 4.33%; USDT0 $53197 at 4.89%. Read by the cloud job in watch-only mode."
+  },
+  {
+   "key": "pos:aavev3-plasma-susde-usdt0",
+   "label": "Aave V3 Plasma sUSDe",
+   "url": "https://app.aave.com/dashboard/?marketName=proto_plasma_v3",
+   "ts": "2026-12-20T07:58:01Z",
+   "source": "cloud browser (watch-only)",
+   "values": {
+    "net_apy": -39.51,
+    "health": 1.02,
+    "net_value_usd": 28480.0,
+    "supply_apy": 0.0,
+    "collateral_usd": 268820.0,
+    "collateral_tokens": 212750.0,
+    "supplies": {
+     "USDT0": {
+      "amount": 31.49,
+      "usd": 31.47,
+      "apy": 3.95
+     },
+     "sUSDe": {
+      "amount": 212750.0,
+      "usd": 268820.0,
+      "apy": 0.0
+     }
+    },
+    "debts": {
+     "USDT0": {
+      "amount": 240530.0,
+      "usd": 240370.0,
+      "apy": 4.08
+     }
+    },
+    "debt_usd": 240370.0,
+    "borrow_apy": 4.08,
+    "borrow_apy_before_incentives": 4.68,
+    "borrow_power_used": 99.35
+   },
+   "note": "Supply sUSDe 0.00% (row APY = Aave incentive/bonus). Borrow rows: USDT0 $240370 at 4.08%. Read by the cloud job in watch-only mode."
+  }
+ ]
+}
