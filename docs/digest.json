@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-20T10:59:52+00:00",
+ "generated": "2026-12-20T11:08:48+00:00",
  "snapshot": "2026-12-20 10:59:27",
  "headline": "DeFi $508.3k | 7d earned $672 | 4 critical",
- "message": "DeFi digest 20 Dec 10:59 UTC\nTotal $508.3k (24h +$9,943, 7d +$718).\nEarned (real, moves excluded): 24h -$92, 7d +$672, 30d +$3,151. Money moved 7d +$310.\nCRITICAL (4): Aave V4 Ethereum syrupUSDG/USDG: health 1.010 (< 1.02) | Aave V4 Ethereum sUSDe/USDT: health 1.011 (< 1.02) | reUSDe: market price $1.4200 is -2.89% vs NAV 1.4623 (more than 2% away) | reUSD: on-chain supply x price -54% in 30d ($341M -> $156M) - money leaving\nWarnings (20): sUSDe: supply x NAV +4.6% in 6h (big inflow) | DefiLlama maple protocol TVL (all its products) (our tokens: syrupUSDC, syrupUSDG) -13% in | Aave V3 Ethereum mGLOBAL/RLUSD: borrow APY page 3.46% vs yieldz 4.79% | Curve LlamaLend Ethereum sfrxUSD/crvUSD: borrow APY page 3.57% vs yieldz 2.30%\nBest now: PRIME/USDC 41%, PT-reUSD-20MAY2027/USDT 33%, sfrxUSD/crvUSD 26%\nWorst now: mGLOBAL/RLUSD 9%, sUSDe/USDT 6%, syrupUSDC/USDC 5%\nBorrow rate up >=1pt in 24h: syrupUSDC/USDC 2.7%->4.9%\nGrokbot: 60 page readings older than expected.",
+ "message": "DeFi digest 20 Dec 11:08 UTC\nTotal $508.3k (24h +$9,943, 7d +$718).\nEarned (real, moves excluded): 24h -$92, 7d +$672, 30d +$3,151. Money moved 7d +$310.\nCRITICAL (4): Aave V4 Ethereum syrupUSDG/USDG: health 1.010 (< 1.02) | Aave V4 Ethereum sUSDe/USDT: health 1.011 (< 1.02) | reUSDe: market price $1.4200 is -2.89% vs NAV 1.4623 (more than 2% away) for 0h | reUSD: on-chain supply x price -54% in 30d ($341M -> $156M) - money leaving\nWarnings (9): sUSDe: supply x NAV +4.6% in 6h (big inflow) | DefiLlama maple protocol TVL (all its products) (our tokens: syrupUSDC, syrupUSDG) -13% in | Fluid Arbitrum sUSDai/GHO: health 1.024 (< 1.04) | Fluid Ethereum reUSD/USDT: health 1.038 (< 1.04)\nBest now: PRIME/USDC 41%, PT-reUSD-20MAY2027/USDT 33%, sfrxUSD/crvUSD 26%\nWorst now: mGLOBAL/RLUSD 8%, sUSDe/USDT 6%, syrupUSDC/USDC 5%\nBorrow rate up >=1pt in 24h: syrupUSDC/USDC 2.7%->4.9%\nGrokbot: 44 page readings older than expected.",
  "critical": [
   {
    "key": "AaveV4|Ethereum|syrupUSDG|USDG:hf",
@@ -14,7 +14,7 @@
   },
   {
    "key": "nav:reUSDe",
-   "msg": "reUSDe: market price $1.4200 is -2.89% vs NAV 1.4623 (more than 2% away)"
+   "msg": "reUSDe: market price $1.4200 is -2.89% vs NAV 1.4623 (more than 2% away) for 0h"
   },
   {
    "key": "size:reUSD:on-chain sup",
@@ -29,18 +29,6 @@
   {
    "key": "size:llama:maple prot",
    "msg": "DefiLlama maple protocol TVL (all its products) (our tokens: syrupUSDC, syrupUSDG) -13% in 7d ($1813M -> $1585M): protocol-wide context, check the token's own size"
-  },
-  {
-   "key": "pgbor:AaveV3|Ethereum|mGLOBAL|RLUSD",
-   "msg": "Aave V3 Ethereum mGLOBAL/RLUSD: borrow APY page 3.46% vs yieldz 4.79%"
-  },
-  {
-   "key": "pgbor:CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
-   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: borrow APY page 3.57% vs yieldz 2.30%"
-  },
-  {
-   "key": "pgbor:Morpho|Ethereum|reUSDe|USDC",
-   "msg": "Morpho Ethereum reUSDe/USDC: borrow APY page 13.14% vs yieldz 11.24%"
   },
   {
    "key": "Fluid|Arbitrum|sUSDai|GHO:hf",
@@ -63,40 +51,8 @@
    "msg": "Kamino Solana PST/PYUSD: health 1.027 (< 1.04)"
   },
   {
-   "key": "pghf:AaveV3|Monad|syrupUSDC|USDT0",
-   "msg": "Aave V3 Monad syrupUSDC/USDT0: health 1.020 on the page (< 1.04)"
-  },
-  {
-   "key": "pghf:AaveV3|Plasma|sUSDe|USDT0",
-   "msg": "Aave V3 Plasma sUSDe/USDT0: health 1.020 on the page (< 1.04)"
-  },
-  {
-   "key": "Morpho|Arc|syrupUSDC|USDC:util",
-   "msg": "Morpho Arc syrupUSDC/USDC: utilization 91%"
-  },
-  {
-   "key": "Fluid|Ethereum|reUSD|USDT:util",
-   "msg": "Fluid Ethereum reUSD/USDT: utilization 91%"
-  },
-  {
-   "key": "Morpho|Ethereum|PT-reUSD-20MAY2027|USDT:util",
-   "msg": "Morpho Ethereum PT-reUSD-20MAY2027/USDT: utilization 90%"
-  },
-  {
-   "key": "Morpho|Ethereum|mF-ONE|USDC:util",
-   "msg": "Morpho Ethereum mF-ONE/USDC: utilization 89%"
-  },
-  {
    "key": "Morpho|Ethereum|reUSDe|USDC:out7",
    "msg": "Morpho Ethereum reUSDe/USDC: market deposits -24% over 7d - outflow"
-  },
-  {
-   "key": "AaveV3|Plasma|sUSDe|USDT0:util",
-   "msg": "Aave V3 Plasma sUSDe/USDT0: utilization 90%"
-  },
-  {
-   "key": "pgsup:AaveV3|Monad|syrupUSDC|USDT0",
-   "msg": "Aave V3 Monad syrupUSDC/USDT0: supply APY page 0.99% vs yieldz 5.02%"
   },
   {
    "key": "debtpeg:crvUSD",
@@ -111,13 +67,13 @@
   "7d": 672.0452394974873,
   "30d": 3150.716437231931
  },
- "moved_7d": 309.9116891134945,
+ "moved_7d": 309.91168911349087,
  "positions": [
   {
    "id": "AaveV3|Ethereum|mGLOBAL|RLUSD",
    "net": 35635,
-   "live_return_pct": 8.9,
-   "borrow_pct": 3.46,
+   "live_return_pct": 8.0,
+   "borrow_pct": 4.79,
    "health": 1.0747
   },
   {
@@ -137,8 +93,8 @@
   {
    "id": "Fluid|Arbitrum|sUSDai|GHO",
    "net": 31783,
-   "live_return_pct": 15.1,
-   "borrow_pct": 5.83,
+   "live_return_pct": 15.2,
+   "borrow_pct": 5.82,
    "health": 1.0236
   },
   {
@@ -158,13 +114,13 @@
   {
    "id": "Fluid|Ethereum|reUSD|USDT",
    "net": 17630,
-   "live_return_pct": 19.2,
-   "borrow_pct": 5.6,
+   "live_return_pct": 18.7,
+   "borrow_pct": 5.68,
    "health": 1.0381
   },
   {
    "id": "CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
-   "net": 27297,
+   "net": 27318,
    "live_return_pct": 25.6,
    "borrow_pct": 2.3,
    "health": 1.0257
@@ -194,28 +150,28 @@
    "id": "Morpho|Ethereum|mF-ONE|USDC",
    "net": 15992,
    "live_return_pct": 10.7,
-   "borrow_pct": 6.4,
+   "borrow_pct": 6.39,
    "health": 1.059
   },
   {
    "id": "Morpho|Ethereum|reUSDe|USDC",
    "net": 6627,
-   "live_return_pct": 15.0,
-   "borrow_pct": 11.24,
+   "live_return_pct": 14.8,
+   "borrow_pct": 11.22,
    "health": 1.0526
   },
   {
    "id": "AaveV3|Plasma|sUSDe|USDT0",
    "net": 28498,
-   "live_return_pct": 9.9,
-   "borrow_pct": 4.08,
+   "live_return_pct": 10.5,
+   "borrow_pct": 4.01,
    "health": 1.0289
   },
   {
    "id": "Fluid|Plasma|sUSDai|USDT0",
    "net": 3077,
-   "live_return_pct": 11.4,
-   "borrow_pct": 6.21,
+   "live_return_pct": 11.5,
+   "borrow_pct": 6.2,
    "health": 1.0486
   },
   {
@@ -235,7 +191,7 @@
   {
    "id": "Kamino|Solana|PST|PYUSD",
    "net": 28269,
-   "live_return_pct": 15.9,
+   "live_return_pct": 15.6,
    "borrow_pct": 6.54,
    "health": 1.027
   }
@@ -243,14 +199,14 @@
  "size": {
   "ONYC": {},
   "PRIME": {
-   "on-chain supply x price": 108062033,
+   "on-chain supply x price": 108123426,
    "issuer page TVL": 277500000
   },
   "PST": {},
   "mF-ONE": {
    "on-chain supply x price": 66356521,
    "issuer page TVL": 66580000,
-   "CoinGecko market cap": 66337791
+   "CoinGecko market cap": 66340179
   },
   "mGLOBAL": {
    "on-chain supply x price": 50778367,
@@ -260,33 +216,33 @@
   "reUSD": {
    "on-chain supply x price": 156458423,
    "issuer page TVL": 161660000,
-   "CoinGecko market cap": 161083553,
+   "CoinGecko market cap": 161078962,
    "DefiLlama re protocol TVL (all its products)": 269325047
   },
   "reUSDe": {
    "on-chain supply x price": 29080605,
-   "CoinGecko market cap": 29147113,
+   "CoinGecko market cap": 29147161,
    "DefiLlama re protocol TVL (all its products)": 269325047
   },
   "sUSDai": {
    "on-chain supply x price": 19052329,
    "issuer page TVL": 435600000,
-   "CoinGecko market cap": 417316973
+   "CoinGecko market cap": 417305075
   },
   "sUSDe": {
    "on-chain supply x price": 99325297,
-   "CoinGecko market cap": 824731954,
+   "CoinGecko market cap": 824684570,
    "DefiLlama ethena-usde protocol TVL (all its products)": 4800244442
   },
   "sfrxUSD": {
-   "on-chain supply x price": 29774299,
-   "CoinGecko market cap": 30015646,
+   "on-chain supply x price": 29774322,
+   "CoinGecko market cap": 30013430,
    "DefiLlama frax-usd protocol TVL (all its products)": 86341112
   },
   "syrupUSDC": {
    "on-chain supply x price": 90842203,
    "issuer page TVL": 1080000000,
-   "CoinGecko market cap": 646737474,
+   "CoinGecko market cap": 646719857,
    "DefiLlama maple protocol TVL (all its products)": 1585410113
   },
   "syrupUSDG": {
