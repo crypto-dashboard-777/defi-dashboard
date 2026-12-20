@@ -3257,18 +3257,111 @@ def _fm(x, sign=False):
     return "n/a" if x is None else ("-" if x < 0 else ("+" if sign else "")) + "$" + ("%.1fk" % (abs(x) / 1e3) if abs(x) >= 1e4 else "{:,.0f}".format(abs(x)))
 
 
+def _digest_moves():
+    """What changed since about 24h ago, position by position, token by token and wallet token by wallet token, so a
+    drop in the total can be traced to its cause. Prices are the wallet data's marks."""
+    out = {"span_h": None, "positions": [], "tokens": [], "wallet": []}
+    hist = CTX.get("hist") or []
+    if len(hist) < 2:
+        return out
+    s1 = hist[-1]
+    s0 = _at(hist[:-1], s1[0] - timedelta(hours=24), tol_h=8)
+    if not s0:
+        return out
+    out["span_h"] = round((s1[0] - s0[0]).total_seconds() / 3600, 1)
+    tk = {}
+    for pid in sorted(set(s0[1]) | set(s1[1])):
+        a, b = s0[1].get(pid), s1[1].get(pid)
+        pp = pid.split("|")
+        name = "%s %s %s/%s" % (pp[0], pp[1], pp[2], pp[3]) if len(pp) > 3 else pid
+        na, nb = (a or {}).get("net") or 0.0, (b or {}).get("net") or 0.0
+        px_fx = None
+        if a and b:
+            px_fx = a["ca"] * (b["cp"] - a["cp"]) - a["da"] * (b["dp"] - a["dp"])
+            resized = (a["ca"] and abs(b["ca"] / a["ca"] - 1) > 0.003) or (abs(b["da"] - a["da"]) > 50 and a["da"] and abs(b["da"] / a["da"] - 1) > 0.004) \
+                or (bool(a["da"]) != bool(b["da"]))
+            why = "you moved tokens" if resized else "price and interest"
+            if a["ca"] and a["cp"] and b["cp"] and pp[0] != "Wallet":
+                t_ = tk.setdefault(pp[2], {"token": pp[2], "price_then": a["cp"], "price_now": b["cp"], "usd_effect": 0.0})
+                t_["usd_effect"] += a["ca"] * (b["cp"] - a["cp"])
+        else:
+            why = "new position" if b else "closed"
+        if abs(nb - na) >= 1:
+            out["positions"].append({"id": pid, "name": name, "net_then": round(na), "net_now": round(nb), "change": round(nb - na), "why": why,
+                                     "price_effect": None if px_fx is None else round(px_fx)})
+    out["positions"].sort(key=lambda m_: -abs(m_["change"]))
+    for t_ in tk.values():
+        t_["change_pct"] = round((t_["price_now"] / t_["price_then"] - 1) * 100, 3)
+        t_["usd_effect"] = round(t_["usd_effect"])
+        t_["price_then"], t_["price_now"] = round(t_["price_then"], 5), round(t_["price_now"], 5)
+    out["tokens"] = sorted(tk.values(), key=lambda t_: -abs(t_["usd_effect"]))
+    try:        # idle wallet tokens, straight from the two snapshot files
+        def wt(t):
+            d = json.load(open(SNAPS / (t.strftime("%Y-%m-%dT%H-%M-%S") + "Z.json")))
+            r = {}
+            for x in d.get("walletTokens") or []:
+                e = r.setdefault(x.get("token"), {"amount": 0.0, "usd": 0.0})
+                e["amount"] += x.get("amount") or 0.0
+                e["usd"] += x.get("usd") or 0.0
+            return r
+        w0, w1 = wt(s0[0]), wt(s1[0])
+        for sym in sorted(set(w0) | set(w1)):
+            x0, x1 = w0.get(sym, {"amount": 0.0, "usd": 0.0}), w1.get(sym, {"amount": 0.0, "usd": 0.0})
+            if abs(x1["usd"] - x0["usd"]) >= 1:
+                out["wallet"].append({"token": sym, "amount_then": round(x0["amount"], 2), "amount_now": round(x1["amount"], 2),
+                                      "usd_then": round(x0["usd"]), "usd_now": round(x1["usd"]), "change": round(x1["usd"] - x0["usd"])})
+        out["wallet"].sort(key=lambda m_: -abs(m_["change"]))
+    except Exception as e:  # noqa: BLE001
+        out["wallet_error"] = str(e)[:80]
+    return out
+
+
 def write_digest(holds, alerts, snap_ts):
     """docs/digest.json: the daily message Grokbot pushes, plus the critical items it should push immediately."""
     W_ = LEDGER.get("windows") or {}
     t0 = (CTX.get("hist_end") or NOW)
     rep_now = reported_at(t0)
-    ch = {}
+    ch, span = {}, {}
     for lab, hrs in (("24h", 24), ("7d", 168)):
-        old = reported_at(t0 - timedelta(hours=hrs))
-        ch[lab] = (rep_now - old) if (rep_now and old) else None
+        # nearest snapshot to "hrs ago", up to 6h off (the job may have been down); the real span is reported next to it
+        tgt = t0 - timedelta(hours=hrs)
+        best = min(REPORTED, key=lambda r: abs((r[0] - tgt).total_seconds())) if REPORTED else None
+        ok = best is not None and abs((best[0] - tgt).total_seconds()) <= 6 * 3600
+        ch[lab] = (rep_now - best[1]) if (rep_now and ok) else None
+        span[lab] = round((t0 - best[0]).total_seconds() / 3600, 1) if ok else None
+    moves = _digest_moves()
     crit = [a for a in alerts if a["sev"] == "critical"]
-    stale_n = sum(1 for a in alerts if a["sev"] == "warn" and ("Grokbot reading" in a["msg"] or "page reading is" in a["msg"]))
-    warn = [a for a in alerts if a["sev"] == "warn" and "Grokbot reading" not in a["msg"] and "page reading is" not in a["msg"]]
+    stale = {}
+    for a in alerts:
+        if a["key"].startswith(("stale:", "pgstale:")):
+            grp = a["key"].split(":")[1] if a["key"].startswith("stale:") else "page"
+            m_ = re.search(r"is ([\d.]+)(h| min) old", a["msg"])
+            age_h = (float(m_.group(1)) / (60.0 if m_.group(2) == " min" else 1.0)) if m_ else 0.0
+            g = stale.setdefault(grp, {"count": 0, "oldest_h": 0.0, "keys": []})
+            g["count"] += 1
+            g["oldest_h"] = round(max(g["oldest_h"], age_h), 1)
+            g["keys"].append(a["key"].split(":", 1)[1])
+    stale_n = sum(g["count"] for g in stale.values())
+    context = [a for a in alerts if a["key"].startswith("size:llama:")]      # protocol-wide TVL: all products, not our token alone
+    warn = [a for a in alerts if a["sev"] == "warn" and not a["key"].startswith(("stale:", "pgstale:", "size:llama:"))]
+    # when each critical item was first seen (a gap of under 12h does not restart it), so a push can skip ones already sent
+    seen_p = MON / "alert_seen.json"
+    try:
+        seen = json.load(open(seen_p))
+    except Exception:  # noqa: BLE001
+        seen = {}
+    now_ts = time.time()
+    for a in crit:
+        e = seen.get(a["key"])
+        if not e or now_ts - e["last"] > 12 * 3600:
+            e = {"first": now_ts}
+        e["last"] = now_ts
+        seen[a["key"]] = e
+    seen = {k: e for k, e in seen.items() if now_ts - e["last"] < 7 * 86400}
+    try:
+        json.dump(seen, open(seen_p, "w"))
+    except Exception:  # noqa: BLE001
+        pass
     warn.sort(key=lambda a: (0 if a["key"].startswith(("size", "col", "aum", "stale")) else 1 if "borrow" in a["msg"].lower() else 2 if "health" in a["msg"] else 3))
     rows = []
     for h in holds:
@@ -3277,13 +3370,24 @@ def write_digest(holds, alerts, snap_ts):
             rows.append((st[0], h))
     rows.sort(key=lambda x: -x[0])
     lines = ["DeFi digest %s UTC" % NOW.strftime("%d %b %H:%M"),
-             "Total %s (24h %s, 7d %s)." % (_fm(rep_now), _fm(ch["24h"], True), _fm(ch["7d"], True)),
+             "Total %s (%s %s, 7d %s)." % (_fm(rep_now), "24h" if not span["24h"] or abs(span["24h"] - 24) < 1.5 else "last %.0fh" % span["24h"],
+                                         _fm(ch["24h"], True), _fm(ch["7d"], True)),
              "Earned (real, moves excluded): 24h %s, 7d %s, 30d %s. Money moved 7d %s." % (
                  _fm((W_.get(1) or {}).get("earned"), True), _fm((W_.get(7) or {}).get("earned"), True), _fm((W_.get(30) or {}).get("earned"), True), _fm((W_.get(7) or {}).get("moved"), True))]
+    if moves["positions"]:
+        big = [m_ for m_ in moves["positions"] if abs(m_["change"]) >= 50][:5]
+        if big:
+            lines.append("Last %.0fh by position: " % moves["span_h"] + "; ".join("%s %s (%s)" % (m_["name"], _fm(m_["change"], True), m_["why"]) for m_ in big))
+    if moves["tokens"]:
+        big = [m_ for m_ in moves["tokens"] if abs(m_["usd_effect"]) >= 25][:4]
+        if big:
+            lines.append("Token prices over that time: " + "; ".join("%s %+.2f%% = %s" % (m_["token"], m_["change_pct"], _fm(m_["usd_effect"], True)) for m_ in big))
     if crit:
-        lines.append("CRITICAL (%d): " % len(crit) + " | ".join(a["msg"][:110] for a in crit[:5]))
+        lines.append("CRITICAL (%d): " % len(crit) + " | ".join(a["msg"] for a in crit[:8]) + (" | +%d more" % (len(crit) - 8) if len(crit) > 8 else ""))
     if warn:
-        lines.append("Warnings (%d): " % len(warn) + " | ".join(a["msg"][:90] for a in warn[:4]))
+        lines.append("Warnings (%d): " % len(warn) + " | ".join(a["msg"] for a in warn[:6]) + (" | +%d more" % (len(warn) - 6) if len(warn) > 6 else ""))
+    if context:
+        lines.append("Context only (whole protocol, not your token alone): " + " | ".join(a["msg"] for a in context[:3]))
     if rows:
         lines.append("Best now: " + ", ".join("%s/%s %.0f%%" % (h["sup"], h["bor"], v) for v, h in rows[:3]))
         lines.append("Worst now: " + ", ".join("%s/%s %.0f%%" % (h["sup"], h["bor"], v) for v, h in rows[-3:]))
@@ -3296,13 +3400,20 @@ def write_digest(holds, alerts, snap_ts):
     if jumps:
         lines.append("Borrow rate up >=1pt in 24h: " + ", ".join(jumps[:4]))
     if stale_n:
-        lines.append("Grokbot: %d page readings older than expected." % stale_n)
+        lines.append("Stale readings (%d): " % stale_n + ", ".join("%s %d (oldest %.0fh)" % (k, g["count"], g["oldest_h"]) for k, g in sorted(stale.items(), key=lambda kv: -kv[1]["count"]))
+                     + ". pos/quote/scan/yield are Grokbot's browser jobs; Aave pages are read by the cloud job itself.")
     out = {"generated": NOW.isoformat(timespec="seconds"), "snapshot": snap_ts,
            "headline": "DeFi %s | %s | %d critical" % (_fm(rep_now), "7d earned " + _fm((W_.get(7) or {}).get("earned")), len(crit)),
-           "message": "\n".join(lines)[:1800],
-           "critical": [{"key": a["key"], "msg": a["msg"]} for a in crit],
-           "warnings": [{"key": a["key"], "msg": a["msg"]} for a in warn][:20],
-           "total": rep_now, "change_24h": ch["24h"], "change_7d": ch["7d"],
+           "message": "\n".join(lines),
+           "critical": [{"key": a["key"], "msg": a["msg"],
+                         "since": datetime.fromtimestamp(seen[a["key"]]["first"], timezone.utc).isoformat(timespec="seconds"),
+                         "new": now_ts - seen[a["key"]]["first"] < 25 * 60} for a in crit],
+           "warnings": [{"key": a["key"], "msg": a["msg"]} for a in warn],
+           "context": [{"key": a["key"], "msg": a["msg"]} for a in context],
+           "stale": stale,
+           "total": rep_now, "change_24h": ch["24h"], "change_24h_span_h": span["24h"], "change_7d": ch["7d"], "change_7d_span_h": span["7d"],
+           "moves": moves,
+           "glitch_snapshots_ignored": [t.isoformat(timespec="minutes") for t in GLITCHES][-10:],
            "earned": {k: (W_.get(w) or {}).get("earned") for k, w in (("24h", 1), ("7d", 7), ("30d", 30))},
            "moved_7d": (W_.get(7) or {}).get("moved"),
            "positions": [{"id": h["id"], "net": round(h.get("net") or 0), "live_return_pct": round(STATED[h["id"]][0], 1) if STATED.get(h["id"]) and STATED[h["id"]][0] is not None else None,
