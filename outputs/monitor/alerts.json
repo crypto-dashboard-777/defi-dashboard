@@ -18,11 +18,6 @@
   },
   {
    "sev": "critical",
-   "key": "coldep6:reUSDe",
-   "msg": "reUSDe: deposits across lending markets -10.0% in 6h - money leaving"
-  },
-  {
-   "sev": "critical",
    "key": "nav:reUSDe",
    "msg": "reUSDe: market price $1.4100 is -3.58% vs NAV 1.4623 (more than 2% away) for 0h"
   },
@@ -220,6 +215,11 @@
    "sev": "warn",
    "key": "stale:pos:fluid-ethereum-reusd-usdt",
    "msg": "Grokbot reading 'pos:fluid-ethereum-reusd-usdt' is 55.4h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:snapshot",
+   "msg": "no fresh snapshot for 1.9 hours (the Mac may be asleep): every number on the dashboard is that old"
   },
   {
    "sev": "warn",
