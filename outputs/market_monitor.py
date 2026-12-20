@@ -44,7 +44,10 @@ CG_IDS = {
 
 # alert thresholds
 HF_CRIT, HF_WARN = 1.02, 1.04  # the book runs ~90% LTV loops, so 1.02-1.06 is normal
-UTIL_CRIT, UTIL_WARN = 0.95, 0.88
+UTIL_CRIT, UTIL_WARN = 0.95, 0.93   # ~90% is the target (kink) on these markets, so 89-92% is normal
+UTIL_SUSTAINED, UTIL_SUSTAINED_H = 0.915, 12   # warn below UTIL_WARN only if it has stayed this high this long
+PAGE_RATE_MAX_MIN = 180   # a page reading older than this is not used as a live borrow rate
+NAV_GAP_CLEAR_RATIO, NAV_FLAT_H = 0.75, 6   # NAV-gap alert clears below 75% of the trigger; a quote flat this long is treated as stale
 OUTFLOW_24H, OUTFLOW_7D = -0.10, -0.20
 MCAP_24H = -0.10
 BORROW_JUMP_REL, BORROW_JUMP_ABS = 0.30, 0.01
@@ -588,6 +591,7 @@ def _norm_pos(p):
 
 
 REPORTED = []
+GLITCHES = []      # snapshot times dropped by load_hist as single-snapshot glitches
 
 
 def reported_at(t):
@@ -625,6 +629,16 @@ def load_hist(days=8):
             m[pid] = {"net": x.get("net") or 0.0, "health": x.get("healthRate"), "ca": ca, "cp": cp, "da": da, "dp": dp,
                       "sup": x.get("supSum"), "bor": x.get("borSum")}
         out.append((t, m))
+    tot = [(dict(REPORTED).get(t) or sum(x["net"] for x in m.values())) for t, m in out]
+    bad = set()
+    for i in range(1, len(out) - 1):
+        a, b, c = tot[i - 1], tot[i], tot[i + 1]
+        if a and abs(b - a) > max(5000.0, 0.01 * a) and abs(c - a) < 0.25 * abs(b - a):
+            bad.add(out[i][0])       # taken mid-move, or a failed data call: not a real change
+    if bad:
+        GLITCHES[:] = sorted(bad)
+        out = [x for x in out if x[0] not in bad]
+        REPORTED[:] = [r for r in REPORTED if r[0] not in bad]
     return out
 
 
@@ -758,7 +772,9 @@ def evaluate(holds, obs, coins, readings, series):
         if u is not None and u >= UTIL_CRIT:
             add("critical", h["id"] + ":util", f"{name}: utilization {u:.0%} - exits may be blocked")
         elif u is not None and u >= UTIL_WARN:
-            add("warn", h["id"] + ":util", f"{name}: utilization {u:.0%}")
+            add("warn", h["id"] + ":util", f"{name}: utilization {u:.1%} (target is about 90%)")
+        elif u is not None and u >= UTIL_SUSTAINED and _util_sustained(series, h["id"]):
+            add("warn", h["id"] + ":util", f"{name}: utilization {u:.1%}, above {UTIL_SUSTAINED:.1%} for {UTIL_SUSTAINED_H}h or more")
         ba, sa = o.get("borrow_apy"), o.get("supply_apy")
         for lbl, prev in (("24h", p24),):
             po = (prev or {}).get("obs", {}).get(h["id"], {})
@@ -803,7 +819,9 @@ def evaluate(holds, obs, coins, readings, series):
             age = (NOW - datetime.fromisoformat(r["ts"].replace("Z", "+00:00"))).total_seconds() / 3600
         except Exception:  # noqa: BLE001
             continue
-        if age > READING_STALE_H:
+        if k.startswith("pos:") and k not in {"pos:" + slug(h_["id"]) for h_ in holds}:
+            continue      # a page of a position that is no longer held
+        if READING_STALE_H < age <= 24 * 7:
             add("warn", "stale:" + k, f"Grokbot reading '{k}' is {age:.1f}h old")
         v = r.get("values") or {}
         if f(v.get("nav_vs_market_pct")) is not None and abs(f(v["nav_vs_market_pct"])) > 1.0:
@@ -812,6 +830,22 @@ def evaluate(holds, obs, coins, readings, series):
             add("warn", "queue:" + k, f"{k}: redemption queue growing ({v.get('redemption_queue_usd')})")
     order = {"critical": 0, "warn": 1}
     return sorted(alerts, key=lambda a: order[a["sev"]])
+
+
+def _util_sustained(series, pid):
+    """True if every utilization reading of this pool over the last UTIL_SUSTAINED_H hours was at or above UTIL_SUSTAINED."""
+    pts = []
+    for r in series or []:
+        try:
+            t = datetime.fromisoformat(r["ts"])
+        except Exception:  # noqa: BLE001
+            continue
+        u = ((r.get("obs") or {}).get(pid) or {}).get("utilization")
+        if u is not None and (NOW - t).total_seconds() <= UTIL_SUSTAINED_H * 3600:
+            pts.append((t, u))
+    if len(pts) < 6 or (NOW - min(t for t, _ in pts)).total_seconds() < (UTIL_SUSTAINED_H - 2) * 3600:
+        return False
+    return all(u >= UTIL_SUSTAINED for _, u in pts)
 
 
 # ----------------------------------------------------------------- notify
@@ -826,7 +860,7 @@ def notify(alerts):
             fresh.append(a)
             state[a["key"]] = time.time()
     active = {a["key"] for a in alerts}
-    state = {k: v for k, v in state.items() if k in active}
+    state = {k: v for k, v in state.items() if k in active or time.time() - v < 24 * 3600}
     json.dump(state, open(sp, "w"))
     if not fresh:
         return
@@ -1516,14 +1550,49 @@ def collateral_alerts(holds, coins, yz, series):
             pd_ = ((pr or {}).get("dep") or {}).get(sym)
             if dep.get(sym) and pd_ and pd_ > 100000 and dep[sym] / pd_ - 1 <= thr:
                 al.append({"sev": "critical", "key": f"coldep{hrs}:{sym}", "msg": f"{sym}: deposits across lending markets {dep[sym]/pd_-1:+.1%} in {hrs}h - money leaving"})
+    # market price vs NAV. Sticky: once on, it stays on until the gap is measured below 75% of the trigger, so a quote
+    # that comes and goes does not make the alert flap. A quote that has not moved for hours is a thin/stale quote: warn only.
+    gp = MON / "nav_gap.json"
+    try:
+        gs = json.load(open(gp))
+    except Exception:  # noqa: BLE001
+        gs = {}
+    now_ts = time.time()
+    xrs = {}
     for h in holds:
-        z = yz.get(h["id"]) or {}
-        c = coins.get(h["sup"])
-        xr = z.get("exchange_rate")
-        if c and xr and c.get("price") and xr > 0.5:
-            gap = c["price"] / xr - 1
-            if abs(gap) > NAV_GAP:
-                al.append({"sev": "critical", "key": "nav:" + str(h["sup"]), "msg": f"{h['sup']}: market price ${c['price']:.4f} is {gap:+.2%} vs NAV {xr:.4f} (more than {NAV_GAP:.0%} away)"})
+        xr = (yz.get(h["id"]) or {}).get("exchange_rate")
+        if xr and xr > 0.5:
+            xrs.setdefault(str(h["sup"]), xr)
+    for sym in sorted({str(h["sup"]) for h in holds if h["sup"]}):
+        c, xr, g = coins.get(sym), xrs.get(sym), gs.get(sym) or {}
+        if c and xr and c.get("price"):
+            px = round(c["price"], 4)
+            if g.get("px") != px:
+                g["px"], g["px_since"] = px, now_ts
+            g["gap"], g["xr"], g["seen"] = c["price"] / xr - 1, xr, now_ts
+            if abs(g["gap"]) > NAV_GAP:
+                g["active"] = True
+                g.setdefault("since", now_ts)
+            elif abs(g["gap"]) < NAV_GAP * NAV_GAP_CLEAR_RATIO:
+                g["active"] = False
+                g.pop("since", None)
+        elif g.get("active") and now_ts - g.get("seen", 0) > 24 * 3600:
+            g["active"] = False       # no quote at all for a day
+            g.pop("since", None)
+        if g:
+            gs[sym] = g
+        if g.get("active"):
+            flat_h = (now_ts - g.get("px_since", now_ts)) / 3600
+            seen_h = (now_ts - g.get("seen", now_ts)) / 3600
+            stale = flat_h >= NAV_FLAT_H or seen_h >= 2
+            msg = f"{sym}: market price ${g['px']:.4f} is {g['gap']:+.2%} vs NAV {g['xr']:.4f} (more than {NAV_GAP:.0%} away) for {(now_ts - g['since']) / 3600:.0f}h"
+            if stale:
+                msg += f"; the quote has not moved for {flat_h:.0f}h (thin market, may be stale)" if seen_h < 2 else f"; no fresh quote for {seen_h:.0f}h"
+            al.append({"sev": "warn" if stale else "critical", "key": "nav:" + sym, "msg": msg})
+    try:
+        json.dump(gs, open(gp, "w"))
+    except Exception:  # noqa: BLE001
+        pass
     return al
 
 
@@ -2345,7 +2414,7 @@ def page_reading(h, readings):
         age = (NOW - datetime.fromisoformat(r["ts"].replace("Z", "+00:00"))).total_seconds() / 60
     except Exception:  # noqa: BLE001
         age = None
-    return (r.get("values") or {}), age
+    return dict(r.get("values") or {}, _age=age), age
 
 
 def page_alerts(holds, readings, dual):
@@ -2358,18 +2427,14 @@ def page_alerts(holds, readings, dual):
         if age is not None and age > PAGE_STALE_MIN:
             al.append({"sev": "warn", "key": "pgstale:" + h["id"], "msg": f"{nm}: page reading is {age:.0f} min old"})
         hf = f(v.get("health"))
+        if h.get("health"):
+            hf = None     # one health figure per position: the wallet data's (3 decimals) is already alerted on; the page rounds to 2
         if hf is not None and hf < HF_CRIT:
             al.append({"sev": "critical", "key": "pghf:" + h["id"], "msg": f"{nm}: health {hf:.3f} on the page (< {HF_CRIT})"})
         elif hf is not None and hf < HF_WARN:
             al.append({"sev": "warn", "key": "pghf:" + h["id"], "msg": f"{nm}: health {hf:.3f} on the page (< {HF_WARN})"})
-        d = dual.get(h["id"]) or {}
-        pb, ps = f(v.get("borrow_apy")), f(v.get("supply_apy"))
-        if ps is not None and ps == 0:
-            ps = None   # lending page does not show the collateral token's own yield
-        if pb is not None and d.get("yz_bor") is not None and abs(pb / 100 - d["yz_bor"]) > 0.005:
-            al.append({"sev": "warn", "key": "pgbor:" + h["id"], "msg": f"{nm}: borrow APY page {pb:.2f}% vs yieldz {d['yz_bor']*100:.2f}%"})
-        if ps is not None and d.get("yz_sup") is not None and abs(ps / 100 - d["yz_sup"]) > 0.005:
-            al.append({"sev": "warn", "key": "pgsup:" + h["id"], "msg": f"{nm}: supply APY page {ps:.2f}% vs yieldz {d['yz_sup']*100:.2f}%"})
+        # No page-vs-yieldz rate warnings: the live page is the rate that is paid. yieldz is a third-party index of
+        # spot rates that lags, and on Aave the page's supply row is the bonus while yieldz shows the token's own yield.
     return al
 
 
@@ -2449,6 +2514,9 @@ def _loop_net(h, v, d, readings, Y):
         sup += bonus
         src = "%s + Aave bonus %.2f" % (src, bonus)
     bor = f(v.get("borrow_apy"))
+    fresh = v.get("_age") is None or v["_age"] <= PAGE_RATE_MAX_MIN
+    if not fresh:
+        bor = None      # an old page reading is not a live rate; the protocol's own data below is
     api = f(((CTX.get("obs") or {}).get(h["id"]) or {}).get("borrow_apy"))
     if api is not None and h["protocol"] in NO_INCENTIVE_PROTOCOLS:
         bor = api * 100   # the protocol's own data for OUR pool; a page reading may be of another pool
@@ -2458,6 +2526,9 @@ def _loop_net(h, v, d, readings, Y):
         bor = d["yz_bor"] * 100
     if bor is None and api is not None:
         bor = api * 100
+    aave_rows = bool("aave" in h["protocol"].lower() and fresh and isinstance(v.get("debts"), dict) and v["debts"] and f(v.get("borrow_apy")) is not None)
+    if aave_rows:
+        bor = f(v["borrow_apy"])    # Aave's own page: every debt row at its rate AFTER incentives, weighted by what is owed
     col, net = f(v.get("collateral_usd")), f(v.get("net_value_usd"))
     L = (col / net) if col and net else (Y.get(h["id"]) or {}).get("L")
     # the page itself gives the loop return: Euler shows ROE (= its Net APY x leverage)
@@ -2476,6 +2547,11 @@ def _loop_net(h, v, d, readings, Y):
         sup, src = CTX["pendle"][h["sup"]], "Pendle implied (fixed to maturity)"
     if sup is None or bor is None or not L:
         return None, sup, bor, L, src
+    if aave_rows and col and net and f(v.get("debt_usd")):
+        # the page gives every row, so use dollars: (collateral x yield + other supplies x their rate - debt x borrow) / net worth
+        extra = sum((x.get("usd") or 0) * (x.get("apy") or 0) for s_, x in (v.get("supplies") or {}).items() if s_.lower() != str(h["sup"]).lower())
+        src += " | borrow: Aave page rows after incentives" + (" | plus other Aave supplies" if extra > 1 else "")
+        return (col * sup + extra - f(v["debt_usd"]) * bor) / net, sup, bor, L, src
     return L * sup - (L - 1) * bor, sup, bor, L, src
 
 
@@ -3329,6 +3405,7 @@ def main():
     except Exception as e:  # noqa: BLE001
         print("ledger failed:", e, file=sys.stderr)
     CTX["hist_end"] = hist_nav[-1][0] if hist_nav else NOW
+    CTX["hist"] = hist
     CTX.update({"obs": obs, "yz": yz, "nav": nav_now, "raw": holds, "readings": readings, "series": series, "pendle": fetch_pendle_implied()})
     write_pages(holds_nav, obs, coins, readings, alerts, snap_ts, hist_nav, series, dual, mx, holds_all, div)
     try:
