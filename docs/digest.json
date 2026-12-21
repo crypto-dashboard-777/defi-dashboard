@@ -73,6 +73,7 @@
    "msg": "DefiLlama maple protocol TVL (all its products) (our tokens: syrupUSDC, syrupUSDG) -13% in 7d ($1797M -> $1570M): protocol-wide context, check the token's own size"
   }
  ],
+ "context": [],
  "stale": {
   "pos": {
    "count": 11,
@@ -131,6 +132,13 @@
     "scan:morpho-ethereum"
    ]
   },
+  "snapshot": {
+   "count": 1,
+   "oldest_h": 0.0,
+   "keys": [
+    "snapshot"
+   ]
+  },
   "page": {
    "count": 11,
    "oldest_h": 60.1,
@@ -155,7 +163,7 @@
  "change_7d": 1067.6178915189812,
  "change_7d_span_h": 163.1,
  "moves": {
-  "span_h": 24.0,
+  "span_h": 24.6,
   "positions": [
    {
     "id": "Fluid|Ethereum|reUSD|USDT",
@@ -321,6 +329,13 @@
    }
   ],
   "tokens": [
+   {
+    "token": "sUSDe",
+    "price_then": 1.26436,
+    "price_now": 1.2634,
+    "usd_effect": -213,
+    "change_pct": -0.076
+   },
    {
     "token": "syrupUSDC",
     "price_then": 1.19896,
@@ -541,7 +556,7 @@
    "net": 3079,
    "live_return_pct": 11.1,
    "borrow_pct": 6.21,
-   "health": 1.0488
+   "health": 1.0489
   },
   {
    "id": "Loopscale|Solana|ONYC|USDC",
@@ -575,7 +590,7 @@
    "CoinGecko market cap": 433618141
   },
   "mF-ONE": {
-   "on-chain supply x price": 66265867,
+   "on-chain supply x price": 66303536,
    "issuer page TVL": 66580000,
    "CoinGecko market cap": 66249369
   },
@@ -585,7 +600,7 @@
    "CoinGecko market cap": 242260320
   },
   "reUSD": {
-   "on-chain supply x price": 156459521,
+   "on-chain supply x price": 154789523,
    "issuer page TVL": 161660000,
    "CoinGecko market cap": 161085537,
    "DefiLlama re protocol TVL (all its products)": 269342206
