@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-21T00:56:18+00:00",
+ "generated": "2026-12-21T01:05:41+00:00",
  "snapshot": "2026-12-21 00:55:32",
  "headline": "DeFi $508.5k | 7d earned $538 | 5 critical",
- "message": "DeFi digest 21 Dec 00:56 UTC\nTotal $508.5k (24h +$141, 7d n/a).\nEarned (real, moves excluded): 24h -$82, 7d +$538, 30d +$3,047. Money moved 7d +$465.\nLast 24h by position: Fluid Ethereum reUSD/USDT -$87 (price and interest); Fluid Arbitrum sUSDai/GHO +$79 (price and interest); AaveV3 Monad syrupUSDC/USDT0 +$51 (price and interest)\nToken prices over that time: syrupUSDC +0.02% = +$115; sUSDai +0.04% = +$95; reUSD -0.06% = -$83; ONYC +0.03% = +$47\nCRITICAL (5): Aave V4 Ethereum syrupUSDG/USDG: health 1.010 (< 1.02) | Aave V4 Ethereum sUSDe/USDT: health 1.011 (< 1.02) | Morpho Arc syrupUSDC/USDC: collateral yield 4.90% < borrow 5.27% - negative carry | reUSDe: deposits across lending markets -10.0% in 6h - money leaving | reUSD: on-chain supply x price -52% in 30d ($329M -> $156M) - money leaving\nWarnings (7): Fluid Arbitrum sUSDai/GHO: health 1.024 (< 1.04) | Fluid Ethereum reUSD/USDT: health 1.038 (< 1.04) | Aave V3 Monad syrupUSDC/USDT0: health 1.023 (< 1.04) | Aave V3 Plasma sUSDe/USDT0: health 1.029 (< 1.04) | Kamino Solana PST/PYUSD: health 1.028 (< 1.04) | reUSDe: market price $1.4100 is -3.58% vs NAV 1.4623 (more than 2% away) for 3h; no fresh quote for 2h | +1 more\nContext only (whole protocol, not your token alone): DefiLlama maple protocol TVL (all its products) (our tokens: syrupUSDC, syrupUSDG) -12% in 7d ($1804M -> $1584M): protocol-wide context, check the token's own size\nBest now: PRIME/USDC 41%, PT-reUSD-20MAY2027/USDT 36%, sfrxUSD/crvUSD 25%\nWorst now: mGLOBAL/RLUSD 8%, sUSDe/USDT 6%, syrupUSDC/USDC 2%\nBorrow rate up >=1pt in 24h: syrupUSDC/USDC 2.7%->5.3%, reUSDe/USDC 12.2%->13.7%\nStale readings (44): pos 11 (oldest 59h), yield 11 (oldest 60h), page 11 (oldest 59h), quote 6 (oldest 65h), scan 5 (oldest 65h). pos/quote/scan/yield are Grokbot's browser jobs; Aave pages are read by the cloud job itself.",
+ "message": "DeFi digest 21 Dec 01:05 UTC\nTotal $508.5k (24h +$141, 7d n/a).\nEarned (real, moves excluded): 24h -$82, 7d +$538, 30d +$3,047. Money moved 7d +$465.\nLast 24h by position: Fluid Ethereum reUSD/USDT -$87 (price and interest); Fluid Arbitrum sUSDai/GHO +$79 (price and interest); AaveV3 Monad syrupUSDC/USDT0 +$51 (price and interest)\nToken prices over that time: syrupUSDC +0.02% = +$115; sUSDai +0.04% = +$95; reUSD -0.06% = -$83; ONYC +0.03% = +$47\nCRITICAL (5): Aave V4 Ethereum syrupUSDG/USDG: health 1.010 (< 1.02) | Aave V4 Ethereum sUSDe/USDT: health 1.011 (< 1.02) | Morpho Arc syrupUSDC/USDC: collateral yield 4.90% < borrow 5.27% - negative carry | reUSDe: deposits across lending markets -10.0% in 6h - money leaving | reUSD: on-chain supply x price -52% in 30d ($329M -> $156M) - money leaving\nWarnings (7): Fluid Arbitrum sUSDai/GHO: health 1.024 (< 1.04) | Fluid Ethereum reUSD/USDT: health 1.038 (< 1.04) | Aave V3 Monad syrupUSDC/USDT0: health 1.023 (< 1.04) | Aave V3 Plasma sUSDe/USDT0: health 1.029 (< 1.04) | Kamino Solana PST/PYUSD: health 1.028 (< 1.04) | reUSDe: market price $1.4100 is -3.58% vs NAV 1.4623 (more than 2% away) for 3h; no fresh quote for 2h | +1 more\nContext only (whole protocol, not your token alone): DefiLlama maple protocol TVL (all its products) (our tokens: syrupUSDC, syrupUSDG) -12% in 7d ($1804M -> $1584M): protocol-wide context, check the token's own size\nBest now: PRIME/USDC 41%, PT-reUSD-20MAY2027/USDT 36%, sfrxUSD/crvUSD 26%\nWorst now: mGLOBAL/RLUSD 8%, sUSDe/USDT 6%, syrupUSDC/USDC 2%\nBorrow rate up >=1pt in 24h: syrupUSDC/USDC 2.7%->5.3%, reUSDe/USDC 12.2%->13.7%\nStale readings (44): pos 11 (oldest 59h), yield 11 (oldest 60h), page 11 (oldest 59h), quote 6 (oldest 66h), scan 5 (oldest 66h). pos/quote/scan/yield are Grokbot's browser jobs; Aave pages are read by the cloud job itself.",
  "critical": [
   {
    "key": "AaveV4|Ethereum|syrupUSDG|USDG:hf",
@@ -62,7 +62,7 @@
   },
   {
    "key": "debtpeg:crvUSD",
-   "msg": "crvUSD (debt) trades at $0.9971, below 0.9975: valued at market"
+   "msg": "crvUSD (debt) trades at $0.9973, below 0.9975: valued at market"
   }
  ],
  "context": [
@@ -74,7 +74,7 @@
  "stale": {
   "pos": {
    "count": 11,
-   "oldest_h": 58.6,
+   "oldest_h": 58.8,
    "keys": [
     "pos:aavev3-ethereum-mglobal-rlusd",
     "pos:aavev3-monad-syrupusdc-usdt0",
@@ -91,7 +91,7 @@
   },
   "yield": {
    "count": 11,
-   "oldest_h": 60.2,
+   "oldest_h": 60.3,
    "keys": [
     "yield:mF-ONE",
     "yield:mGLOBAL",
@@ -108,7 +108,7 @@
   },
   "quote": {
    "count": 6,
-   "oldest_h": 65.4,
+   "oldest_h": 65.5,
    "keys": [
     "quote:plasma-susdai-gho-250000",
     "quote:arbitrum-susdai-gho-250000",
@@ -120,7 +120,7 @@
   },
   "scan": {
    "count": 5,
-   "oldest_h": 65.4,
+   "oldest_h": 65.6,
    "keys": [
     "scan:fluid-ethereum",
     "scan:fluid-arbitrum",
@@ -131,7 +131,7 @@
   },
   "page": {
    "count": 11,
-   "oldest_h": 58.6,
+   "oldest_h": 58.8,
    "keys": [
     "AaveV3|Ethereum|mGLOBAL|RLUSD",
     "Fluid|Arbitrum|sUSDai|GHO",
@@ -412,11 +412,11 @@
   "2026-12-18T15:22+00:00"
  ],
  "earned": {
-  "24h": -82.06676506812437,
-  "7d": 537.9277419824048,
-  "30d": 3046.752264481209
+  "24h": -81.57385627156691,
+  "7d": 538.4318651863559,
+  "30d": 3047.25638768516
  },
- "moved_7d": 465.04607057300746,
+ "moved_7d": 464.5419473690854,
  "positions": [
   {
    "id": "AaveV3|Ethereum|mGLOBAL|RLUSD",
@@ -469,8 +469,8 @@
   },
   {
    "id": "CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
-   "net": 27461,
-   "live_return_pct": 25.4,
+   "net": 27371,
+   "live_return_pct": 25.5,
    "borrow_pct": 2.3,
    "health": 1.0257
   },
@@ -483,7 +483,7 @@
   },
   {
    "id": "AaveV3|Monad|syrupUSDC|USDT0",
-   "net": 40240,
+   "net": 40241,
    "live_return_pct": 18.6,
    "borrow_pct": 4.47,
    "health": 1.0229
@@ -555,7 +555,7 @@
   "mF-ONE": {
    "on-chain supply x price": 66265867,
    "issuer page TVL": 66580000,
-   "CoinGecko market cap": 66255111
+   "CoinGecko market cap": 66251187
   },
   "mGLOBAL": {
    "on-chain supply x price": 50778367,
@@ -565,7 +565,7 @@
   "reUSD": {
    "on-chain supply x price": 156459521,
    "issuer page TVL": 161660000,
-   "CoinGecko market cap": 161113919,
+   "CoinGecko market cap": 161125613,
    "DefiLlama re protocol TVL (all its products)": 269336103
   },
   "reUSDe": {
@@ -575,22 +575,22 @@
   "sUSDai": {
    "on-chain supply x price": 19052329,
    "issuer page TVL": 435600000,
-   "CoinGecko market cap": 417477599
+   "CoinGecko market cap": 417474057
   },
   "sUSDe": {
    "on-chain supply x price": 98543208,
-   "CoinGecko market cap": 821586734,
+   "CoinGecko market cap": 821646170,
    "DefiLlama ethena-usde protocol TVL (all its products)": 4841362810
   },
   "sfrxUSD": {
-   "on-chain supply x price": 29776565,
-   "CoinGecko market cap": 30019022,
+   "on-chain supply x price": 29776590,
+   "CoinGecko market cap": 30021126,
    "DefiLlama frax-usd protocol TVL (all its products)": 86628129
   },
   "syrupUSDC": {
-   "on-chain supply x price": 90780305,
+   "on-chain supply x price": 90780381,
    "issuer page TVL": 1080000000,
-   "CoinGecko market cap": 646531731,
+   "CoinGecko market cap": 646328427,
    "DefiLlama maple protocol TVL (all its products)": 1584066968
   },
   "syrupUSDG": {
