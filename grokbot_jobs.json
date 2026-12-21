@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-21T21:54:46+00:00",
+ "generated": "2026-12-21T22:03:03+00:00",
  "every_minutes": 10,
  "rules": [
   "read the page in the browser, never an API",
@@ -49,7 +49,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 11174,
+   "expect_net_usd": 11181,
    "per_debt": true
   },
   {
@@ -71,7 +71,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 12274,
+   "expect_net_usd": 12275,
    "per_debt": true
   },
   {
@@ -92,7 +92,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 31486,
+   "expect_net_usd": 31498,
    "per_debt": false
   },
   {
@@ -150,7 +150,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 17444,
+   "expect_net_usd": 17472,
    "per_debt": false
   },
   {
@@ -171,7 +171,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 27114,
+   "expect_net_usd": 27150,
    "per_debt": false
   },
   {
@@ -230,7 +230,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 6461,
+   "expect_net_usd": 6455,
    "per_debt": false
   },
   {
@@ -293,7 +293,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 28561,
+   "expect_net_usd": 28550,
    "per_debt": false
   },
   {
@@ -356,13 +356,35 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 37623,
+   "expect_net_usd": 37625,
+   "per_debt": false
+  },
+  {
+   "key": "pos:kamino-solana-pst-pyusd",
+   "protocol": "Kamino",
+   "chain": "Solana",
+   "collateral": "PST",
+   "debts": [
+    "PYUSD"
+   ],
+   "url": "https://kamino.com/home",
+   "how": "",
+   "fields": [
+    "net_value_usd",
+    "collateral_usd",
+    "debt_usd",
+    "health",
+    "supply_apy",
+    "borrow_apy"
+   ],
+   "expect_net_usd": 28319,
    "per_debt": false
   }
  ],
  "yields": [
   "ONYC",
   "PRIME",
+  "PST",
   "mF-ONE",
   "mGLOBAL",
   "reUSD",
