@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-23T20:08:55+00:00",
+ "ts": "2026-12-23T20:11:45+00:00",
  "alerts": [
   {
    "sev": "critical",
@@ -13,8 +13,18 @@
   },
   {
    "sev": "critical",
+   "key": "nav:reUSDe",
+   "msg": "reUSDe: market price $1.4200 is -2.99% vs NAV 1.4637 (more than 2% away) for 20h"
+  },
+  {
+   "sev": "critical",
    "key": "size:reUSD:on-chain sup",
    "msg": "reUSD: on-chain supply x price -52% in 30d ($318M -> $154M) - money leaving"
+  },
+  {
+   "sev": "critical",
+   "key": "div:AaveV3|Ethereum|mGLOBAL|RLUSD",
+   "msg": "Aave V3 Ethereum mGLOBAL: Rabby prices it -21.4% vs NAV (Rabby $1.0335, NAV $1.3146); position is $+25 different"
   },
   {
    "sev": "warn",
@@ -30,6 +40,11 @@
    "sev": "warn",
    "key": "AaveV3|Monad|syrupUSDC|USDT0:hf",
    "msg": "Aave V3 Monad syrupUSDC/USDT0: health 1.023 (< 1.04)"
+  },
+  {
+   "sev": "warn",
+   "key": "Morpho|Ethereum|reUSDe|USDC:out7",
+   "msg": "Morpho Ethereum reUSDe/USDC: market deposits -26% over 7d - outflow"
   },
   {
    "sev": "warn",
@@ -144,7 +159,7 @@
   {
    "sev": "warn",
    "key": "stale:scan:fluid-ethereum",
-   "msg": "Grokbot reading 'scan:fluid-ethereum' is 132.6h old"
+   "msg": "Grokbot reading 'scan:fluid-ethereum' is 132.7h old"
   },
   {
    "sev": "warn",
@@ -193,58 +208,53 @@
   },
   {
    "sev": "warn",
-   "key": "nav:reUSDe",
-   "msg": "reUSDe: market price $1.4000 is -4.35% vs NAV 1.4637 (more than 2% away) for 20h; no fresh quote for 3h"
-  },
-  {
-   "sev": "warn",
    "key": "size:syrupUSDC:issuer page ",
    "msg": "syrupUSDC: issuer page TVL -11% in 7d ($1220M -> $1080M)"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Arbitrum|sUSDai|GHO",
-   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 7551 min old"
+   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 7554 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Morpho|Arc|syrupUSDC|USDC",
-   "msg": "Morpho Arc syrupUSDC/USDC: page reading is 7551 min old"
+   "msg": "Morpho Arc syrupUSDC/USDC: page reading is 7554 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Ethereum|reUSD|USDT",
-   "msg": "Fluid Ethereum reUSD/USDT: page reading is 7551 min old"
+   "msg": "Fluid Ethereum reUSD/USDT: page reading is 7554 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
-   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 7551 min old"
+   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 7554 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Morpho|Ethereum|PT-reUSD-20MAY2027|USDT",
-   "msg": "Morpho Ethereum PT-reUSD-20MAY2027/USDT: page reading is 7551 min old"
+   "msg": "Morpho Ethereum PT-reUSD-20MAY2027/USDT: page reading is 7554 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Morpho|Ethereum|mF-ONE|USDC",
-   "msg": "Morpho Ethereum mF-ONE/USDC: page reading is 7551 min old"
+   "msg": "Morpho Ethereum mF-ONE/USDC: page reading is 7554 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Morpho|Ethereum|reUSDe|USDC",
-   "msg": "Morpho Ethereum reUSDe/USDC: page reading is 7551 min old"
+   "msg": "Morpho Ethereum reUSDe/USDC: page reading is 7554 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Plasma|sUSDai|USDT0",
-   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 7551 min old"
+   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 7554 min old"
   },
   {
    "sev": "warn",
    "key": "debtpeg:crvUSD",
-   "msg": "crvUSD (debt) trades at $0.9966, below 0.9975: valued at market"
+   "msg": "crvUSD (debt) trades at $0.9967, below 0.9975: valued at market"
   }
  ]
 }
