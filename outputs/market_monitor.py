@@ -626,7 +626,9 @@ def load_hist(days=8):
             if x.get("protocol") == "Merkl" or (x.get("net") or 0) < 1000:
                 continue
             pid, ca, cp, da, dp = _norm_pos(x)
+            _sup = sorted(x.get("supplied") or [], key=lambda t_: -t_["usd"])
             m[pid] = {"net": x.get("net") or 0.0, "health": x.get("healthRate"), "ca": ca, "cp": cp, "da": da, "dp": dp,
+                      "xs": sum(t_["usd"] for t_ in _sup[1:]),      # other supplied tokens in the same position, in dollars
                       "sup": x.get("supSum"), "bor": x.get("borSum")}
         out.append((t, m))
     tot = [(dict(REPORTED).get(t) or sum(x["net"] for x in m.values())) for t, m in out]
@@ -1213,8 +1215,7 @@ def write_pages(holds, obs, coins, readings, alerts, snap_ts, hist, series, dual
     tiles = (f'<div class="tiles">'
              f'<div class="tile"><div class="k">Total net value (positions at issuer NAV + idle wallet)</div><div class="v">{_usd(tot_now)}</div></div>'
              f'<div class="tile"><div class="k">Rabby total (what its app shows, plus Solana)</div><div class="v">{_usd(reported_at(hist[-1][0]) if hist else None)}</div></div>'
-             f'<div class="tile"><div class="k">24h change</div><div class="v">{_pc(d(24), 2)}</div></div>'
-             f'<div class="tile"><div class="k">7d change</div><div class="v">{_pc(d(168), 2)}</div></div>'
+             + _chg_tile("24h", 1, d(24), hist) + _chg_tile("7d", 7, d(168), hist) +
              f'<div class="tile"><div class="k">Net APY now (weighted)</div><div class="v">{_pc(w_roe, 1)}</div></div>'
              f'<div class="tile"><div class="k">Alerts</div><div class="v"><span class="dn">{ncrit}</span> <span class="mut">/</span> <span class="warn">{nwarn}</span></div></div></div>')
     arows = "".join(f'<li class="{a["sev"]}">{e(a["msg"])}</li>' for a in alerts) or '<li class="ok">No active alerts</li>'
@@ -2216,16 +2217,16 @@ def to_nav_basis(holds, hist, yz, stable=None, nav_now=None):
             y["dpx"] = dpx
             if sym in VAULT_NAV and xr and x["ca"]:
                 y["cp"] = xr                                   # real on-chain rate; the gain calculations use this, not Rabby's mark
-                y["net"] = x["ca"] * xr - debt_v
+                y["net"] = x["ca"] * xr + x.get("xs", 0.0) - debt_v
                 y["nav"] = True
             elif sym in nav_now and sym not in ONCHAIN_NAV and x["ca"] and x["cp"] and mark_now.get(sym):
                 ratio = nav_now[sym] / mark_now[sym]
                 y["cp"] = x["cp"] * ratio
-                y["net"] = x["ca"] * x["cp"] * ratio - debt_v   # source value now, history scaled from Rabby's mark
+                y["net"] = x["ca"] * x["cp"] * ratio + x.get("xs", 0.0) - debt_v   # source value now, history scaled from Rabby's mark
                 y["nav"] = True
             elif xr and x["ca"] and x["cp"] and (sym in ONCHAIN_NAV or abs(xr / x["cp"] - 1) <= 0.03):
                 y["cp"] = xr                                   # NAV, so realised gains come from NAV not Rabby's mark
-                y["net"] = x["ca"] * xr - debt_v
+                y["net"] = x["ca"] * xr + x.get("xs", 0.0) - debt_v
                 y["nav"] = True
             m2[pid] = y
         hist2.append((t, m2))
@@ -2235,8 +2236,8 @@ def to_nav_basis(holds, hist, yz, stable=None, nav_now=None):
         g = dict(h)
         x = last.get(h["id"])
         if x and x.get("nav"):
-            xr = _interp(navs.get(h["sup"]) or [], NOW.timestamp()) or (x["net"] + x["da"] * x["dp"]) / x["ca"]
-            g["sup_usd"] = x["ca"] * xr
+            xr = _interp(navs.get(h["sup"]) or [], NOW.timestamp()) or (x["net"] - x.get("xs", 0.0) + x["debt"]) / x["ca"]
+            g["sup_usd"] = x["ca"] * xr + x.get("xs", 0.0)
             bsym = h["bor"] or ""
             g["bor_usd"] = x["debt"]
             _lp = (stable or {}).get(bsym)
@@ -3316,6 +3317,20 @@ def _digest_moves():
     return out
 
 
+def _chg_tile(label, w, raw, hist):
+    """Change tile with money you moved in or out taken out: a withdrawal is not a loss."""
+    W_ = (LEDGER.get("windows") or {}).get(w) or {}
+    e_, mv = W_.get("earned"), W_.get("moved")
+    base = reported_at((hist[-1][0] if hist else NOW) - timedelta(hours=24 * w))
+    if e_ is None or not base:
+        return f'<div class="tile"><div class="k">{label} change</div><div class="v">{_pc(raw, 2)}</div></div>'
+    sub = "earned %s" % _fm(e_, True)
+    if mv and abs(mv) >= 100:
+        sub += "; you %s %s (not counted)" % ("withdrew" if mv < 0 else "added", _fm(abs(mv)))
+    return (f'<div class="tile"><div class="k">{label} change, withdrawals and deposits excluded</div><div class="v">{_pc(e_ / base, 2)}</div>'
+            f'<div class="mut s">{sub}</div></div>')
+
+
 def write_digest(holds, alerts, snap_ts):
     """docs/digest.json: the daily message Grokbot pushes, plus the critical items it should push immediately."""
     W_ = LEDGER.get("windows") or {}
@@ -3532,6 +3547,10 @@ def main():
             shutil.copy(ROOT / "docs" / _f, ROOT / _f)
         except Exception as e:  # noqa: BLE001
             print("publish copy failed", _f, e, file=sys.stderr)
+    try:
+        shutil.copy(ROOT / "docs" / "monitor.html", ROOT / "index.html")     # the main link opens this dashboard
+    except Exception as e:  # noqa: BLE001
+        print("index copy failed", e, file=sys.stderr)
     try:
         write_digest(holds_nav, alerts, snap_ts)
     except Exception as e:  # noqa: BLE001

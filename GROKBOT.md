@@ -71,8 +71,14 @@ Do not rewrite the numbers; if the file is older than 2 hours say so at the top 
 
 ## Job 6, every 10 min: critical alerts, pushed immediately
 Fetch the same `digest.json`. Keep the list of `critical[].key` values you have already pushed. For every critical key you have
-not pushed yet, send a push right away (title "CRITICAL", body = its `msg`) and remember the key. A critical key that disappears
-and comes back counts as new. Warnings (`warnings[]`) are only included in the daily digest.
+not pushed yet, send a push right away (title "CRITICAL", body = its `msg`, in full) and remember the key. Each critical item
+carries `since` (when it first appeared; a gap of under 12 hours does not restart it) and `new` (true for its first 25 minutes).
+Push only items whose `since` you have not pushed before: an item that drops out and returns with the same `since` is NOT new.
+Warnings (`warnings[]`) are only included in the daily digest. `context[]` is protocol-wide background (all of a protocol's
+products, not the user's token alone): mention it only as "context", never as an alert. `moves` lists what changed in the last
+day per position, per token price and per wallet token: use it to explain a change in the total.
+The Aave pages (supply bonus, every debt row, health) are read by the cloud job itself every 10 minutes in watch-only mode,
+so job 1 no longer needs to read Aave V3 dashboards.
 Typical critical items: a token's size falling fast (e.g. reUSD supply -46% in 7d), health factor near liquidation, a borrow-rate jump,
 no fresh snapshot for hours (the Mac may be asleep).
 

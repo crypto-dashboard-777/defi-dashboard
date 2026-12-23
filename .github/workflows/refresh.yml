@@ -109,12 +109,24 @@ jobs:
               fi
             fi
 
-            python outputs/refresh_positions.py || echo "::warning::refresh_positions failed in iteration $I"
-            python outputs/market_monitor.py    || echo "::warning::market_monitor failed in iteration $I"
+            # Positions. The data provider rate-limits now and then, so try up to three times.
+            RC=1
+            for TRY in 1 2 3; do
+              python outputs/refresh_positions.py > /tmp/refresh.log 2>&1; RC=$?
+              tail -15 /tmp/refresh.log
+              [ $RC = 0 ] && break
+              sleep 40
+            done
+            [ $RC = 0 ] || echo "::warning::refresh_positions failed in iteration $I"
+            mkdir -p outputs/monitor/log
+            { date -u '+%Y-%m-%d %H:%M:%S UTC'; echo "exit code $RC after $TRY tries"; tail -40 /tmp/refresh.log; } > outputs/monitor/log/cloud_refresh_last.log
+            # The lending pages themselves, watch-only, in a headless browser (Aave bonus and every debt row).
+            python outputs/page_reader.py || echo "::warning::page_reader failed in iteration $I"
+            python outputs/market_monitor.py || echo "::warning::market_monitor failed in iteration $I"
 
-            cp docs/index.html index.html
+            cp docs/index.html fund.html      # the old fund page; index.html is the new dashboard, written by the monitor
             cp docs/history.html history.html
-            git add docs/ index.html history.html monitor.html ledger.html value.html returns.html collateral.html markets.html snapshots.html snapshots.csv digest.json grokbot_jobs.json alerts.html details.html reconcile.html GROKBOT.md outputs/monitor outputs/snapshots/ outputs/debank_positions_log.xlsx
+            git add docs/ index.html fund.html history.html monitor.html ledger.html value.html returns.html collateral.html markets.html snapshots.html snapshots.csv digest.json grokbot_jobs.json alerts.html details.html reconcile.html GROKBOT.md outputs/monitor outputs/snapshots/ outputs/debank_positions_log.xlsx
             if ! git diff --staged --quiet; then
               git commit -q -m "refresh: $(date -u '+%Y-%m-%d %H:%M UTC') (cloud)"
               # Snapshots have unique names and the pages are regenerated every

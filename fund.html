@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Fund Dashboard</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+:root {
+  --bg:#05060c;
+  --surface:#0b0e18;
+  --surface-2:#111520;
+  --surface-3:#171d2e;
+  --border:#1a2035;
+  --border-2:#242e48;
+  --text:#e2e8f5;
+  --muted:#6b7a96;
+  --muted-2:#3d4d68;
+  --green:#2dd4a0;
+  --green-dim:rgba(45,212,160,.09);
+  --green-glow:rgba(45,212,160,.2);
+  --red:#f47070;
+  --red-dim:rgba(244,112,112,.09);
+  --amber:#f5a623;
+  --amber-dim:rgba(245,166,35,.1);
+  --indigo:#818cf8;
+  --indigo-dim:rgba(129,140,248,.1);
+  --supply:#2dd4a0;
+  --borrow:#fb923c;
+  --radius:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:13px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{padding:24px 28px 80px;max-width:1440px;margin:0 auto}
+
+/* ── Header ── */
+header.page{display:flex;justify-content:space-between;align-items:flex-start;
+  gap:20px;margin-bottom:20px;flex-wrap:wrap;
+  background:linear-gradient(135deg,rgba(129,140,248,.04) 0%,transparent 60%);
+  border:1px solid var(--border);border-radius:var(--radius);
+  padding:16px 20px}
+.hdr-left{display:flex;flex-direction:column;gap:4px}
+.hdr-title{display:flex;align-items:center;gap:10px}
+h1{font-size:18px;font-weight:800;letter-spacing:-.04em;color:var(--text)}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0;
+  box-shadow:0 0 8px var(--green-glow);animation:pulse 2.5s ease-in-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 var(--green-glow)}
+  70%{box-shadow:0 0 0 6px rgba(45,212,160,0)}100%{box-shadow:0 0 0 0 rgba(45,212,160,0)}}
+.wallet{font-family:ui-monospace,"SFMono-Regular",Menlo,monospace;
+  font-size:10px;color:var(--muted-2);letter-spacing:.02em}
+.hdr-right{text-align:right;display:flex;flex-direction:column;gap:3px}
+.hdr-right .snap-time{font-size:11px;color:var(--muted);font-weight:500}
+.hdr-right .source{font-size:9.5px;color:var(--muted-2)}
+.hdr-right .hist{font-size:9.5px;color:var(--muted-2);font-style:italic}
+.live-line{font-size:11px;color:var(--muted);margin-top:3px}
+
+/* ── Pills ── */
+.pill{font-size:10px;padding:2px 8px;border-radius:999px;font-weight:700;
+  white-space:nowrap;display:inline-block;letter-spacing:.02em}
+.pill.green{color:#0ecf8a;background:rgba(14,207,138,.12);border:1px solid rgba(14,207,138,.22)}
+.pill.amber{color:var(--amber);background:rgba(245,166,35,.12);border:1px solid rgba(245,166,35,.22)}
+.pill.red{color:var(--red);background:rgba(244,112,112,.12);border:1px solid rgba(244,112,112,.22)}
+.pill.gray{color:var(--muted);background:var(--surface-2);border:1px solid var(--border-2)}
+
+/* ── Section labels ── */
+.section-row{display:flex;justify-content:space-between;align-items:center;
+  margin:20px 0 10px;flex-wrap:wrap;gap:8px}
+.section-title{font-size:10px;color:var(--muted-2);text-transform:uppercase;
+  letter-spacing:.1em;font-weight:700}
+.legend{font-size:9.5px;color:var(--muted-2);display:flex;gap:14px;
+  align-items:center;flex-wrap:wrap}
+.legend .swatch{display:inline-block;width:6px;height:6px;border-radius:2px;
+  margin-right:4px;vertical-align:-1px}
+
+/* ── Main table ── */
+.tbl{width:100%;border-collapse:separate;border-spacing:0;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);overflow:hidden;
+  box-shadow:0 1px 3px rgba(0,0,0,.4),0 8px 32px rgba(0,0,0,.25)}
+.tbl thead th{
+  background:linear-gradient(180deg,var(--surface-3) 0%,var(--surface-2) 100%);
+  color:var(--muted-2);font-size:9px;text-transform:uppercase;
+  letter-spacing:.08em;font-weight:700;text-align:right;
+  padding:10px 13px;border-bottom:1px solid var(--border-2);
+  white-space:nowrap;position:sticky;top:0;z-index:2;
+  backdrop-filter:blur(8px)}
+.tbl thead th:first-child{text-align:left}
+.tbl thead th.now-hdr{color:var(--text);font-weight:800;letter-spacing:.04em}
+.tbl tbody td{padding:5px 13px;border-bottom:1px solid var(--border);
+  text-align:right;vertical-align:middle;
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+  transition:background .08s}
+.tbl tbody td:first-child{text-align:left}
+.tbl tbody tr:last-child td{border-bottom:none}
+.tbl tbody tr:hover td{background:rgba(255,255,255,.015)}
+
+/* ── Section divider rows ── */
+.section-divider td{background:var(--bg);color:var(--muted-2);font-size:8.5px;
+  text-transform:uppercase;letter-spacing:.1em;font-weight:700;
+  padding:14px 13px 4px;border-bottom:1px solid var(--border)}
+
+/* ── Position header rows ── */
+.pos-header td{background:var(--surface-2);padding:8px 13px;
+  border-top:1px solid var(--border);border-bottom:1px solid rgba(255,255,255,.03)}
+.pos-header td:first-child{border-left:3px solid var(--border-2)}
+.pos-header.hr-green td:first-child{border-left-color:var(--green)}
+.pos-header.hr-amber td:first-child{border-left-color:var(--amber)}
+.pos-header.hr-red   td:first-child{border-left-color:var(--red)}
+.pos-header.hr-none  td:first-child{border-left-color:var(--muted-2)}
+.pos-header .protocol{font-weight:600;font-size:13px}
+.pos-header .chain{display:inline-block;font-size:8px;padding:1px 6px;border-radius:999px;
+  background:var(--surface-3);color:var(--muted-2);border:1px solid var(--border);
+  margin-left:7px;vertical-align:2px;text-transform:uppercase;letter-spacing:.05em}
+.pos-header .comp{font-size:10px;color:var(--muted);margin-left:8px;
+  font-family:ui-monospace,Menlo,monospace}
+.pos-header .hr-pill{margin-left:8px;vertical-align:1px}
+
+/* ── Sub-rows (Collateral / Debt / Net / Balance) ── */
+.subrow td{padding:4px 13px}
+.subrow td:first-child{padding-left:28px;font-size:9px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.09em}
+.subrow.collat td:first-child{color:var(--supply)}
+.subrow.debt   td:first-child{color:var(--borrow)}
+.subrow.net    td:first-child,.subrow.bal td:first-child{color:var(--muted)}
+.subrow.net td.now-cell,.subrow.bal td.now-cell{font-weight:800;font-size:14px}
+.subrow:last-of-type td{padding-bottom:10px}
+
+/* ── Cell value classes ── */
+.now-cell{font-weight:700;color:var(--text)}
+.now-cell.neg{color:var(--red)}
+.cell-up{color:var(--green);font-weight:600}
+.cell-down{color:var(--red);font-weight:600}
+.cell-flat{color:rgba(255,255,255,0.45)}
+.cell-empty{color:rgba(255,255,255,0.18);font-size:11px}
+.cell-new{color:var(--amber);font-size:9.5px;font-weight:700;letter-spacing:.04em}
+
+/* ── Wallet rows ── */
+.wallet-row td{padding:6px 13px}
+.wallet-row td:first-child{padding-left:14px}
+.wallet-row .tok-name{font-weight:700;font-size:12.5px}
+.wallet-row .tok-chain{display:inline-block;font-size:8px;padding:1px 5px;border-radius:999px;
+  background:var(--surface-2);color:var(--muted-2);border:1px solid var(--border);
+  margin-left:6px;vertical-align:1px;text-transform:uppercase;letter-spacing:.04em}
+.wallet-row .tok-qty{font-family:ui-monospace,Menlo,monospace;font-size:10px;
+  color:var(--muted-2);margin-left:6px}
+
+/* ── Totals row ── */
+.totals-row td{
+  background:linear-gradient(90deg,rgba(129,140,248,.08),rgba(129,140,248,.03));
+  font-weight:800;font-size:14px;letter-spacing:-.01em;
+  border-top:2px solid var(--border-2);padding:10px 13px}
+.totals-row td:first-child{padding-left:14px}
+
+/* ── Closed positions table ── */
+.cls-tbl{width:100%;border-collapse:separate;border-spacing:0;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);overflow:hidden}
+.cls-tbl thead th{background:var(--surface-2);color:var(--muted-2);font-size:9px;
+  text-transform:uppercase;letter-spacing:.08em;font-weight:700;text-align:right;
+  padding:9px 13px;border-bottom:1px solid var(--border)}
+.cls-tbl thead th:first-child{text-align:left}
+.cls-tbl tbody td{padding:7px 13px;border-bottom:1px solid var(--border);
+  text-align:right;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.cls-tbl tbody td:first-child{text-align:left;color:var(--text)}
+.cls-tbl tbody tr:last-child td{border-bottom:none}
+
+.footnote{color:var(--muted-2);font-size:9.5px;margin-top:28px;text-align:center;line-height:2}
+
+/* ── Page nav ── */
+.page-nav{display:flex;gap:4px;margin-bottom:20px}
+.page-nav a{font-size:10.5px;font-weight:700;padding:5px 16px;border-radius:8px;
+  border:1px solid var(--border);color:var(--muted);text-decoration:none;
+  background:var(--surface);letter-spacing:.03em;transition:all .15s}
+.page-nav a:hover{color:var(--text);border-color:var(--border-2);background:var(--surface-2)}
+.page-nav a.active{color:var(--indigo);background:var(--indigo-dim);
+  border-color:rgba(129,140,248,.3)}
+
+/* ── Summary strip — Net hero + Collateral/Debt below ── */
+.summary{display:grid;grid-template-columns:1fr 1fr;
+  grid-template-rows:auto auto;gap:10px;margin-bottom:16px}
+.summary-net{grid-column:1/-1}
+.cell{background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:14px 18px;
+  transition:border-color .15s}
+.cell:hover{border-color:var(--border-2)}
+.cell-net{background:linear-gradient(135deg,rgba(129,140,248,.06) 0%,var(--surface) 80%);
+  border-color:rgba(129,140,248,.25);padding:18px 22px}
+.cell-collat{border-left:3px solid var(--supply)}
+.cell-debt{border-left:3px solid var(--borrow)}
+.cell .label{font-size:8px;color:var(--muted-2);text-transform:uppercase;
+  letter-spacing:.1em;font-weight:700;margin-bottom:5px}
+.cell-net .label{font-size:9px;color:var(--indigo);letter-spacing:.08em}
+.cell .value{font-size:20px;font-weight:900;letter-spacing:-.04em;
+  font-variant-numeric:tabular-nums;color:var(--text)}
+.cell-net .value{font-size:32px;letter-spacing:-.05em;color:var(--text)}
+.cell-collat .value{font-size:18px;color:var(--supply)}
+.cell-debt .value,.cell-val-debt{font-size:18px;color:var(--borrow)!important}
+
+/* ── Benchmark strip ── */
+.bench-strip{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.bench-card{background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:15px 18px 13px;
+  min-width:130px;flex:1;
+  transition:border-color .15s,transform .1s;
+  display:flex;flex-direction:column;gap:0}
+.bench-card:hover{border-color:var(--border-2);transform:translateY(-1px)}
+.bench-card-day0{
+  background:linear-gradient(135deg,rgba(129,140,248,.07) 0%,var(--surface) 70%);
+  border-color:rgba(129,140,248,.3)}
+.bench-lbl{font-size:8px;color:var(--muted-2);text-transform:uppercase;
+  letter-spacing:.1em;font-weight:700;margin-bottom:8px}
+.bench-delta-up{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;
+  letter-spacing:-.04em;line-height:1;color:var(--green);
+  text-shadow:0 0 20px rgba(45,212,160,.3)}
+.bench-delta-dn{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;
+  letter-spacing:-.04em;line-height:1;color:var(--red);
+  text-shadow:0 0 20px rgba(244,112,112,.25)}
+.bench-delta-flat{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;
+  letter-spacing:-.04em;line-height:1;color:var(--muted-2)}
+.bench-pct-up{font-size:12px;font-weight:700;color:var(--green);
+  margin-top:3px;letter-spacing:-.01em;opacity:.85}
+.bench-pct-dn{font-size:12px;font-weight:700;color:var(--red);
+  margin-top:3px;letter-spacing:-.01em;opacity:.85}
+.bench-pct-flat{font-size:12px;font-weight:600;color:var(--muted-2);margin-top:3px}
+.bench-base{font-size:9.5px;color:var(--muted-2);
+  font-variant-numeric:tabular-nums;margin-top:6px;border-top:1px solid var(--border);
+  padding-top:6px}
+.bench-na{color:var(--muted-2);font-size:18px;font-weight:900;line-height:1}
+
+/* ── Token group headers ── */
+.tok-group-hdr td{
+  padding:16px 14px 5px;
+  border-top:1px solid var(--border-2);
+  background:transparent}
+.tok-group-hdr:first-child td{border-top:none;padding-top:8px}
+.tok-group-name{
+  font-size:17px;font-weight:900;letter-spacing:-.04em;color:var(--text);
+  display:block;line-height:1.2}
+.tok-group-sub{font-size:10px;color:var(--muted-2);margin-top:2px;display:block}
+
+/* ── Position header ── */
+.pos-header td:first-child{padding-left:22px}
+.proto-name{font-weight:600;font-size:12px;color:var(--text)}
+.proto-chain{display:inline-block;font-size:8px;padding:1px 6px;border-radius:999px;
+  background:var(--surface-3);color:var(--muted-2);border:1px solid var(--border);
+  margin-left:6px;vertical-align:2px;text-transform:uppercase;letter-spacing:.05em}
+.proto-pair{font-size:9px;color:var(--muted-2);margin-left:8px;
+  font-family:ui-monospace,Menlo,monospace}
+.hr-pill{margin-left:9px;vertical-align:1px}
+
+/* ── Fund hero ── */
+.fund-hero{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  gap:24px;flex-wrap:wrap;
+  background:linear-gradient(135deg,rgba(129,140,248,.06) 0%,rgba(45,212,160,.03) 100%);
+  border:1px solid rgba(129,140,248,.2);
+  border-radius:var(--radius);padding:28px 32px 24px;margin-bottom:24px}
+.fund-hero-left{display:flex;flex-direction:column;gap:6px;min-width:200px}
+.fund-badge{display:flex;align-items:center;gap:6px;font-size:9px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.12em;color:var(--muted-2);margin-bottom:2px}
+.fund-name{font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--muted);
+  text-transform:uppercase}
+.fund-balance{font-size:48px;font-weight:900;letter-spacing:-.06em;
+  font-variant-numeric:tabular-nums;color:var(--text);line-height:1;margin:-2px 0 4px}
+.fund-meta{font-size:9.5px;color:var(--muted-2);font-family:ui-monospace,Menlo,monospace;
+  letter-spacing:.02em}
+.fund-brand{display:flex;align-items:center;gap:14px;margin-bottom:4px}
+.tulip-logo{height:56px;width:auto;flex-shrink:0;filter:drop-shadow(0 0 12px rgba(192,132,252,.35))}
+
+/* ── Day 0 stats card ── */
+.day0-card{
+  background:linear-gradient(135deg,rgba(192,132,252,.1) 0%,rgba(45,212,160,.06) 100%);
+  border:1px solid rgba(192,132,252,.25);border-radius:12px;
+  padding:16px 20px;min-width:200px;max-width:300px}
+.day0-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+  margin-bottom:6px}
+.day0-row:last-child{margin-bottom:0}
+.day0-lbl{font-size:8px;text-transform:uppercase;letter-spacing:.1em;font-weight:700;
+  color:var(--muted-2);white-space:nowrap}
+.day0-val{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;
+  letter-spacing:-.02em;color:var(--text);text-align:right}
+.day0-val.val-up{color:var(--green)}
+.day0-val.val-dn{color:var(--red)}
+.day0-val.val-muted{color:var(--muted);font-size:11px;font-weight:600}
+.day0-divider{border:none;border-top:1px solid rgba(255,255,255,.07);margin:10px 0}
+.ann-return{font-size:22px;font-weight:900;letter-spacing:-.04em;line-height:1}
+.ann-return.val-up{color:var(--green)}
+.ann-return.val-dn{color:var(--red)}
+.ann-lbl{font-size:8px;text-transform:uppercase;letter-spacing:.1em;font-weight:700;
+  color:var(--muted-2);margin-top:3px}
+
+/* ── Performance pills ── */
+.perf-pills-wrap{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;margin-top:4px}
+.fund-hero-right{display:flex;flex-direction:column;gap:10px;align-items:flex-start;
+  padding-top:4px;min-width:220px}
+.perf-pill{background:var(--surface-2);border:1px solid var(--border-2);
+  border-radius:10px;padding:11px 15px;min-width:100px;
+  transition:border-color .15s,transform .1s}
+.perf-pill:hover{transform:translateY(-1px);border-color:var(--border-2)}
+.perf-pill.perf-up{border-color:rgba(45,212,160,.25);background:rgba(45,212,160,.05)}
+.perf-pill.perf-dn{border-color:rgba(244,112,112,.22);background:rgba(244,112,112,.04)}
+.perf-pill.perf-flat{border-color:var(--border)}
+.perf-pill.perf-na{border-color:var(--border);opacity:.5}
+.perf-lbl{font-size:8px;text-transform:uppercase;letter-spacing:.1em;font-weight:700;
+  color:var(--muted-2);margin-bottom:5px}
+.perf-val{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums;
+  letter-spacing:-.03em;line-height:1}
+.perf-pill.perf-up .perf-val{color:var(--green)}
+.perf-pill.perf-dn .perf-val{color:var(--red)}
+.perf-pill.perf-flat .perf-val,.perf-pill.perf-na .perf-val{color:rgba(255,255,255,0.5)}
+.perf-pct{font-size:10.5px;font-weight:700;margin-top:3px}
+.perf-pill.perf-up .perf-pct{color:var(--green);opacity:.8}
+.perf-pill.perf-dn .perf-pct{color:var(--red);opacity:.8}
+.perf-pill.perf-flat .perf-pct{color:rgba(255,255,255,0.35)}
+
+/* ── Leverage detail cards ── */
+.lev-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.lev-card{background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:14px 18px}
+.lev-collat{border-left:3px solid var(--supply)}
+.lev-debt{border-left:3px solid var(--borrow)}
+.lev-net2{border-left:3px solid var(--indigo)}
+.lev-lbl{font-size:8px;text-transform:uppercase;letter-spacing:.1em;font-weight:700;
+  color:var(--muted-2);margin-bottom:5px}
+.lev-val{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums;
+  letter-spacing:-.04em;color:var(--text)}
+.lev-val-debt{color:var(--borrow)!important}
+
+/* ── Day 0 column ── */
+th.d0-hdr{color:var(--amber)!important;border-left:1px solid var(--border-2)!important;}
+td.d0-col{border-left:1px solid var(--border-2)!important;color:rgba(255,255,255,0.45)!important;font-style:italic}
+
+/* ── Long-term column states ── */
+/* col-young: 7d/14d header where we have data but not a full window */
+th.col-young{border-left:1px solid rgba(251,191,36,.25)!important;}
+th.col-young .col-approx{color:var(--amber);font-size:9px;font-weight:700;letter-spacing:.04em;cursor:help}
+/* col-empty: 7d/14d header where there's no data at all */
+th.col-empty{opacity:.4}
+th.col-empty .col-no-data{font-size:8px;font-weight:600;letter-spacing:.05em;color:var(--muted-2)}
+</style>
+</head>
+<body>
+<nav class="page-nav">
+  <a href="index.html" class="active">Overview</a>
+  <a href="history.html">History</a>
+</nav>
+
+<!-- ── Fund hero ─────────────────────────────────────────────────── -->
+<div class="fund-hero">
+  <div class="fund-hero-left">
+    <div class="fund-brand">
+      <svg class="tulip-logo" viewBox="0 0 64 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- stem -->
+        <path d="M32 78 Q32 52 32 40" stroke="#2dd4a0" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- leaf left -->
+        <path d="M32 58 Q20 50 18 40 Q26 44 32 54" fill="#2dd4a0" opacity=".7"/>
+        <!-- leaf right -->
+        <path d="M32 52 Q44 44 46 34 Q38 38 32 48" fill="#2dd4a0" opacity=".5"/>
+        <!-- petal left outer -->
+        <path d="M32 38 Q14 32 12 16 Q22 20 32 36" fill="#c084fc"/>
+        <!-- petal right outer -->
+        <path d="M32 38 Q50 32 52 16 Q42 20 32 36" fill="#a855f7"/>
+        <!-- petal center -->
+        <path d="M32 40 Q24 22 32 8 Q40 22 32 40" fill="#e879f9"/>
+        <!-- petal left inner -->
+        <path d="M32 38 Q18 28 20 12 Q28 18 32 36" fill="#d946ef" opacity=".8"/>
+        <!-- petal right inner -->
+        <path d="M32 38 Q46 28 44 12 Q36 18 32 36" fill="#c026d3" opacity=".8"/>
+      </svg>
+      <div>
+        <div class="fund-badge"><span class="live-dot"></span>Live</div>
+        <div class="fund-name">Tulip Fund</div>
+      </div>
+    </div>
+    <div class="fund-balance" id="fund-balance">—</div>
+    <div class="fund-meta" id="fund-meta"></div>
+  </div>
+  <div class="fund-hero-right">
+    <div class="day0-card" id="day0-card"></div>
+    <div class="perf-pills-wrap" id="fund-perf"></div>
+  </div>
+</div>
+
+<!-- ── Holdings table ────────────────────────────────────────────── -->
+<div class="section-row" style="margin-top:20px">
+  <div class="section-title">Holdings</div>
+  <div class="legend">
+    <span><span class="swatch" style="background:#2dd4a0"></span>Up vs prior period</span>
+    <span><span class="swatch" style="background:#f47070"></span>Down vs prior period</span>
+  </div>
+</div>
+<table class="tbl">
+  <thead><tr><th>Token / Position</th><th class="now-hdr">Balance</th><th class="lh-hdr" data-h="12"></th><th class="lh-hdr" data-h="24"></th><th class="lh-hdr" data-h="36"></th><th class="lh-hdr" data-h="48"></th><th class="lh-hdr" data-h="168"></th><th class="lh-hdr" data-h="336"></th><th class="d0-hdr">Day 0</th></tr></thead>
+  <tbody id="tbody"></tbody>
+</table>
+<div id="closed"></div>
+
+<!-- ── Leverage detail (bottom) ─────────────────────────────────── -->
+<div class="leverage-section" id="leverage-section"></div>
+
+<div class="footnote">Updated 2026-12-23 19:27:21 UTC &middot; Auto-refreshes every 6h &middot; Positions &gt;$50 &middot; <span id="history-note"></span></div>
+<script id="payload" type="application/json">{"wallet":"0xe16be042f9433779909a972669be3a2003956348","capturedAt":"2026-12-23 19:26:55","source":"Rabby API + Jupiter","reportedTotal":500845.6370382481,"totals":{"sup":2809301.258734166,"bor":2332808.40423934,"net":476492.85449482594,"count":19,"lowest_hr":1.01,"walletTokensTotal":24229.282384026395},"positions":[{"protocol":"Aave V3","chain":"Ethereum","chainId":"eth","type":"Lending","rabbyType":"Lending","healthRate":1.0744,"supplied":[{"token":"USDC","amount":37806.167976,"usd":37844.011987987986},{"token":"mGLOBAL","amount":134602.56170821696,"usd":139260.97459012593}],"borrowed":[{"token":"RLUSD","amount":103589.52089474743,"usd":103693.11041564216}],"description":"","supSum":177104.98657811392,"borSum":103693.11041564216,"rewSum":0,"net":73411.87616247176,"poolId":"0xae05cd22df81871bc7cc2a04becfb516bfe332c8","history":{"12":{"at":"2026-12-23 07:18:40","hoursAgo":12.1,"supSum":185112.98924224326,"borSum":103695.49660472019,"net":81417.49263752307,"healthRate":1.0743,"deltaNet":-8005.616475051313,"deltaSup":-8008.002664129337,"deltaBor":-2.386189078024472,"deltaHr":9.999999999998899e-05},"24":{"at":"2026-12-22 19:04:15","hoursAgo":24.4,"supSum":185111.39805693942,"borSum":103692.8184696834,"net":81418.57958725601,"healthRate":1.0743,"deltaNet":-8006.703424784253,"deltaSup":-8006.411478825496,"deltaBor":0.2919459587574238,"deltaHr":9.999999999998899e-05},"36":{"at":"2026-12-22 07:28:32","hoursAgo":36.0,"supSum":185106.85413862928,"borSum":103674.49691113606,"net":81432.35722749322,"healthRate":1.0746,"deltaNet":-8020.481065021464,"deltaSup":-8001.867560515355,"deltaBor":18.613504506109166,"deltaHr":-0.00019999999999997797},"48":{"at":"2026-12-21 19:39:17","hoursAgo":47.8,"supSum":185065.21207847013,"borSum":103664.13981853754,"net":81401.07225993258,"healthRate":1.0746,"deltaNet":-7989.196097460823,"deltaSup":-7960.225500356202,"deltaBor":28.970597104620538,"deltaHr":-0.00019999999999997797},"168":{"at":"2026-12-16 19:51:11","hoursAgo":167.6,"absent":true},"336":{"at":"2026-12-09 14:56:17","hoursAgo":340.5,"absent":true},"d0":null}},{"protocol":"Aave V4","chain":"Ethereum","chainId":"eth","type":"Lending","rabbyType":"Lending","healthRate":1.01,"supplied":[{"token":"syrupUSDG","amount":122287.422163,"usd":125402.49640471612}],"borrowed":[{"token":"USDG","amount":58049.427596,"usd":58120.84086046363},{"token":"USDC","amount":56045.183351,"usd":56101.28463563564}],"description":"","supSum":125402.49640471612,"borSum":114222.12549609927,"rewSum":0,"net":11180.370908616853,"poolId":"0x774b9655413c34809c1f1b16b654465a89ebe989","history":{"12":{"at":"2026-12-23 07:18:40","hoursAgo":12.1,"supSum":125412.64500725981,"borSum":114226.20699394663,"net":11186.438013313178,"healthRate":1.01,"deltaNet":-6.067104696325259,"deltaSup":-10.148602543689776,"deltaBor":-4.081497847364517,"deltaHr":0.0},"24":{"at":"2026-12-22 19:04:15","hoursAgo":24.4,"supSum":125418.13010291429,"borSum":114229.26205145248,"net":11188.868051461817,"healthRate":1.01,"deltaNet":-8.4971428449644,"deltaSup":-15.633698198173079,"deltaBor":-7.136555353208678,"deltaHr":0.0},"36":{"at":"2026-12-22 07:28:32","hoursAgo":36.0,"supSum":125383.99394960042,"borSum":114209.56998504049,"net":11174.42396455993,"healthRate":1.01,"deltaNet":5.946944056922803,"deltaSup":18.502455115696648,"deltaBor":12.555511058773845,"deltaHr":0.0},"48":{"at":"2026-12-21 19:39:17","hoursAgo":47.8,"supSum":125362.73781857142,"borSum":114178.29116139683,"net":11184.446657174587,"healthRate":1.01,"deltaNet":-4.075748557734187,"deltaSup":39.75858614470053,"deltaBor":43.83433470243472,"deltaHr":0.0},"168":{"at":"2026-12-16 19:51:11","hoursAgo":167.6,"supSum":125327.89657938729,"borSum":114168.22346096805,"net":11159.673118419247,"healthRate":1.0098,"deltaNet":20.697790197606082,"deltaSup":74.59982532882714,"deltaBor":53.902035131221055,"deltaHr":0.00019999999999997797},"336":{"at":"2026-12-09 14:56:17","hoursAgo":340.5,"absent":true},"d0":null}},{"protocol":"Aave V4","chain":"Ethereum","chainId":"eth","type":"Lending","rabbyType":"Lending","healthRate":1.0112,"supplied":[{"token":"sUSDe","amount":106251.15158020944,"usd":134537.18760155805}],"borrowed":[{"token":"USDC","amount":53102.733202,"usd":53155.8890910911},{"token":"USDT","amount":69131.002801,"usd":69051.50214777884}],"description":"","supSum":134537.18760155805,"borSum":122207.39123886994,"rewSum":0,"net":12329.79636268811,"poolId":"0xba1b3d55d249692b669a164024a838309b7508af","history":{"12":{"at":"2026-12-23 07:18:40","hoursAgo":12.1,"supSum":134433.8343432439,"borSum":122192.95576998984,"net":12240.878573254071,"healthRate":1.0113,"deltaNet":88.91778943403915,"deltaSup":103.35325831413502,"deltaBor":14.435468880095868,"deltaHr":-9.999999999998899e-05},"24":{"at":"2026-12-22 19:04:15","hoursAgo":24.4,"supSum":134424.640520118,"borSum":122194.37713439492,"net":12230.263385723083,"healthRate":1.0112,"deltaNet":99.53297696502705,"deltaSup":112.5470814400469,"deltaBor":13.014104475019849,"deltaHr":0.0},"36":{"at":"2026-12-22 07:28:32","hoursAgo":36.0,"supSum":134483.01704948666,"borSum":122183.96513201506,"net":12299.051917471603,"healthRate":1.0112,"deltaNet":30.7444452165073,"deltaSup":54.17055207138765,"deltaBor":23.426106854880345,"deltaHr":0.0},"48":{"at":"2026-12-21 19:39:17","hoursAgo":47.8,"supSum":134420.2523928937,"borSum":122170.63930465185,"net":12249.613088241837,"healthRate":1.0113,"deltaNet":80.18327444627357,"deltaSup":116.93520866436302,"deltaBor":36.751934218089445,"deltaHr":-9.999999999998899e-05},"168":{"at":"2026-12-16 19:51:11","hoursAgo":167.6,"supSum":134407.67962027906,"borSum":122106.74775517604,"net":12300.931865103019,"healthRate":1.0111,"deltaNet":28.864497585091158,"deltaSup":129.5079812789918,"deltaBor":100.64348369390063,"deltaHr":9.999999999998899e-05},"336":{"at":"2026-12-09 14:56:17","hoursAgo":340.5,"supSum":134158.64387852198,"borSum":122013.77792756355,"net":12144.865950958425,"healthRate":1.0111,"deltaNet":184.93041172968515,"deltaSup":378.5437230360694,"deltaBor":193.61331130638428,"deltaHr":9.999999999998899e-05},"d0":null}},{"protocol":"Fluid","chain":"Arbitrum","chainId":"arb","type":"Lending","rabbyType":"Lending","healthRate":1.0233,"supplied":[{"token":"sUSDai","amount":230453.90000099997,"usd":261269.02730229407}],"borrowed":[{"token":"GHO","amount":229634.03298315257,"usd":229778.88420310538}],"description":"","supSum":261269.02730229407,"borSum":229778.88420310538,"rewSum":0,"net":31490.14309918869,"poolId":"0x324c5dc1fc42c7a4d43d92df1eba58a54d13bf2d","history":{"12":{"at":"2026-12-23 07:18:40","hoursAgo":12.1,"supSum":261325.70546606966,"borSum":229789.72584797977,"net":31535.979618089885,"healthRate":1.0235,"deltaNet":-45.83651890119654,"deltaSup":-56.67816377559211,"deltaBor":-10.84164487439557,"deltaHr":-0.00019999999999997797},"24":{"at":"2026-12-22 19:04:15","hoursAgo":24.4,"supSum":261281.83998797435,"borSum":229754.63007898538,"net":31527.209908988967,"healthRate":1.0235,"deltaNet":-37.06680980027886,"deltaSup":-12.81268568028463,"deltaBor":24.25412411999423,"deltaHr":-0.00019999999999997797},"36":{"at":"2026-12-22 07:28:32","hoursAgo":36.0,"supSum":261262.65154448888,"borSum":229719.73825199847,"net":31542.91329249041,"healthRate":1.0236,"deltaNet":-52.77019330172334,"deltaSup":6.3757578051881865,"deltaBor":59.145951106911525,"deltaHr":-0.00029999999999996696},"48":{"at":"2026-12-21 19:39:17","hoursAgo":47.8,"supSum":261183.79578791856,"borSum":229645.32603590793,"net":31538.469752010627,"healthRate":1.0236,"deltaNet":-48.326652821939206,"deltaSup":85.23151437551132,"deltaBor":133.55816719745053,"deltaHr":-0.00029999999999996696},"168":{"at":"2026-12-16 19:51:11","hoursAgo":167.6,"supSum":243430.98129933924,"borSum":213568.50787727121,"net":29862.473422068026,"healthRate":1.0258,"deltaNet":1627.6696771206625,"deltaSup":17838.046002954827,"deltaBor":16210.376325834164,"deltaHr":-0.0024999999999999467},"336":{"at":"2026-12-09 14:56:17","hoursAgo":340.5,"supSum":242998.5223341181,"borSum":213198.5952962164,"net":29799.92703790171,"healthRate":1.0258,"deltaNet":1690.2160612869775,"deltaSup":18270.504968175956,"deltaBor":16580.288906888978,"deltaHr":-0.0024999999999999467},"d0":{"at":"2026-04-30 14:32:33","hoursAgo":5692.9,"supSum":270082.1998776371,"borSum":233005.12916353034,"net":37077.070714106754,"healthRate":1.0432,"deltaNet":-5586.927614918066,"deltaSup":-8813.172575343022,"deltaBor":-3226.244960424956,"deltaHr":-0.019899999999999807}}},{"protocol":"Merkl","chain":"Arc","chainId":"arc","type":"Yield","rabbyType":"Rewards","healthRate":null,"supplied":[{"token":"USDC","amount":159.271132,"usd":159.43056256256259}],"borrowed":[],"description":"","supSum":159.43056256256259,"borSum":0,"rewSum":0,"net":159.43056256256259,"poolId":"0x3ef3d8ba38ebe18db133cec108f4d14ce00dd9ae","history":{"12":{"at":"2026-12-23 07:18:40","hoursAgo":12.1,"supSum":148.93905395935528,"borSum":0,"net":148.93905395935528,"healthRate":null,"deltaNet":10.491508603207308,"deltaSup":10.491508603207308,"deltaBor":0,"deltaHr":null},"24":{"at":"2026-12-22 19:04:15","hoursAgo":24.4,"supSum":127.00780658724598,"borSum":0,"net":127.00780658724598,"healthRate":null,"deltaNet":32.422755975316605,"deltaSup":32.422755975316605,"deltaBor":0,"deltaHr":null},"36":{"at":"2026-12-22 07:28:32","hoursAgo":36.0,"supSum":116.54688156972671,"borSum":0,"net":116.54688156972671,"healthRate":null,"deltaNet":42.88368099283588,"deltaSup":42.88368099283588,"deltaBor":0,"deltaHr":null},"48":{"at":"2026-12-21 19:39:17","hoursAgo":47.8,"supSum":95.47995196156926,"borSum":0,"net":95.47995196156926,"healthRate":null,"deltaNet":63.95061060099333,"deltaSup":63.95061060099333,"deltaBor":0,"deltaHr":null},"168":{"at":"2026-12-16 19:51:11","hoursAgo":167.6,"absent":true},"336":{"at":"2026-12-09 14:56:17","hoursAgo":340.5,"absent":true},"d0":null}},{"protocol":"Morpho","chain":"Arc","chainId":"arc","type":"Lending","rabbyType":"Lending","healthRate":1.0526,"supplied":[{"token":"syrupUSDC","amount":171056.677504,"usd":205268.58777178646}],"borrowed":[{"token":"USDC","amount":178343.391891,"usd":178521.91380480482}],"description":"","supSum":205268.58777178646,"borSum":178521.91380480482,"rewSum":0,"net":26746.673966981645,"poolId":"0x34cd04070dd72b14e241112f6d83812df5af7fcd:lending","history":{"12":{"at":"2026-12-23 07:18:40","hoursAgo":12.1,"supSum":205270.5833960001,"borSum":178490.94481329463,"net":26779.638582705462,"healthRate":1.0528,"deltaNet":-32.96461572381668,"deltaSup":-1.9956242136249784,"deltaBor":30.9689915101917,"deltaHr":-0.00019999999999997797},"24":{"at":"2026-12-22 19:04:15","hoursAgo":24.4,"supSum":205250.03373303125,"borSum":178480.21376814495,"net":26769.819964886294,"healthRate":1.0527,"deltaNet":-23.14599790464854,"deltaSup":18.554038755217334,"deltaBor":41.70003665986587,"deltaHr":-9.999999999998899e-05},"36":{"at":"2026-12-22 07:28:32","hoursAgo":36.0,"supSum":205250.03373303125,"borSum":178459.54533787168,"net":26790.48839515957,"healthRate":1.0528,"deltaNet":-43.81442817792413,"deltaSup":18.554038755217334,"deltaBor":62.36846693314146,"deltaHr":-0.00019999999999997797},"48":{"at":"2026-12-21 19:39:17","hoursAgo":47.8,"supSum":205169.669002816,"borSum":178387.94365092073,"net":26781.725351895264,"healthRate":1.0528,"deltaNet":-35.051384913618676,"deltaSup":98.91876897047041,"deltaBor":133.9701538840891,"deltaHr":-0.00019999999999997797},"168":{"at":"2026-12-16 19:51:11","hoursAgo":167.6,"absent":true},"336":{"at":"2026-12-09 14:56:17","hoursAgo":340.5,"absent":true},"d0":null}},{"protocol":"D2.finance","chain":"Base","chainId":"base","type":"Yield","rabbyType":"Yield","healthRate":null,"supplied":[{"token":"USDC","amount":15692.47742,"usd":15708.185605605606}],"borrowed":[],"description":"HYPE++ Base","supSum":15708.185605605606,"borSum":0,"rewSum":0,"net":15708.185605605606,"poolId":"0x2406aacbdf8463176deb285adaa81768415b6c7e","history":{"12":{"at":"2026-12-23 07:18:40","hoursAgo":12.1,"supSum":15709.758153969366,"borSum":0,"net":15709.758153969366,"healthRate":null,"deltaNet":-1.572548363759779,"deltaSup":-1.572548363759779,"deltaBor":0,"deltaHr":null},"24":{"at":"2026-12-22 19:04:15","hoursAgo":24.4,"supSum":15709.758153969366,"borSum":0,"net":15709.758153969366,"healthRate":null,"deltaNet":-1.572548363759779,"deltaSup":-1.572548363759779,"deltaBor":0,"deltaHr":null},"36":{"at":"2026-12-22 07:28:32","hoursAgo":36.0,"supSum":15709.758153969366,"borSum":0,"net":15709.758153969366,"healthRate":null,"deltaNet":-1.572548363759779,"deltaSup":-1.572548363759779,"deltaBor":0,"deltaHr":null},"48":{"at":"2026-12-21 19:39:17","hoursAgo":47.8,"supSum":15705.041453162528,"borSum":0,"net":15705.041453162528,"healthRate":null,"deltaNet":3.1441524430774734,"deltaSup":3.1441524430774734,"deltaBor":0,"deltaHr":null},"168":{"at":"2026-12-16 19:51:11","hoursAgo":167.6,"supSum":15711.331017220664,"borSum":0,"net":15711.331017220664,"healthRate":null,"deltaNet":-3.1454116150580376,"deltaSup":-3.1454116150580376,"deltaBor":0,"deltaHr":null},"336":{"at":"2026-12-09 14:56:17","hoursAgo":340.5,"supSum":15698.756922769106,"borSum":0,"net":15698.756922769106,"healthRate":null,"deltaNet":9.42868283650023,"deltaSup":9.42868283650023,"deltaBor":0,"deltaHr":null},"d0":null}},{"protocol":"Fluid","chain":"Ethereum","chainId":"eth","type":"Lending","rabbyType":"Lending","healthRate":1.0386,"supplied":[{"token":"reUSD","amount":117492.62873762984,"usd":131584.58481659542}],"borrowed":[{"token":"USDT","amount":114158.35844,"usd":114027.076327794}],"description":"","supSum":131584.58481659542,"borSum":114027.076327794,"rewSum":0,"net":17557.508488801424,"poolId":"0x324c5dc1fc42c7a4d43d92df1eba58a54d13bf2d","history":{"12":{"at":"2026-12-23 07:18:40","hoursAgo":12.1,"supSum":131527.16082813666,"borSum":114000.19906745026,"net":17526.961760686405,"healthRate":1.0384,"deltaNet":30.546728115019505,"deltaSup":57.423988458758686,"deltaBor":26.87726034373918,"deltaHr":0.00019999999999997797},"24":{"at":"2026-12-22 19:04:15","hoursAgo":24.4,"supSum":131518.5079519305,"borSum":114004.57443320191,"net":17513.933518728605,"healthRate":1.0383,"deltaNet":43.57497007281927,"deltaSup":66.0768646649085,"deltaBor":22.50189459208923,"deltaHr":0.00029999999999996696},"36":{"at":"2026-12-22 07:28:32","hoursAgo":36.0,"supSum":131521.93232163796,"borSum":113989.2778278364,"net":17532.654493801558,"healthRate":1.0384,"deltaNet":24.8539949998667,"deltaSup":62.65249495746684,"deltaBor":37.79849995760014,"deltaHr":0.00019999999999997797},"48":{"at":"2026-12-21 19:39:17","hoursAgo":47.8,"supSum":131468.22933971972,"borSum":114010.96181140398,"net":17457.267528315744,"healthRate":1.0378,"deltaNet":100.24096048568026,"deltaSup":116.35547687570215,"deltaBor":16.11451639002189,"deltaHr":0.0007999999999999119},"168":{"at":"2026-12-16 19:51:11","hoursAgo":167.6,"supSum":131411.6128959502,"borSum":113891.35603022401,"net":17520.2568657262,"healthRate":1.0384,"deltaNet":37.2516230752226,"deltaSup":172.9719206452137,"deltaBor":135.7202975699911,"deltaHr":0.00019999999999997797},"336":{"at":"2026-12-09 14:56:17","hoursAgo":340.5,"absent":true},"d0":{"at":"2026-04-30 14:32:33","hoursAgo":5692.9,"supSum":140952.81862420443,"borSum":121038.49605469636,"net":19914.322569508076,"healthRate":1.0481,"deltaNet":-2356.814080706652,"deltaSup":-9368.23380760901,"deltaBor":-7011.419726902357,"deltaHr":-0.009500000000000064}}},{"protocol":"Curve LlamaLend","chain":"Ethereum","chainId":"eth","type":"Lending","rabbyType":"Lending","healthRate":1.0258,"supplied":[{"token":"sfrxUSD","amount":191717.31462212422,"usd":235175.02542208982}],"borrowed":[{"token":"crvUSD","amount":208540.06620397198,"usd":208106.5258905829}],"description":"","supSum":235175.02542208982,"borSum":208106.5258905829,"rewSum":0,"net":27068.49953150691,"poolId":"0x3de37c38739dfb83b7a902842bf5393040f7bf50","history":{"12":{"at":"2026-12-23 07:18:40","hoursAgo":12.1,"supSum":235158.75437093378,"borSum":208267.53300954745,"net":26891.221361386328,"healthRate":1.0266,"deltaNet":177.27817012058222,"deltaSup":16.27105115604354,"deltaBor":-161.00711896453868,"deltaHr":-0.0007999999999999119},"24":{"at":"2026-12-22 19:04:15","hoursAgo":24.4,"supSum":235139.74714962035,"borSum":208076.42436498942,"net":27063.32278463093,"healthRate":1.026,"deltaNet":5.176746875979006,"deltaSup":35.27827246946981,"deltaBor":30.101525593490805,"deltaHr":-0.00019999999999997797},"36":{"at":"2026-12-22 07:28:32","hoursAgo":36.0,"supSum":235128.86704401538,"borSum":208001.4858359465,"net":27127.381208068866,"healthRate":1.0256,"deltaNet":-58.88167656195583,"deltaSup":46.15837807444041,"deltaBor":105.04005463639623,"deltaHr":0.00019999999999997797},"48":{"at":"2026-12-21 19:39:17","hoursAgo":47.8,"supSum":235110.5881769797,"borSum":207988.3607104924,"net":27122.227466487326,"healthRate":1.0256,"deltaNet":-53.72793498041574,"deltaSup":64.43724511010805,"deltaBor":118.16518009052379,"deltaHr":0.00019999999999997797},"168":{"at":"2026-12-16 19:51:11","hoursAgo":167.6,"supSum":234998.7264794784,"borSum":208125.1231487997,"net":26873.603330678714,"healthRate":1.0252,"deltaNet":194.89620082819602,"deltaSup":176.29894261140726,"deltaBor":-18.59725821678876,"deltaHr":0.000600000000000156},"336":{"at":"2026-12-09 14:56:17","hoursAgo":340.5,"supSum":234736.90674756747,"borSum":208150.84159167946,"net":26586.065155888005,"healthRate":1.0243,"deltaNet":482.4343756189046,"deltaSup":438.1186745223531,"deltaBor":-44.31570109655149,"deltaHr":0.0015000000000000568},"d0":{"at":"2026-04-30 14:32:33","hoursAgo":5692.9,"supSum":328750.57734067197,"borSum":306499.93590300257,"net":22250.6414376694,"healthRate":1.0452,"deltaNet":4817.858093837509,"deltaSup":-93575.55191858215,"deltaBor":-98393.41001241966,"deltaHr":-0.019399999999999862}}},{"protocol":"MIDAS","chain":"Ethereum","chainId":"eth","type":"Yield","rabbyType":"Locked","healthRate":null,"supplied":[{"token":"USDC","amount":44450.46723,"usd":44494.9621921922}],"borrowed":[],"description":"Redeem","supSum":44494.9621921922,"borSum":0,"rewSum":0,"net":44494.9621921922,"poolId":"0x44b0440e35c596e858cea433d0d82f5a985fd19c","history":{"12":{"at":"2026-12-23 07:18:40","hoursAgo":12.1,"supSum":44499.41658824708,"borSum":0,"net":44499.41658824708,"healthRate":null,"deltaNet":-4.45439605487627,"deltaSup":-4.45439605487627,"deltaBor":0,"deltaHr":null},"24":{"at":"2026-12-22 19:04:15","hoursAgo":24.4,"supSum":44499.41658824708,"borSum":0,"net":44499.41658824708,"healthRate":null,"deltaNet":-4.45439605487627,"deltaSup":-4.45439605487627,"deltaBor":0,"deltaHr":null},"36":{"at":"2026-12-22 07:28:32","hoursAgo":36.0,"supSum":44499.41658824708,"borSum":0,"net":44499.41658824708,"healthRate":null,"deltaNet":-4.45439605487627,"deltaSup":-4.45439605487627,"deltaBor":0,"deltaHr":null},"48":{"at":"2026-12-21 19:39:17","hoursAgo":47.8,"supSum":44486.05607485989,"borSum":0,"net":44486.05607485989,"healthRate":null,"deltaNet":8.906117332313443,"deltaSup":8.906117332313443,"deltaBor":0,"deltaHr":null},"168":{"at":"2026-12-16 19:51:11","hoursAgo":167.6,"supSum":44503.871876251505,"borSum":0,"net":44503.871876251505,"healthRate":null,"deltaNet":-8.909684059304709,"deltaSup":-8.909684059304709,"deltaBor":0,"deltaHr":null},"336":{"at":"2026-12-09 14:56:17","hoursAgo":340.5,"supSum":44468.25453181272,"borSum":0,"net":44468.25453181272,"healthRate":null,"deltaNet":26.707660379477602,"deltaSup":26.707660379477602,"deltaBor":0,"deltaHr":null},"d0":null}},{"protocol":"Aave V3","chain":"Monad","chainId":"monad","type":"Lending","rabbyType":"Lending","healthRate":1.0229,"supplied":[{"token":"syrupUSDC","amount":333066.526465,"usd":399680.95089375373}],"borrowed":[{"token":"USDT0","amount":53260.518474,"usd":53199.2688777549},{"token":"AUSD","amount":0.015603,"usd":0.015615199824207884},{"token":"GHO","amount":305978.99388864206,"usd":306172.00286892656}],"description":"","supSum":399680.95089375373,"borSum":359371.2873618813,"rewSum":0,"net":40309.663531872444,"poolId":"0x69a5f9ad4f96ebf0a0c792dd42a01cc5c0102fef","history":{"12":{"at":"2026-12-23 07:18:40","hoursAgo":12.1,"supSum":399644.8241003993,"borSum":359361.90096308157,"net":40282.9231373177,"healthRate":1.023,"deltaNet":26.740394554741215,"deltaSup":36.12679335445864,"deltaBor":9.386398799717426,"deltaHr":-9.999999999998899e-05},"24":{"at":"2026-12-22 19:04:15","hoursAgo":24.4,"supSum":399644.8241003993,"borSum":359354.0684067658,"net":40290.75569363346,"healthRate":1.0229,"deltaNet":18.907838238985278,"deltaSup":36.12679335445864,"deltaBor":17.218955115473364,"deltaHr":0.0},"36":{"at":"2026-12-22 07:28:32","hoursAgo":36.0,"supSum":399644.8241003993,"borSum":359331.28383501543,"net":40313.54026538384,"healthRate":1.023,"deltaNet":-3.8767335113952868,"deltaSup":36.12679335445864,"deltaBor":40.00352686585393,"deltaHr":-9.999999999998899e-05},"48":{"at":"2026-12-21 19:39:17","hoursAgo":47.8,"supSum":399448.364142674,"borSum":359231.52156510955,"net":40216.84257756447,"healthRate":1.0229,"deltaNet":92.82095430797199,"deltaSup":232.58675107971067,"deltaBor":139.76579677173868,"deltaHr":0.0},"168":{"at":"2026-12-16 19:51:11","hoursAgo":167.6,"supSum":399398.50684905256,"borSum":358933.1166074927,"net":40465.390241559886,"healthRate":1.0233,"deltaNet":-155.72670968744205,"deltaSup":282.44404470117297,"deltaBor":438.170754388615,"deltaHr":-0.000400000000000178},"336":{"at":"2026-12-09 14:56:17","hoursAgo":340.5,"supSum":377695.10182313406,"borSum":339264.47100050794,"net":38430.63082262612,"healthRate":1.0244,"deltaNet":1879.0327092463267,"deltaSup":21985.849070619675,"deltaBor":20106.81636137335,"deltaHr":-0.0015000000000000568},"d0":null}},{"protocol":"Morpho","chain":"Ethereum","chainId":"eth","type":"Lending","rabbyType":"Lending","healthRate":1.055,"supplied":[{"token":"PT-reUSD-20MAY2027","amount":51070.68029104076,"usd":49280.85034661434}],"borrowed":[{"token":"USDT","amount":42864.189089,"usd":42814.89527154765}],"description":"","supSum":49280.85034661434,"borSum":42814.89527154765,"rewSum":0,"net":6465.9550750666895,"poolId":"0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb:lending","history":{"12":{"at":"2026-12-23 07:18:40","hoursAgo":12.1,"supSum":49245.954919967575,"borSum":42806.114138268094,"net":6439.84078169948,"healthRate":1.0546,"deltaNet":26.11429336720903,"deltaSup":34.895426646762644,"deltaBor":8.781133279553615,"deltaHr":0.00039999999999995595},"24":{"at":"2026-12-22 19:04:15","hoursAgo":24.4,"supSum":49217.582126573034,"borSum":42808.125209190504,"net":6409.456917382529,"healthRate":1.0542,"deltaNet":56.498157684160105,"deltaSup":63.26822004130372,"deltaBor":6.770062357143615,"deltaHr":0.0007999999999999119},"36":{"at":"2026-12-22 07:28:32","hoursAgo":36.0,"supSum":49238.16837723006,"borSum":42803.1880806596,"net":6434.980296570458,"healthRate":1.055,"deltaNet":30.97477849623101,"deltaSup":42.68196938427718,"deltaBor":11.70719088804617,"deltaHr":0.0},"48":{"at":"2026-12-21 19:39:17","hoursAgo":47.8,"supSum":49234.650852526225,"borSum":42811.33045724683,"net":6423.320395279392,"healthRate":1.055,"deltaNet":42.6346797872975,"deltaSup":46.19949408811226,"deltaBor":3.56481430081476,"deltaHr":0.0},"168":{"at":"2026-12-16 19:51:11","hoursAgo":167.6,"supSum":49109.67252022339,"borSum":42566.275156187425,"net":6543.397364035962,"healthRate":1.0599,"deltaNet":-77.44228896927234,"deltaSup":171.17782639095094,"deltaBor":248.62011536022328,"deltaHr":-0.0049000000000001265},"336":{"at":"2026-12-09 14:56:17","hoursAgo":340.5,"absent":true},"d0":null}},{"protocol":"Morpho","chain":"Ethereum","chainId":"eth","type":"Lending","rabbyType":"Lending","healthRate":1.0592,"supplied":[{"token":"mF-ONE","amount":69000.0,"usd":79128.58591450597}],"borrowed":[{"token":"USDC","amount":63024.629845,"usd":63087.71756256257}],"description":"","supSum":79128.58591450597,"borSum":63087.71756256257,"rewSum":0,"net":16040.868351943398,"poolId":"0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb:lending","history":{"12":{"at":"2026-12-23 07:18:40","hoursAgo":12.1,"supSum":79128.58591450597,"borSum":63085.382523776156,"net":16043.20339072981,"healthRate":1.0593,"deltaNet":-2.335038786412042,"deltaSup":0.0,"deltaBor":2.335038786412042,"deltaHr":-9.999999999998899e-05},"24":{"at":"2026-12-22 19:04:15","hoursAgo":24.4,"supSum":79128.58591450597,"borSum":63082.42498648514,"net":16046.160928020829,"healthRate":1.0591,"deltaNet":-5.292576077430567,"deltaSup":0.0,"deltaBor":5.292576077430567,"deltaHr":9.999999999998899e-05},"36":{"at":"2026-12-22 07:28:32","hoursAgo":36.0,"supSum":79111.16149764741,"borSum":63073.587333066374,"net":16037.574164581034,"healthRate":1.0593,"deltaNet":3.2941873623640276,"deltaSup":17.42441685855738,"deltaBor":14.130229496193351,"deltaHr":-9.999999999998899e-05},"48":{"at":"2026-12-21 19:39:17","hoursAgo":47.8,"supSum":79095.32501251125,"borSum":63054.65010708567,"net":16040.674905425585,"healthRate":1.0593,"deltaNet":0.19344651781284483,"deltaSup":33.260901994712185,"deltaBor":33.06745547689934,"deltaHr":-9.999999999998899e-05},"168":{"at":"2026-12-16 19:51:11","hoursAgo":167.6,"supSum":79041.92273728475,"borSum":63025.453464156984,"net":16016.469273127768,"healthRate":1.0592,"deltaNet":24.399078815629764,"deltaSup":86.66317722121312,"deltaBor":62.264098405583354,"deltaHr":0.0},"336":{"at":"2026-12-09 14:56:17","hoursAgo":340.5,"supSum":78862.4444122061,"borSum":62892.70023309323,"net":15969.744179112866,"healthRate":1.0589,"deltaNet":71.12417283053219,"deltaSup":266.1415022998699,"deltaBor":195.0173294693377,"deltaHr":0.00029999999999996696},"d0":{"at":"2026-04-30 14:32:33","hoursAgo":5692.9,"supSum":160084.55978391354,"borSum":88475.75145522061,"net":71608.80832869293,"healthRate":1.5278,"deltaNet":-55567.939976749534,"deltaSup":-80955.97386940758,"deltaBor":-25388.033892658044,"deltaHr":-0.4686000000000001}}},{"protocol":"Morpho","chain":"Ethereum","chainId":"eth","type":"Lending","rabbyType":"Lending","healthRate":1.0526,"supplied":[{"token":"reUSDe","amount":16885.383505572347,"usd":24368.426937387172}],"borrowed":[{"token":"USDC","amount":18084.5943,"usd":18102.696996996998}],"description":"","supSum":24368.426937387172,"borSum":18102.696996996998,"rewSum":0,"net":6265.729940390174,"poolId":"0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb:lending","history":{"12":{"at":"2026-12-23 07:18:40","hoursAgo":12.1,"supSum":24368.426937387172,"borSum":18099.711628791672,"net":6268.7153085955,"healthRate":1.0524,"deltaNet":-2.985368205325358,"deltaSup":0.0,"deltaBor":2.985368205325358,"deltaHr":0.00019999999999997797},"24":{"at":"2026-12-22 19:04:15","hoursAgo":24.4,"supSum":24368.426937387172,"borSum":18098.043993392734,"net":6270.382943994438,"healthRate":1.0525,"deltaNet":-4.653003604264086,"deltaSup":0.0,"deltaBor":4.653003604264086,"deltaHr":9.999999999998899e-05},"36":{"at":"2026-12-22 07:28:32","hoursAgo":36.0,"supSum":24368.426937387172,"borSum":18093.02949444389,"net":6275.397442943282,"healthRate":1.0525,"deltaNet":-9.667502553107624,"deltaSup":0.0,"deltaBor":9.667502553107624,"deltaHr":9.999999999998899e-05},"48":{"at":"2026-12-21 19:39:17","hoursAgo":47.8,"supSum":24368.426937387172,"borSum":18087.597239791834,"net":6280.829697595338,"healthRate":1.0525,"deltaNet":-15.099757205163769,"deltaSup":0.0,"deltaBor":15.099757205163769,"deltaHr":9.999999999998899e-05},"168":{"at":"2026-12-16 19:51:11","hoursAgo":167.6,"supSum":24368.426937387172,"borSum":18065.51015218262,"net":6302.916785204554,"healthRate":1.0524,"deltaNet":-37.18684481437958,"deltaSup":0.0,"deltaBor":37.18684481437958,"deltaHr":0.00019999999999997797},"336":{"at":"2026-12-09 14:56:17","hoursAgo":340.5,"absent":true},"d0":null}},{"protocol":"Aave V3","chain":"Plasma","chainId":"plasma","type":"Lending","rabbyType":"Lending","healthRate":1.0289,"supplied":[{"token":"USDT0","amount":31.499945,"usd":31.46372006325},{"token":"sUSDe","amount":212753.16514456534,"usd":268974.3335105947}],"borrowed":[{"token":"USDT0","amount":240635.627893,"usd":240358.89692092306}],"description":"","supSum":269005.79723065795,"borSum":240358.89692092306,"rewSum":0,"net":28646.90030973489,"poolId":"0x925a2a7214ed92428b5b1b090f80b25700095e12","history":{"12":{"at":"2026-12-23 07:18:40","hoursAgo":12.1,"supSum":268904.0434695902,"borSum":240304.52162251485,"net":28599.521847075346,"healthRate":1.029,"deltaNet":47.37846265954431,"deltaSup":101.75376106775366,"deltaBor":54.375298408209346,"deltaHr":-9.999999999998899e-05},"24":{"at":"2026-12-22 19:04:15","hoursAgo":24.4,"supSum":268835.8416428252,"borSum":240315.26932859415,"net":28520.572314231074,"healthRate":1.0289,"deltaNet":126.32799550381606,"deltaSup":169.9555878327228,"deltaBor":43.62759232890676,"deltaHr":0.0},"36":{"at":"2026-12-22 07:28:32","hoursAgo":36.0,"supSum":268833.06207826914,"borSum":240296.5728527804,"net":28536.489225488738,"healthRate":1.0289,"deltaNet":110.41108424615231,"deltaSup":172.73515238880645,"deltaBor":62.32406814265414,"deltaHr":0.0},"48":{"at":"2026-12-21 19:39:17","hoursAgo":47.8,"supSum":268842.6015525856,"borSum":240328.40413295975,"net":28514.197419625852,"healthRate":1.0289,"deltaNet":132.70289010903798,"deltaSup":163.19567807234125,"deltaBor":30.49278796330327,"deltaHr":0.0},"168":{"at":"2026-12-16 19:51:11","hoursAgo":167.6,"supSum":268709.97931402334,"borSum":240114.6991071006,"net":28595.280206922733,"healthRate":1.0289,"deltaNet":51.62010281215771,"deltaSup":295.817916634609,"deltaBor":244.19781382245128,"deltaHr":0.0},"336":{"at":"2026-12-09 14:56:17","hoursAgo":340.5,"supSum":268561.63848873926,"borSum":240104.31234184993,"net":28457.326146889332,"healthRate":1.0287,"deltaNet":189.57416284555802,"deltaSup":444.1587419186835,"deltaBor":254.5845790731255,"deltaHr":0.00019999999999997797},"d0":null}},{"protocol":"Fluid","chain":"Plasma","chainId":"plasma","type":"Lending","rabbyType":"Lending","healthRate":1.0488,"supplied":[{"token":"sUSDai","amount":19070.018052462252,"usd":21596.27258938622}],"borrowed":[{"token":"USDT0","amount":18554.125703,"usd":18532.78845844155}],"description":"","supSum":21596.27258938622,"borSum":18532.78845844155,"rewSum":0,"net":3063.4841309446674,"poolId":"0x324c5dc1fc42c7a4d43d92df1eba58a54d13bf2d","history":{"12":{"at":"2026-12-23 07:18:40","hoursAgo":12.1,"supSum":261325.70546606966,"borSum":229789.72584797977,"net":31535.979618089885,"healthRate":1.0235,"deltaNet":-28472.495487145217,"deltaSup":-239729.43287668345,"deltaBor":-211256.93738953822,"deltaHr":0.025299999999999878},"24":{"at":"2026-12-22 19:04:15","hoursAgo":24.4,"supSum":261281.83998797435,"borSum":229754.63007898538,"net":31527.209908988967,"healthRate":1.0235,"deltaNet":-28463.7257780443,"deltaSup":-239685.56739858814,"deltaBor":-211221.84162054383,"deltaHr":0.025299999999999878},"36":{"at":"2026-12-22 07:28:32","hoursAgo":36.0,"supSum":261262.65154448888,"borSum":229719.73825199847,"net":31542.91329249041,"healthRate":1.0236,"deltaNet":-28479.429161545744,"deltaSup":-239666.37895510267,"deltaBor":-211186.9497935569,"deltaHr":0.02519999999999989},"48":{"at":"2026-12-21 19:39:17","hoursAgo":47.8,"supSum":261183.79578791856,"borSum":229645.32603590793,"net":31538.469752010627,"healthRate":1.0236,"deltaNet":-28474.98562106596,"deltaSup":-239587.52319853235,"deltaBor":-211112.53757746637,"deltaHr":0.02519999999999989},"168":{"at":"2026-12-16 19:51:11","hoursAgo":167.6,"supSum":243430.98129933924,"borSum":213568.50787727121,"net":29862.473422068026,"healthRate":1.0258,"deltaNet":-26798.98929112336,"deltaSup":-221834.70870995303,"deltaBor":-195035.71941882966,"deltaHr":0.02299999999999991},"336":{"at":"2026-12-09 14:56:17","hoursAgo":340.5,"supSum":242998.5223341181,"borSum":213198.5952962164,"net":29799.92703790171,"healthRate":1.0258,"deltaNet":-26736.442906957043,"deltaSup":-221402.2497447319,"deltaBor":-194665.80683777484,"deltaHr":0.02299999999999991},"d0":{"at":"2026-04-30 14:32:33","hoursAgo":5692.9,"supSum":270082.1998776371,"borSum":233005.12916353034,"net":37077.070714106754,"healthRate":1.0432,"deltaNet":-34013.58658316209,"deltaSup":-248485.92728825088,"deltaBor":-214472.34070508878,"deltaHr":0.005600000000000049}}},{"protocol":"Loopscale","chain":"Solana","chainId":"sol","type":"Lending","rabbyType":"Lending","healthRate":1.215,"healthPct":21.5,"supplied":[{"token":"ONYC","amount":140096.318211064,"usd":165160.7291500227}],"borrowed":[{"token":"USDC","amount":115580.94576,"usd":115580.94576}],"description":"Loan GyuNZRYj","supSum":165160.7291500227,"borSum":115580.94576,"rewSum":0.0,"net":49579.7833900227,"poolId":"GyuNZRYj","history":{"12":{"at":"2026-12-23 07:18:40","hoursAgo":12.1,"supSum":165160.7291500227,"borSum":115552.180415,"net":49608.548735022705,"healthRate":1.215,"deltaNet":-28.765345000007073,"deltaSup":0.0,"deltaBor":28.765345000007073,"deltaHr":0.0},"24":{"at":"2026-12-22 19:04:15","hoursAgo":24.4,"supSum":165113.43263299463,"borSum":115552.180415,"net":49561.25221799464,"healthRate":1.215,"deltaNet":18.53117202805879,"deltaSup":47.296517028065864,"deltaBor":28.765345000007073,"deltaHr":0.0},"36":{"at":"2026-12-22 07:28:32","hoursAgo":36.0,"supSum":165113.43263299463,"borSum":115523.443773,"net":49589.98885999463,"healthRate":1.215,"deltaNet":-10.205469971930142,"deltaSup":47.296517028065864,"deltaBor":57.50198699999601,"deltaHr":0.0},"48":{"at":"2026-12-21 19:39:17","hoursAgo":47.8,"supSum":165066.14872463522,"borSum":115523.443773,"net":49542.70495163521,"healthRate":1.215,"deltaNet":37.07843838748522,"deltaSup":94.58042538748123,"deltaBor":57.50198699999601,"deltaHr":0.0},"168":{"at":"2026-12-16 19:51:11","hoursAgo":167.6,"supSum":203303.02781746272,"borSum":133303.71309363662,"net":69999.3147238261,"healthRate":1.1438,"deltaNet":-20419.531333803403,"deltaSup":-38142.298667440016,"deltaBor":-17722.767333636613,"deltaHr":0.07120000000000015},"336":{"at":"2026-12-09 14:56:17","hoursAgo":340.5,"supSum":202895.8384774879,"borSum":133058.23234843733,"net":69837.60612905057,"healthRate":1.1436,"deltaNet":-20257.822739027877,"deltaSup":-37735.10932746521,"deltaBor":-17477.28658843733,"deltaHr":0.07140000000000013},"d0":{"at":"2026-04-30 14:32:33","hoursAgo":5692.9,"supSum":201501.06056245862,"borSum":148736.317674,"net":52764.742888458626,"healthRate":1.219,"deltaNet":-3184.9594984359283,"deltaSup":-36340.33141243592,"deltaBor":-33155.37191399999,"deltaHr":-0.0040000000000000036}}},{"protocol":"Loopscale","chain":"Solana","chainId":"sol","type":"Lending","rabbyType":"Lending","healthRate":1.042,"healthPct":4.2,"supplied":[{"token":"PRIME","amount":274989.39979,"usd":296482.3089444789}],"borrowed":[{"token":"USDC","amount":258846.4489,"usd":258846.4489}],"description":"Loan AtaLmqYF","supSum":296482.3089444789,"borSum":258846.4489,"rewSum":0.0,"net":37635.86004447893,"poolId":"AtaLmqYF","history":{"12":{"at":"2026-12-23 07:18:40","hoursAgo":12.1,"supSum":296458.4417461416,"borSum":258807.08511,"net":37651.35663614157,"healthRate":1.042,"deltaNet":-15.49659166263882,"deltaSup":23.86719833733514,"deltaBor":39.36378999997396,"deltaHr":0.0},"24":{"at":"2026-12-22 19:04:15","hoursAgo":24.4,"supSum":296434.645606214,"borSum":258807.08511,"net":37627.56049621399,"healthRate":1.042,"deltaNet":8.299548264942132,"deltaSup":47.66333826491609,"deltaBor":39.36378999997396,"deltaHr":0.0},"36":{"at":"2026-12-22 07:28:32","hoursAgo":36.0,"supSum":296410.18177668453,"borSum":258767.605277,"net":37642.57649968454,"healthRate":1.042,"deltaNet":-6.716455205605598,"deltaSup":72.12716779438779,"deltaBor":78.84362299999339,"deltaHr":0.0},"48":{"at":"2026-12-21 19:39:17","hoursAgo":47.8,"supSum":296389.04310041975,"borSum":258767.605277,"net":37621.43782341975,"healthRate":1.042,"deltaNet":14.422221059183357,"deltaSup":93.26584405917674,"deltaBor":78.84362299999339,"deltaHr":0.0},"168":{"at":"2026-12-16 19:51:11","hoursAgo":167.6,"supSum":296094.4350737471,"borSum":258570.548037,"net":37523.887036747125,"healthRate":1.042,"deltaNet":111.97300773180905,"deltaSup":387.87387073179707,"deltaBor":275.900862999988,"deltaHr":0.0},"336":{"at":"2026-12-09 14:56:17","hoursAgo":340.5,"supSum":295636.1162897723,"borSum":258255.296422,"net":37380.81986777231,"healthRate":1.042,"deltaNet":255.04017670662142,"deltaSup":846.1926547065959,"deltaBor":591.1524779999745,"deltaHr":0.0},"d0":{"at":"2026-04-30 14:32:33","hoursAgo":5692.9,"supSum":300982.3200284909,"borSum":252020.525427,"net":48961.794601490925,"healthRate":1.087,"deltaNet":-11325.934557011991,"deltaSup":-4500.011084011989,"deltaBor":6825.923473000003,"deltaHr":-0.04499999999999993}}},{"protocol":"Kamino","chain":"Solana","chainId":"sol","type":"Lending","rabbyType":"Lending","healthRate":1.0274,"supplied":[{"token":"PST","amount":150432.767488,"usd":173892.86246984443}],"borrowed":[{"token":"PYUSD","amount":145611.88397552044,"usd":145555.6996300885}],"description":"Loan EHcNT4bM","supSum":173892.86246984443,"borSum":145555.6996300885,"net":28337.16283975594,"poolId":"EHcNT4bM","rewSum":0.0,"history":{"12":{"at":"2026-12-23 07:18:40","hoursAgo":12.1,"supSum":173866.45614316908,"borSum":145554.00858486225,"net":28312.447558306827,"healthRate":1.0273,"deltaNet":24.71528144911281,"deltaSup":26.40632667535101,"deltaBor":1.6910452262382023,"deltaHr":9.999999999998899e-05},"24":{"at":"2026-12-22 19:04:15","hoursAgo":24.4,"supSum":173840.16812231333,"borSum":145553.65493811382,"net":28286.513184199517,"healthRate":1.0271,"deltaNet":50.64965555642266,"deltaSup":52.694347531098174,"deltaBor":2.0446919746755157,"deltaHr":0.000300000000000189},"36":{"at":"2026-12-22 07:28:32","hoursAgo":36.0,"supSum":173825.83645950237,"borSum":145525.20308352183,"net":28300.633375980542,"healthRate":1.0272,"deltaNet":36.529463775397744,"deltaSup":67.02601034205873,"deltaBor":30.49654656666098,"deltaHr":0.00020000000000020002},"48":{"at":"2026-12-21 19:39:17","hoursAgo":47.8,"supSum":173804.95940220618,"borSum":145506.03819804642,"net":28298.921204159764,"healthRate":1.0273,"deltaNet":38.24163559617591,"deltaSup":87.90306763825356,"deltaBor":49.66143204207765,"deltaHr":9.999999999998899e-05},"168":{"at":"2026-12-16 19:51:11","hoursAgo":167.6,"absent":true},"336":{"at":"2026-12-09 14:56:17","hoursAgo":340.5,"absent":true},"d0":null}}],"walletTokens":[{"chain":"Ethereum","chainId":"eth","token":"reUSDe","id":"0xddc0f880ff6e4e22e4b74632fbb43ce4df6ccc5a","amount":16788.967386786953,"usd":24229.282384026395,"history":{"12":{"at":"2026-12-23 07:18:40","hoursAgo":12.1,"usd":24229.282384026395,"amount":16788.967386786953,"deltaUsd":0.0,"deltaAmount":0.0},"24":{"at":"2026-12-22 19:04:15","hoursAgo":24.4,"usd":24229.282384026395,"amount":16788.967386786953,"deltaUsd":0.0,"deltaAmount":0.0},"36":{"at":"2026-12-22 07:28:32","hoursAgo":36.0,"usd":24229.282384026395,"amount":16788.967386786953,"deltaUsd":0.0,"deltaAmount":0.0},"48":{"at":"2026-12-21 19:39:17","hoursAgo":47.8,"usd":24229.282384026395,"amount":16788.967386786953,"deltaUsd":0.0,"deltaAmount":0.0},"168":{"at":"2026-12-16 19:51:11","hoursAgo":167.6,"absent":true},"336":{"at":"2026-12-09 14:56:17","hoursAgo":340.5,"absent":true},"d0":{"at":"2026-04-30 14:32:33","hoursAgo":5692.9,"absent":true}}}],"closedPositions":[{"key":"Fluid|0x324c5dc1fc42|SYRUPUSDC+USDC","lastSeenAt":"2026-04-27 15:58:00","protocol":"Fluid","chain":"Ethereum","name":"syrupUSDC+USDC vs USDC","supSum":556790.5820492627,"borSum":497430.648411,"net":59359.93363826274,"healthRate":1.0298},{"key":"CurveLlamaLend|0xb536fea3a01c|SUSDE","lastSeenAt":"2026-06-23 10:08:23","protocol":"Curve LlamaLend","chain":"Ethereum","name":"sUSDe vs crvUSD","supSum":13970.255550147582,"borSum":12335.737957193212,"net":1634.5175929543693,"healthRate":1.066},{"key":"Metronome|0x3364f53cb866|USDC","lastSeenAt":"2026-04-27 15:58:00","protocol":"Metronome","chain":"Ethereum","name":"USDC vs msUSD","supSum":364811.601251,"borSum":280137.32246608636,"net":84674.27878491365,"healthRate":1.1022},{"key":"AaveV3|0x458f293454fe|GHO+SYRUPUSDT+WMNT","lastSeenAt":"2026-05-10 17:56:01","protocol":"Aave V3","chain":"Mantle","name":"WMNT+syrupUSDT+GHO vs USDC","supSum":77827.26637511383,"borSum":68011.85490049004,"net":9815.41147462379,"healthRate":1.0561},{"key":"Morpho|0xbbbbbbbbbb9c|PT-APYUSD-18JUN2026","lastSeenAt":"2026-06-18 10:40:06","protocol":"Morpho","chain":"Ethereum","name":"PT-apyUSD-18JUN2026 vs USDC","supSum":246209.29323319247,"borSum":165590.68690188567,"net":80618.6063313068,"healthRate":1.3729},{"key":"Morpho|0xbbbbbbbbbb9c|PT-SRNUSD-28MAY2026","lastSeenAt":"2026-05-28 11:29:56","protocol":"Morpho","chain":"Ethereum","name":"PT-srNUSD-28MAY2026 vs USDC","supSum":94307.02762273159,"borSum":80820.43737304688,"net":13486.590249684712,"healthRate":1.0699},{"key":"Morpho|0xbbbbbbbbbb9c|SUSDE","lastSeenAt":"2026-05-28 03:37:52","protocol":"Morpho","chain":"Ethereum","name":"sUSDe vs USDC","supSum":86360.44246602224,"borSum":75101.09920549684,"net":11259.343260525406,"healthRate":1.053},{"key":"PendleV2|0xdc9a5a2e3ce7|PT-REUSDE-25JUN2026","lastSeenAt":"2026-06-23 13:09:41","protocol":"Pendle V2","chain":"Ethereum","name":"PT-reUSDe-25JUN2026 vs (no debt)","supSum":35038.013572521835,"borSum":0,"net":35038.013572521835,"healthRate":null},{"key":"YuzuMoney|0xebfc8c2fe73c|USDT0","lastSeenAt":"2026-05-08 16:17:59","protocol":"Yuzu Money","chain":"Plasma","name":"USDT0 vs (no debt)","supSum":15551.8973493298,"borSum":0,"net":15551.8973493298,"healthRate":null},{"key":"Maple|0x80ac24aa929e|USDC","lastSeenAt":"2026-12-17 20:48:57","protocol":"Maple","chain":"Ethereum","name":"USDC vs (no debt)","supSum":67861.07892703432,"borSum":0,"net":67861.07892703432,"healthRate":null},{"key":"Morpho|0xbbbbbbbbbb9c|SIUSD","lastSeenAt":"2026-07-06 02:02:31","protocol":"Morpho","chain":"Ethereum","name":"siUSD vs msUSD","supSum":64.48538980686526,"borSum":48.09956993861238,"net":16.385819868252874,"healthRate":1.2254},{"key":"Neutrl|0x08efcc2f3e61|NUSD","lastSeenAt":"2026-05-18 19:20:32","protocol":"Neutrl","chain":"Ethereum","name":"NUSD vs (no debt)","supSum":92528.9325384622,"borSum":0,"net":92528.9325384622,"healthRate":null},{"key":"Morpho|0xbeef003c6889|USDT","lastSeenAt":"2026-05-09 06:06:27","protocol":"Morpho","chain":"Ethereum","name":"USDT vs (no debt)","supSum":15567.699800207401,"borSum":0,"net":15567.699800207401,"healthRate":null},{"key":"Loopscale|sol|nopool|ONYC|USDC","lastSeenAt":"2026-04-29 09:14:18","protocol":"Loopscale","chain":"Solana","name":"ONyc vs USDC","supSum":201537.44,"borSum":148689.7,"net":52847.74,"healthRate":1.18},{"key":"Loopscale|sol|nopool|PRIME|USDC","lastSeenAt":"2026-04-29 09:14:18","protocol":"Loopscale","chain":"Solana","name":"PRIME vs USDC","supSum":300953.43,"borSum":251924.41,"net":49029.03,"healthRate":1.08},{"key":"Kamino|sol|nopool|none|none","lastSeenAt":"2026-04-29 09:14:18","protocol":"Kamino","chain":"Solana","name":"\u2014 vs (no debt)","supSum":0.0,"borSum":0.0,"net":0.24,"healthRate":null},{"key":"Morpho|0xbeeff047c037|USDC","lastSeenAt":"2026-05-19 07:02:10","protocol":"Morpho","chain":"Ethereum","name":"USDC vs (no debt)","supSum":51296.260176088035,"borSum":0,"net":51296.260176088035,"healthRate":null},{"key":"Loopscale|Ea8BXKie|PRIME","lastSeenAt":"2026-05-28 12:01:00","protocol":"Loopscale","chain":"Solana","name":"PRIME vs USDC","supSum":183357.30409638997,"borSum":155037.246433,"net":28320.057663389976,"healthRate":1.076},{"key":"Loopscale|6zpxNbPj|ONYC","lastSeenAt":"2026-06-03 11:58:07","protocol":"Loopscale","chain":"Solana","name":"ONYC vs USDC","supSum":229018.29109934444,"borSum":159031.417342,"net":69986.87375734444,"healthRate":1.008},{"key":"Loopscale|6zpxNbPj|5Y8NV3","lastSeenAt":"2026-04-29 14:16:36","protocol":"Loopscale","chain":"Solana","name":"5Y8NV3 vs USDC","supSum":201501.06056245862,"borSum":148705.345409,"net":52795.715153458616,"healthRate":1.22},{"key":"Loopscale|Ea8BXKie|3B8X44","lastSeenAt":"2026-04-29 14:16:36","protocol":"Loopscale","chain":"Solana","name":"3B8X44 vs USDC","supSum":300982.3200284909,"borSum":251982.547104,"net":48999.77292449091,"healthRate":1.087},{"key":"AaveV3|0x87870bca3f3f|USDT","lastSeenAt":"2026-12-06 17:19:49","protocol":"Aave V3","chain":"Ethereum","name":"USDT vs (no debt)","supSum":44970.056374462,"borSum":0,"net":44970.056374462,"healthRate":null},{"key":"AaveV3|0xa238dd80c259|SYRUPUSDC","lastSeenAt":"2026-05-09 15:16:26","protocol":"Aave V3","chain":"Base","name":"syrupUSDC vs USDC+GHO","supSum":67709.0744289371,"borSum":60857.83575271482,"net":6851.238676222289,"healthRate":1.0235},{"key":"PendleV2|0x82b853db31f0|PT-SRNUSD-28MAY2026","lastSeenAt":"2026-05-24 09:41:41","protocol":"Pendle V2","chain":"Ethereum","name":"PT-srNUSD-28MAY2026 vs (no debt)","supSum":29942.661387723227,"borSum":0,"net":29942.661387723227,"healthRate":null},{"key":"Maple|0x356b8d89c1e1|USDT","lastSeenAt":"2026-12-18 17:37:03","protocol":"Maple","chain":"Ethereum","name":"USDT vs (no debt)","supSum":64189.67668497237,"borSum":0,"net":64189.67668497237,"healthRate":null},{"key":"AaveV3|0x925a2a7214ed|SYRUPUSDT","lastSeenAt":"2026-05-20 20:27:53","protocol":"Aave V3","chain":"Plasma","name":"syrupUSDT vs USDT0","supSum":49092.93708338147,"borSum":43193.01483679632,"net":5899.922246585149,"healthRate":1.0464},{"key":"MantleBridge|0xc54cb22944f2|USDC","lastSeenAt":"2026-05-10 17:25:53","protocol":"Mantle Bridge","chain":"Ethereum","name":"USDC vs (no debt)","supSum":68006.800680068,"borSum":0,"net":68006.800680068,"healthRate":null},{"key":"Fluid|0x324c5dc1fc42|SYRUPUSDT","lastSeenAt":"2026-11-28 21:07:43","protocol":"Fluid","chain":"Ethereum","name":"syrupUSDT vs GHO","supSum":2931.2798134410255,"borSum":1936.3864035584472,"net":994.8934098825782,"healthRate":1.3927},{"key":"AaveV3|0x458f293454fe|SYRUPUSDT","lastSeenAt":"2026-12-18 20:58:10","protocol":"Aave V3","chain":"Mantle","name":"syrupUSDT vs USDT0+GHO","supSum":48241.778928774474,"borSum":44003.799868315225,"net":4237.979060459249,"healthRate":1.0104},{"key":"Merkl|0x3ef3d8ba38eb|APXUSD+DAM+MORPHO+USDC","lastSeenAt":"2026-05-15 06:55:05","protocol":"Merkl","chain":"Ethereum","name":"apxUSD+MORPHO+USDC+DAM vs (no debt)","supSum":56.90078470779457,"borSum":0,"net":56.90078470779457,"healthRate":null},{"key":"Morpho|0x36cfe1568461|USDC","lastSeenAt":"2026-05-14 21:31:27","protocol":"Morpho","chain":"Ethereum","name":"USDC vs (no debt)","supSum":61005.045683,"borSum":0,"net":61005.045683,"healthRate":null},{"key":"Morpho|0xbeeff75262b2|USDC","lastSeenAt":"2026-05-18 19:20:32","protocol":"Morpho","chain":"Ethereum","name":"USDC vs (no debt)","supSum":61060.79037918958,"borSum":0,"net":61060.79037918958,"healthRate":null},{"key":"MIDAS|0x9b5528528656|USDC","lastSeenAt":"2026-05-19 08:25:29","protocol":"MIDAS","chain":"Ethereum","name":"USDC vs (no debt)","supSum":51.671677815346435,"borSum":0,"net":51.671677815346435,"healthRate":null},{"key":"AaveV3|0x458f293454fe|SYRUPUSDT+WMNT","lastSeenAt":"2026-05-27 15:00:52","protocol":"Aave V3","chain":"Mantle","name":"WMNT+syrupUSDT vs USDC","supSum":78450.86447036364,"borSum":69207.46131170522,"net":9243.403158658417,"healthRate":1.0399},{"key":"Loopscale|J5Xhyrtm|AVZZF1","lastSeenAt":"2026-05-21 18:29:37","protocol":"Loopscale","chain":"Solana","name":"AVZZF1 vs USDC","supSum":219977.8683482488,"borSum":198005.488446,"net":21972.379902248795,"healthRate":1.028},{"key":"Morpho|0x0bf0164d1746|USDC","lastSeenAt":"2026-06-03 11:58:07","protocol":"Morpho","chain":"Ethereum","name":"USDC vs (no debt)","supSum":45080.01930924017,"borSum":0,"net":45080.01930924017,"healthRate":null},{"key":"Maple|0x86ebdf902d80|USDT","lastSeenAt":"2026-12-18 15:57:56","protocol":"Maple","chain":"Ethereum","name":"USDT vs (no debt)","supSum":58403.54008137346,"borSum":0,"net":58403.54008137346,"healthRate":null},{"key":"Loopscale|J5Xhyrtm|SYRUPUSDC","lastSeenAt":"2026-06-03 11:58:07","protocol":"Loopscale","chain":"Solana","name":"syrupUSDC vs USDC","supSum":220327.13967464797,"borSum":198279.006742,"net":22048.132932647975,"healthRate":1.028},{"key":"Merkl|0x3ef3d8ba38eb|WXPL","lastSeenAt":"2026-05-29 15:56:45","protocol":"Merkl","chain":"Plasma","name":"WXPL vs (no debt)","supSum":97.34940545642043,"borSum":0,"net":97.34940545642043,"healthRate":null},{"key":"Reservoir|0xd3fd63209fa2|RUSD","lastSeenAt":"2026-05-21 19:39:05","protocol":"Reservoir","chain":"Ethereum","name":"rUSD vs (no debt)","supSum":116313.1604285683,"borSum":0,"net":116313.1604285683,"healthRate":null},{"key":"Morpho|0xbbbbbbbbbb9c|WSRUSD","lastSeenAt":"2026-05-22 11:25:01","protocol":"Morpho","chain":"Ethereum","name":"wsrUSD vs USDC","supSum":71008.56400030419,"borSum":60049.18108980112,"net":10959.382910503075,"healthRate":1.082},{"key":"infiniFi|0xdbdc1ef57537|IUSD","lastSeenAt":"2026-05-20 10:39:16","protocol":"infiniFi","chain":"Ethereum","name":"iUSD vs (no debt)","supSum":3951.7492241230793,"borSum":0,"net":3951.7492241230793,"healthRate":null},{"key":"Euler|0x0c9a3dd6b8f2|PT-CUSD-23JUL2026","lastSeenAt":"2026-08-02 12:02:20","protocol":"Euler","chain":"Ethereum","name":"PT-cUSD-23JUL2026 vs USDe","supSum":21188.840098855413,"borSum":16539.357200138926,"net":4649.482898716487,"healthRate":1.1146},{"key":"Euler|0x7a9324e8f270|USDC","lastSeenAt":"2026-12-05 00:06:43","protocol":"Euler","chain":"Monad","name":"USDC vs USDC","supSum":42728.89548669197,"borSum":36610.604240088105,"net":6118.2912466038615,"healthRate":1.0504},{"key":"Morpho|0x23f5e9c35820|USDT","lastSeenAt":"2026-08-18 20:18:11","protocol":"Morpho","chain":"Ethereum","name":"USDT vs (no debt)","supSum":73749.73794886151,"borSum":0,"net":73749.73794886151,"healthRate":null},{"key":"YuzuMoney|0xc9ea90692757|USDC","lastSeenAt":"2026-12-05 18:14:38","protocol":"Yuzu Money","chain":"Monad","name":"USDC vs (no debt)","supSum":42735.05506007208,"borSum":0,"net":42735.05506007208,"healthRate":null},{"key":"Morpho|0xbbbbbbbbbb9c|PT-REUSD-25JUN2026","lastSeenAt":"2026-05-29 13:11:09","protocol":"Morpho","chain":"Ethereum","name":"PT-reUSD-25JUN2026 vs USDC","supSum":92973.60990955091,"borSum":79733.09496429678,"net":13240.514945254137,"healthRate":1.0614},{"key":"Morpho|0xb576765fb155|PYUSD","lastSeenAt":"2026-05-24 10:11:49","protocol":"Morpho","chain":"Ethereum","name":"PYUSD vs (no debt)","supSum":10009.799253251998,"borSum":0,"net":10009.799253251998,"healthRate":null},{"key":"Morpho|0xbbbbbbbbbb9c|PRIME","lastSeenAt":"2026-12-07 16:09:01","protocol":"Morpho","chain":"Ethereum","name":"PRIME vs PYUSD","supSum":58441.96706553812,"borSum":47548.994842444336,"net":10892.972223093784,"healthRate":1.0566},{"key":"PendleV2|0x3eaa0f0f0a5d|PT-REUSD-25JUN2026","lastSeenAt":"2026-05-24 09:41:41","protocol":"Pendle V2","chain":"Ethereum","name":"PT-reUSD-25JUN2026 vs (no debt)","supSum":9919.103323215177,"borSum":0,"net":9919.103323215177,"healthRate":null},{"key":"Polymarket|polymarket-nba|USDC","lastSeenAt":"2026-05-26 10:52:31","protocol":"Polymarket","chain":"Polygon","name":"USDC vs (no debt)","supSum":324.96,"borSum":0,"net":324.96,"healthRate":null},{"key":"Polymarket|polymarket|USDC","lastSeenAt":"2026-05-26 22:47:11","protocol":"Polymarket","chain":"Polygon","name":"USDC vs (no debt)","supSum":324.96,"borSum":0,"net":324.96,"healthRate":null},{"key":"Ethena|0x9d39a5de30e5|USDE","lastSeenAt":"2026-12-07 13:00:12","protocol":"Ethena","chain":"Ethereum","name":"USDe vs (no debt)","supSum":57015.35186870771,"borSum":0,"net":57015.35186870771,"healthRate":null},{"key":"Fluid|0x324c5dc1fc42|SUSDE","lastSeenAt":"2026-05-27 13:30:06","protocol":"Fluid","chain":"Plasma","name":"sUSDe vs USDT0","supSum":86159.8146814214,"borSum":78872.34660304454,"net":7287.468078376856,"healthRate":1.0269},{"key":"AaveV3|0x458f293454fe|SUSDE","lastSeenAt":"2026-07-31 14:05:39","protocol":"Aave V3","chain":"Mantle","name":"sUSDe vs USDC","supSum":53287.06025585569,"borSum":48564.65663163164,"net":4722.4036242240545,"healthRate":1.0101},{"key":"Morpho|0xbbbbbbbbbb9c|SNUSD","lastSeenAt":"2026-09-26 14:41:10","protocol":"Morpho","chain":"Ethereum","name":"sNUSD vs USDC","supSum":77607.1281814786,"borSum":73361.18931671785,"net":4245.938864760756,"healthRate":0.9715},{"key":"Loopscale|6g6eeezc|PRIME","lastSeenAt":"2026-06-03 11:58:07","protocol":"Loopscale","chain":"Solana","name":"PRIME vs USDC","supSum":14570.77449614418,"borSum":12310.153321,"net":2260.6211751441806,"healthRate":1.077},{"key":"Loopscale|JTSX99PA|PRIME","lastSeenAt":"2026-06-03 11:58:07","protocol":"Loopscale","chain":"Solana","name":"PRIME vs USDC","supSum":168962.4537059016,"borSum":148477.58506773034,"net":20484.86863817126,"healthRate":1.036},{"key":"USD.AI|0x0b2b2b2076d9|USDAI","lastSeenAt":"2026-12-17 17:40:03","protocol":"USD.AI","chain":"Arbitrum","name":"USDai vs (no debt)","supSum":17574.387968199437,"borSum":0,"net":17574.387968199437,"healthRate":null},{"key":"AaveV3|0x458f293454fe|SUSDE+WMNT","lastSeenAt":"2026-07-23 18:57:15","protocol":"Aave V3","chain":"Mantle","name":"WMNT+sUSDe vs USDC","supSum":238251.09118353785,"borSum":216989.03777800017,"net":21262.053405537677,"healthRate":1.0102},{"key":"Morpho|0xbeef08805585|USDC","lastSeenAt":"2026-06-03 11:58:07","protocol":"Morpho","chain":"Ethereum","name":"USDC vs (no debt)","supSum":35049.661993192516,"borSum":0,"net":35049.661993192516,"healthRate":null},{"key":"Loopscale|JCfcFuVF|SYRUPUSDC","lastSeenAt":"2026-06-07 19:41:29","protocol":"Loopscale","chain":"Solana","name":"syrupUSDC vs USDC","supSum":28109.96075816704,"borSum":21983.773233,"net":6126.187525167039,"healthRate":1.183},{"key":"Loopscale|9GBkCZQq|PRIME","lastSeenAt":"2026-06-15 12:30:51","protocol":"Loopscale","chain":"Solana","name":"PRIME vs USDC","supSum":183875.2109151714,"borSum":160069.52940028143,"net":23805.681514889962,"healthRate":1.045},{"key":"Loopscale|CynrwYUi|ONYC","lastSeenAt":"2026-06-07 19:41:29","protocol":"Loopscale","chain":"Solana","name":"ONYC vs USDC","supSum":229188.33308611863,"borSum":137438.908374,"net":91749.42471211863,"healthRate":1.417},{"key":"Apyx|0x9bf51f33955e|APXUSD","lastSeenAt":"2026-06-25 13:38:34","protocol":"Apyx","chain":"Ethereum","name":"apxUSD vs (no debt)","supSum":44517.22527631433,"borSum":0,"net":44517.22527631433,"healthRate":null},{"key":"Kamino|C546qjMb|ONYC","lastSeenAt":"2026-12-17 18:25:32","protocol":"Kamino","chain":"Solana","name":"ONyc vs USDC","supSum":133925.0946105894,"borSum":38748.06634159085,"net":95177.02826899856,"healthRate":2.5922},{"key":"Merkl|0x3ef3d8ba38eb|GHO","lastSeenAt":"2026-11-28 18:35:23","protocol":"Merkl","chain":"Plasma","name":"GHO vs (no debt)","supSum":200.22174715855658,"borSum":0,"net":200.22174715855658,"healthRate":null},{"key":"Merkl|0x3ef3d8ba38eb|WMON","lastSeenAt":"2026-11-28 18:35:23","protocol":"Merkl","chain":"Monad","name":"WMON vs (no debt)","supSum":55.93443448313687,"borSum":0,"net":55.93443448313687,"healthRate":null},{"key":"Morpho|0xbbbbbbbbbb9c|APYUSD","lastSeenAt":"2026-06-25 13:38:34","protocol":"Morpho","chain":"Ethereum","name":"apyUSD vs USDC","supSum":235736.77132031537,"borSum":191417.08204189182,"net":44319.68927842355,"healthRate":1.0945},{"key":"Silo|0x18b178b50f1f|PT-REUSDE-25JUN2026","lastSeenAt":"2026-06-25 21:26:07","protocol":"Silo","chain":"Ethereum","name":"PT-reUSDe-25JUN2026 vs USDC","supSum":35062.17618570884,"borSum":15024.161021327727,"net":20038.015164381115,"healthRate":2.147},{"key":"AaveV3|0xae05cd22df81|MGLOBAL","lastSeenAt":"2026-12-18 23:10:59","protocol":"Aave V3","chain":"Ethereum","name":"mGLOBAL vs RLUSD","supSum":139205.2311799027,"borSum":103626.46393765874,"net":35578.767242243965,"healthRate":1.0748},{"key":"Apyx|0x38eeb52f0771|APXUSD","lastSeenAt":"2026-06-25 20:55:55","protocol":"Apyx","chain":"Ethereum","name":"apxUSD vs (no debt)","supSum":19061.369006701923,"borSum":0,"net":19061.369006701923,"healthRate":null},{"key":"Merkl|0x3ef3d8ba38eb|GHO+PYUSD+USDC+USDT","lastSeenAt":"2026-07-08 04:07:43","protocol":"Merkl","chain":"Ethereum","name":"PYUSD+GHO+USDT+USDC vs (no debt)","supSum":149.1681265152509,"borSum":0,"net":149.1681265152509,"healthRate":null},{"key":"Kamino|94wfA6ZM|PRIME","lastSeenAt":"2026-08-26 01:11:47","protocol":"Kamino","chain":"Solana","name":"PRIME vs USDS","supSum":7283.489444412996,"borSum":6330.92289889805,"net":952.5665455149456,"healthRate":1.0469},{"key":"AaveV3|0x925a2a7214ed|SUSDE","lastSeenAt":"2026-12-05 06:42:22","protocol":"Aave V3","chain":"Plasma","name":"sUSDe vs USDT0","supSum":268204.89941893565,"borSum":239694.37129939292,"net":28510.528119542723,"healthRate":1.0286},{"key":"Morpho|0xbeeff2c5bf38|USDC","lastSeenAt":"2026-08-14 20:28:07","protocol":"Morpho","chain":"Ethereum","name":"USDC vs (no debt)","supSum":75862.66967464211,"borSum":0,"net":75862.66967464211,"healthRate":null},{"key":"MIDAS|0x7433806912ea|USDC","lastSeenAt":"2026-11-10 02:21:55","protocol":"MIDAS","chain":"Ethereum","name":"USDC vs (no debt)","supSum":7600.64247931749,"borSum":0,"net":7600.64247931749,"healthRate":null},{"key":"Morpho|0xd5cce260e7a7|USDC","lastSeenAt":"2026-08-02 12:02:20","protocol":"Morpho","chain":"Ethereum","name":"USDC vs (no debt)","supSum":42516.70174457011,"borSum":0,"net":42516.70174457011,"healthRate":null},{"key":"Euler|0x0c9a3dd6b8f2|USDC","lastSeenAt":"2026-08-09 20:57:15","protocol":"Euler","chain":"Ethereum","name":"USDC vs PYUSD","supSum":190676.10722837827,"borSum":171122.90565147897,"net":19553.2015768993,"healthRate":1.0363},{"key":"CurveLlamaLend|0x3cd4d86a2c65|SFRXUSD","lastSeenAt":"2026-11-30 21:58:02","protocol":"Curve LlamaLend","chain":"Ethereum","name":"sfrxUSD vs crvUSD","supSum":3812.621400288895,"borSum":3665.552118368989,"net":147.0692819199062,"healthRate":1.01},{"key":"Frax|0xcf62f9055626|FRXUSD","lastSeenAt":"2026-11-30 22:31:02","protocol":"Frax","chain":"Ethereum","name":"frxUSD vs (no debt)","supSum":30192.490762201593,"borSum":0,"net":30192.490762201593,"healthRate":null},{"key":"Euler|0x0c9a3dd6b8f2|PYUSD","lastSeenAt":"2026-08-24 19:57:49","protocol":"Euler","chain":"Ethereum","name":"PYUSD vs USDC","supSum":86723.4961846523,"borSum":8509.84072814563,"net":78213.65545650666,"healthRate":9.2738},{"key":"Merkl|0x3ef3d8ba38eb|GHO+PYUSD","lastSeenAt":"2026-10-15 19:32:28","protocol":"Merkl","chain":"Ethereum","name":"PYUSD+GHO vs (no debt)","supSum":137.15737355732983,"borSum":0,"net":137.15737355732983,"healthRate":null},{"key":"PendleV2|0x2ae4f59e500b|PT-REUSDE-10DEC2026","lastSeenAt":"2026-12-11 16:36:42","protocol":"Pendle V2","chain":"Ethereum","name":"PT-reUSDe-10DEC2026 vs (no debt)","supSum":37711.37087837925,"borSum":0,"net":37711.37087837925,"healthRate":null},{"key":"Merkl|0x3ef3d8ba38eb|GHO+PYUSD+USDT","lastSeenAt":"2026-08-24 19:27:30","protocol":"Merkl","chain":"Ethereum","name":"PYUSD+GHO+USDT vs (no debt)","supSum":192.11250389588332,"borSum":0,"net":192.11250389588332,"healthRate":null},{"key":"PendleV2|0xf7fb83435f45|PT-SUSDE-22OCT2026","lastSeenAt":"2026-10-23 15:37:37","protocol":"Pendle V2","chain":"Plasma","name":"PT-sUSDE-22OCT2026 vs (no debt)","supSum":66117.40298133093,"borSum":0,"net":66117.40298133093,"healthRate":null},{"key":"AaveV3|0x87870bca3f3f|USDC","lastSeenAt":"2026-08-28 14:14:39","protocol":"Aave V3","chain":"Ethereum","name":"USDC vs (no debt)","supSum":63704.087402,"borSum":0,"net":63704.087402,"healthRate":null},{"key":"AaveV3|0x925a2a7214ed|PT-SUSDE-22OCT2026+SUSDE","lastSeenAt":"2026-08-24 19:27:30","protocol":"Aave V3","chain":"Plasma","name":"sUSDe+PT-sUSDE-22OCT2026 vs USDe","supSum":205126.21907092296,"borSum":188069.81574534817,"net":17056.403325574793,"healthRate":1.0114},{"key":"AaveV3|0x925a2a7214ed|PT-SUSDE-22OCT2026","lastSeenAt":"2026-10-23 15:37:37","protocol":"Aave V3","chain":"Plasma","name":"PT-sUSDE-22OCT2026 vs USDT0","supSum":65525.967821511644,"borSum":59628.8548866422,"net":5897.112934869445,"healthRate":1.01},{"key":"Morpho|0xbbbbbbbbbb9c|PT-REUSD-10DEC2026","lastSeenAt":"2026-12-11 14:56:44","protocol":"Morpho","chain":"Ethereum","name":"PT-reUSD-10DEC2026 vs USDC","supSum":36490.441189928875,"borSum":31808.581655158614,"net":4681.859534770261,"healthRate":1.0527},{"key":"AaveV3|0x925a2a7214ed|PT-SUSDE-22OCT2026+USDT0","lastSeenAt":"2026-10-23 15:07:08","protocol":"Aave V3","chain":"Plasma","name":"USDT0+PT-sUSDE-22OCT2026 vs USDT0","supSum":198605.09014940256,"borSum":180676.1464231416,"net":17928.94372626097,"healthRate":1.01},{"key":"Merkl|0x3ef3d8ba38eb|GHO+PYUSD+USDC","lastSeenAt":"2026-10-21 08:15:22","protocol":"Merkl","chain":"Ethereum","name":"PYUSD+GHO+USDC vs (no debt)","supSum":156.60459592665555,"borSum":0,"net":156.60459592665555,"healthRate":null},{"key":"Merkl|0x3ef3d8ba38eb|GHO+USDC","lastSeenAt":"2026-11-28 18:35:23","protocol":"Merkl","chain":"Ethereum","name":"GHO+USDC vs (no debt)","supSum":64.49271685653085,"borSum":0,"net":64.49271685653085,"healthRate":null},{"key":"AaveV4|0x9ebf0c19bf7d|RLUSD","lastSeenAt":"2026-11-29 18:01:49","protocol":"Aave V4","chain":"Ethereum","name":"RLUSD vs (no debt)","supSum":6006.390581890739,"borSum":0,"net":6006.390581890739,"healthRate":null},{"key":"Fluid|0x5c20b5508191|USDT","lastSeenAt":"2026-11-29 18:01:49","protocol":"Fluid","chain":"Ethereum","name":"USDT vs (no debt)","supSum":27182.900824374403,"borSum":0,"net":27182.900824374403,"healthRate":null},{"key":"Fastra|0x6ad038ca6c04|USDC","lastSeenAt":"2026-12-07 16:09:01","protocol":"Fastra","chain":"Ethereum","name":"USDC vs (no debt)","supSum":65058.49349539815,"borSum":0,"net":65058.49349539815,"healthRate":null},{"key":"PendleV2|0x5fa2b8e778ee|PT-REUSD-20MAY2027","lastSeenAt":"2026-12-11 14:49:04","protocol":"Pendle V2","chain":"Ethereum","name":"PT-reUSD-20MAY2027 vs (no debt)","supSum":49396.52429082968,"borSum":0,"net":49396.52429082968,"healthRate":null},{"key":"PendleV2|0xecfafdc77413|PT-REUSD-10DEC2026","lastSeenAt":"2026-12-11 14:56:44","protocol":"Pendle V2","chain":"Ethereum","name":"PT-reUSD-10DEC2026 vs (no debt)","supSum":49414.096344497666,"borSum":0,"net":49414.096344497666,"healthRate":null},{"key":"Morpho|0xbbbbbbbbbb9c|SYRUPUSDC","lastSeenAt":"2026-12-15 21:28:49","protocol":"Morpho","chain":"Ethereum","name":"syrupUSDC vs AUSD","supSum":48861.3147127972,"borSum":42050.18686480652,"net":6811.127847990676,"healthRate":1.0631},{"key":"Loopscale|DiHoGZC7|ONYC","lastSeenAt":"2026-12-17 18:25:32","protocol":"Loopscale","chain":"Solana","name":"ONYC vs USDC","supSum":69436.17075,"borSum":48610.746116,"net":20825.424634000003,"healthRate":1.214},{"key":"Loopscale|4f7jYtNN|59OBFN","lastSeenAt":"2026-12-18 22:37:49","protocol":"Loopscale","chain":"Solana","name":"59OBFN vs USDC","supSum":50498.84268585678,"borSum":37000.0,"net":13498.842685856776,"healthRate":1.16},{"key":"Loopscale|9CrH17jB|59OBFN","lastSeenAt":"2026-12-18 22:37:49","protocol":"Loopscale","chain":"Solana","name":"59OBFN vs USDC","supSum":68239.98568376078,"borSum":49652.309581,"net":18587.67610276078,"healthRate":1.168}],"snapshotCount":4985,"earliestSnapshotAt":"2026-04-27 15:53:27","lookbacksHours":[12,24,36,48,168,336],"lookbackActualHours":{"12":12.1,"24":24.4,"36":36.0,"48":47.8,"168":167.6,"336":340.5},"benchmarks":[{"label":"1w","days":7,"equity":507794.0,"delta":-6948.36,"pct":-1.37,"at":"2026-12-16 19:51:11"},{"label":"2w","days":14,"equity":503597.57,"delta":-2751.93,"pct":-0.55,"at":"2026-12-09 14:56:17"},{"label":"1mo","days":30,"equity":504581.68,"delta":-3736.04,"pct":-0.74,"at":"2026-11-23 23:42:42"},{"label":"3mo","days":90,"equity":528243.87,"delta":-27398.24,"pct":-5.19,"at":"2026-09-24 20:12:39"},{"label":"1y","days":365,"equity":568045.57,"delta":-67199.93,"pct":-11.83,"at":"2026-04-27 15:53:27"}],"day0":{"net_pos":630376.39,"equity":630376.39,"at":"2026-04-30 14:32:33","delta":-129530.75,"pct":-20.55},"lookbackTotals":{"12":508563.31,"24":508478.73,"36":508775.83,"48":508385.07,"168":507794.0,"336":503597.57,"d0":630376.39}}</script>
+<script>
+(function(){
+  var D=JSON.parse(document.getElementById('payload').textContent);
+  var L=D.lookbacksHours||[12,24,36,48,168,336];
+  var LA=D.lookbackActualHours||{};
+
+  // ── Column header labels (show real age when tracking window is too short) ──
+  // For short-term cols (≤48h) always use the nominal label.
+  // For long-term cols (7d / 14d) show actual age if it's <80% of the target,
+  // and style it amber so the user knows the column isn't a full window.
+  function colLabel(h){
+    var actual=LA[String(h)];
+    if(actual==null) return h>=168 ? '<span class="col-no-data">no data</span>' : (h+'h');
+    if(h<=48) return h+'h';
+    var nomDays=h/24;
+    var actDays=actual/24;
+    var short=actual < h*0.8;
+    if(short){
+      var label=actDays<2?(Math.round(actual)+'h'):(actDays.toFixed(1)+'d');
+      return '<span class="col-approx" title="Tracking started '+
+        (new Date(D.earliestSnapshotAt)).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+
+        ' — only '+label+' of history available">~'+label+'</span>';
+    }
+    return nomDays+'d';
+  }
+  document.querySelectorAll('th.lh-hdr[data-h]').forEach(function(th){
+    var h=parseInt(th.getAttribute('data-h'),10);
+    var actual=LA[String(h)];
+    th.innerHTML=colLabel(h);
+    if(h>=168 && actual!=null && actual < h*0.8) th.classList.add('col-young');
+    if(h>=168 && actual==null) th.classList.add('col-empty');
+  });
+
+  function fmtUsd(n,dec){
+    if(n==null)return'—';
+    return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',
+      minimumFractionDigits:dec||0,maximumFractionDigits:dec||0}).format(n);
+  }
+  function fmtPct(p){if(p==null)return'—';return(p>=0?'+':'')+p.toFixed(2)+'%';}
+  function hrCls(h){return h==null?'gray':(h<1.05?'red':(h<1.15?'amber':'green'));}
+
+  // ── Time-series cell colouring ───────────────────────────────────────────────
+  // Each cell shows its VALUE coloured relative to the NEXT-OLDER cell.
+  // The oldest populated cell is always flat (it's the baseline).
+  // The "Now" cell is coloured relative to the 12h cell (most recent history).
+  // Flat $20 threshold — consistent across all position sizes.
+  function thr(v){return 20;}
+  function dirCls(val,prevVal,kind){
+    if(prevVal==null)return'cell-flat';
+    var diff=val-prevVal;
+    if(Math.abs(diff)<thr(val))return'cell-flat';
+    var up=kind==='liability'?(diff<0):(diff>0);
+    return up?'cell-up':'cell-down';
+  }
+  function newCell(){return'<td class="cell-new">new</td>';}
+  function emptyCell(){return'<td class="cell-empty">—</td>';}
+  function hrHdrCls(hr){return hr==null?'hr-none':(hr<1.05?'hr-red':(hr<1.15?'hr-amber':'hr-green'));}
+
+  // Build a full data row with time-series coloring.
+  // hist = p.history dict, cur = current value, getH = fn(hh)->number
+  function mRow(hist,lbl,kl,cur,kind,getH){
+    // Collect historical values in L order (12h=index0 is most recent, 14d=last is oldest)
+    var hvals=L.map(function(h){
+      var hh=hist&&hist[String(h)];
+      if(!hh||hh.absent)return null;
+      return getH(hh);
+    });
+    // Find the rightmost (oldest) non-null index — it gets flat styling
+    var oldestIdx=-1;
+    for(var i=hvals.length-1;i>=0;i--){if(hvals[i]!=null){oldestIdx=i;break;}}
+
+    // Now cell: compare vs hvals[0] (12h), or flat if no history
+    var nowCls='now-cell'+(cur<0?' neg':'')+' '+dirCls(cur,hvals[0],kind);
+    var nowTd='<td class="'+nowCls.trim()+'">'+fmtUsd(cur)+'</td>';
+
+    // History cells: each compares to its immediate right neighbour (next older)
+    var hc=hvals.map(function(val,i){
+      var hh=hist&&hist[String(L[i])];
+      if(val==null){if(!hh)return emptyCell();return hh.absent?newCell():emptyCell();}
+      // Day 0 cell is the true oldest anchor — if it exists, lookback cells compare to it
+      var d0val=(hist&&hist.d0&&!hist.d0.absent)?getH(hist.d0):null;
+      if(i===oldestIdx&&d0val==null)return'<td class="cell-flat">'+fmtUsd(val)+'</td>';
+      // Find next older non-null
+      var prevVal=null;
+      for(var j=i+1;j<hvals.length;j++){if(hvals[j]!=null){prevVal=hvals[j];break;}}
+      if(prevVal==null&&d0val!=null)prevVal=d0val;
+      return'<td class="'+dirCls(val,prevVal,kind)+'">'+fmtUsd(val)+'</td>';
+    }).join('');
+
+    // Day 0 column — always anchored to day0.json, flat styling (it's the absolute baseline)
+    var d0hh=hist&&hist.d0;
+    var d0cell=d0hh==null?emptyCell():(d0hh.absent?newCell():'<td class="cell-flat d0-col">'+fmtUsd(getH(d0hh))+'</td>');
+
+    return'<tr class="subrow '+kl+'"><td>'+lbl+'</td>'+nowTd+hc+d0cell+'</tr>';
+  }
+
+  // ── Fund hero ────────────────────────────────────────────────────────────────
+  // Use reportedTotal everywhere — same field as history page — so Day 0 card,
+  // hero balance, total equity row, and delta all reference identical numbers.
+  var t=D.totals,wt=t.walletTokensTotal||0;
+  var eq=D.reportedTotal||(t.net+wt);   // canonical portfolio total
+  var netPos=eq;                          // alias used throughout
+
+  var balEl=document.getElementById('fund-balance');
+  if(balEl)balEl.textContent=fmtUsd(eq);
+  var metaEl=document.getElementById('fund-meta');
+  if(metaEl)metaEl.textContent='as of '+D.capturedAt+' UTC  ·  '+D.wallet.slice(0,6)+'…'+D.wallet.slice(-4);
+  var hnEl=document.getElementById('history-note');
+  if(hnEl)hnEl.textContent=D.snapshotCount+' snapshots · Day 0: '+((D.day0&&D.day0.at)||'—');
+
+  // ── Day 0 stats card ─────────────────────────────────────────────────────────
+  var d0El=document.getElementById('day0-card');
+  if(d0El&&D.day0){
+    var d0=D.day0;
+    // Format Day 0 date nicely
+    var d0Date='—';
+    if(d0.at){
+      try{
+        var dt=new Date(d0.at.replace('T',' ').replace('Z',' UTC'));
+        d0Date=dt.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+      }catch(e){d0Date=d0.at;}
+    }
+    // Annualized return
+    var annHtml='<span class="day0-val val-muted">calculating…</span>';
+    if(d0.at&&d0.pct!=null){
+      try{
+        var d0ts=new Date(d0.at.replace('T',' ').replace('Z',' UTC')).getTime();
+        var nowts=new Date(D.capturedAt.replace('T',' ').replace('Z',' UTC')).getTime();
+        var daysElapsed=(nowts-d0ts)/(1000*60*60*24);
+        if(daysElapsed>=0.5){
+          var totalReturn=d0.pct/100;
+          var ann=(Math.pow(1+totalReturn,365/daysElapsed)-1)*100;
+          var annCls=ann>=0?'ann-return val-up':'ann-return val-dn';
+          annHtml='<span class="'+annCls+'">'+(ann>=0?'+':'')+ann.toFixed(1)+'%</span>'+'<div class="ann-lbl">annualized</div>';
+        }
+      }catch(e){}
+    }
+    var pnlAmt=d0.delta!=null?d0.delta:null;
+    var pnlCls=pnlAmt!=null?(pnlAmt>=0?'day0-val val-up':'day0-val val-dn'):'day0-val';
+    var pnlStr=pnlAmt!=null?((pnlAmt>=0?'+':'-')+fmtUsd(Math.abs(pnlAmt),0)):'—';
+    // Use sign of delta (not rounded pct) so -$4 / 0.00% shows as "-0.00%" not "+0.00%"
+    var pctSign=pnlAmt!=null?(pnlAmt>=0?'+':'-'):'+';
+    var pctStr=d0.pct!=null?(pctSign+Math.abs(d0.pct).toFixed(2)+'%'):'';
+    d0El.innerHTML=
+      '<div class="day0-row">'+
+        '<span class="day0-lbl">Day 0</span>'+
+        '<span class="day0-val val-muted">'+d0Date+'</span>'+
+      '</div>'+
+      '<div class="day0-row">'+
+        '<span class="day0-lbl">Starting capital</span>'+
+        '<span class="day0-val">'+fmtUsd(d0.net_pos,0)+'</span>'+
+      '</div>'+
+      '<hr class="day0-divider">'+
+      '<div class="day0-row">'+
+        '<span class="day0-lbl">P&amp;L</span>'+
+        '<span class="'+pnlCls+'">'+pnlStr+(pctStr?' <small style="font-size:10px;opacity:.75">'+pctStr+'</small>':'')+'</span>'+
+      '</div>'+
+      '<div style="margin-top:10px;text-align:center">'+annHtml+'</div>';
+  }
+
+  // Performance pills: Day 0 + benchmark periods
+  function perfPill(label,delta,pct){
+    if(delta==null)return'<div class="perf-pill perf-na"><div class="perf-lbl">'+label+'</div><div class="perf-val">no data</div></div>';
+    var flat=pct!=null&&Math.abs(pct)<0.01;
+    var up=delta>=0;
+    var cls=flat?'perf-flat':(up?'perf-up':'perf-dn');
+    var sign=up?'+':'-';
+    var dispDelta=sign+fmtUsd(Math.abs(delta),0);
+    var dispPct=(up?'+':'')+pct.toFixed(2)+'%';
+    return'<div class="perf-pill '+cls+'">'+
+      '<div class="perf-lbl">'+label+'</div>'+
+      '<div class="perf-val">'+dispDelta+'</div>'+
+      '<div class="perf-pct">'+dispPct+'</div>'+
+      '</div>';
+  }
+  // Only show benchmark pills that have real data (skip "no data" pills — day0 is in the card)
+  var ph='';
+  (D.benchmarks||[]).forEach(function(b){
+    if(b.delta!=null)ph+=perfPill(b.label,b.delta,b.pct);
+  });
+  var perfEl=document.getElementById('fund-perf');
+  if(perfEl)perfEl.innerHTML=ph||'<div style="font-size:9px;color:var(--muted-2);padding:4px 0">Benchmark data will appear after the first week</div>';
+
+  // ── Leverage detail (bottom of page) ─────────────────────────────────────────
+  var levEl=document.getElementById('leverage-section');
+  if(levEl){
+    levEl.innerHTML=
+      '<div class="section-row" style="margin-top:32px">'+
+        '<div class="section-title">Leverage detail</div>'+
+        '<div class="legend" style="font-size:9px">Gross collateral &amp; debt across all positions</div>'+
+      '</div>'+
+      '<div class="lev-cards">'+
+        '<div class="lev-card lev-collat"><div class="lev-lbl">Total collateral</div><div class="lev-val">'+fmtUsd(t.sup)+'</div></div>'+
+        '<div class="lev-card lev-debt"><div class="lev-lbl">Total debt</div><div class="lev-val lev-val-debt">'+fmtUsd(t.bor)+'</div></div>'+
+        '<div class="lev-card lev-net2"><div class="lev-lbl">Portfolio net</div><div class="lev-val">'+fmtUsd(eq)+'</div></div>'+
+      '</div>';
+  }
+
+
+  // ── Token-first grouped table ────────────────────────────────────────────────
+  var COLSPAN=2+L.length+1;  // +1 for Day 0 column
+
+  // Group DeFi positions by their primary token(s)
+  // Key = sorted supply tokens joined (e.g. "FRAX+USDC" or "siUSD")
+  function tokKey(p){
+    return(p.supplied||[]).map(function(x){return x.token;}).sort().join('+') || 'other';
+  }
+  var groups={},groupOrder=[];
+  D.positions.slice().sort(function(a,b){return b.net-a.net;}).forEach(function(p){
+    var k=tokKey(p);
+    if(!groups[k]){groups[k]=[];groupOrder.push(k);}
+    groups[k].push(p);
+  });
+  // Sort groups by total net desc
+  groupOrder.sort(function(a,b){
+    var sa=groups[a].reduce(function(s,p){return s+p.net;},0);
+    var sb=groups[b].reduce(function(s,p){return s+p.net;},0);
+    return sb-sa;
+  });
+
+  var rows=[];
+  var totalEquity=netPos;  // same as fund hero — netPos = t.net + wallet tokens
+
+  if(groupOrder.length){
+    rows.push('<tr class="section-divider"><td colspan="'+COLSPAN+'">DeFi positions</td></tr>');
+  }
+  groupOrder.forEach(function(k){
+    var ps=groups[k];
+    var groupNet=ps.reduce(function(s,p){return s+p.net;},0);
+    var groupSup=ps.reduce(function(s,p){return s+p.supSum;},0);
+    var groupBor=ps.reduce(function(s,p){return s+p.borSum;},0);
+    var tokDisplay=k.replace(/\+/g,' + ');
+    var protos=ps.map(function(p){return p.protocol;}).filter(function(v,i,a){return a.indexOf(v)===i;}).join(', ');
+    var chains=ps.map(function(p){return p.chain;}).filter(function(v,i,a){return a.indexOf(v)===i;}).join(', ');
+    var groupSubtitle=protos+(chains?' · '+chains:'');
+
+    // Group header row — shows token name + aggregated net
+    rows.push(
+      '<tr class="tok-group-hdr">'+
+        '<td colspan="'+COLSPAN+'">'+
+          '<span class="tok-group-name">'+tokDisplay+'</span>'+
+          (ps.length>1?'<span class="tok-group-sub">'+groupSubtitle+'</span>':'')+
+        '</td>'+
+      '</tr>'
+    );
+
+    // Individual position rows within the group
+    ps.forEach(function(p){
+      var bor=p.borrowed&&p.borrowed.length?p.borrowed.map(function(x){return x.token;}).join('+'):null;
+      var hrLbl=p.healthPct!=null?p.healthPct+'% to liq':(p.healthRate!=null?p.healthRate.toFixed(4):null);
+      var hrCell=hrLbl!=null?'<span class="pill '+hrCls(p.healthRate)+' hr-pill">'+hrLbl+'</span>':'<span class="pill gray hr-pill">no debt</span>';
+      // Protocol + chain in smaller text; borrow pair if present
+      var subInfo='<span class="proto-name">'+p.protocol+'</span>'+
+        '<span class="proto-chain">'+p.chain+'</span>'+
+        (bor?'<span class="proto-pair">borrows '+bor+'</span>':'')+
+        hrCell;
+      rows.push('<tr class="pos-header '+hrHdrCls(p.healthRate)+'"><td colspan="'+COLSPAN+'">'+subInfo+'</td></tr>');
+      if(p.borSum&&p.borSum>0.5){
+        rows.push(mRow(p.history,'Collateral','collat',p.supSum,'asset',function(h){return h.supSum;}));
+        rows.push(mRow(p.history,'Debt','debt',p.borSum,'liability',function(h){return h.borSum;}));
+        rows.push(mRow(p.history,'Net','net',p.net,'asset',function(h){return h.net;}));
+      }else{
+        rows.push(mRow(p.history,'Balance','bal',p.supSum,'asset',function(h){return h.supSum;}));
+      }
+    });
+  });
+
+  // Wallet tokens
+  var sW=(D.walletTokens||[]).slice().sort(function(a,b){return b.usd-a.usd;});
+  if(sW.length){rows.push('<tr class="section-divider"><td colspan="'+COLSPAN+'">Wallet tokens</td></tr>');}
+  sW.forEach(function(w){
+    var amt=w.amount>=1?Math.round(w.amount).toLocaleString('en-US'):w.amount.toFixed(4);
+    var wvals=L.map(function(h){var hh=w.history&&w.history[String(h)];return(hh&&!hh.absent)?hh.usd:null;});
+    var wD0val=(w.history&&w.history.d0&&!w.history.d0.absent)?w.history.d0.usd:null;
+    var wOldest=-1;for(var i=wvals.length-1;i>=0;i--){if(wvals[i]!=null){wOldest=i;break;}}
+    var wNowCls='now-cell '+dirCls(w.usd,wvals[0],'asset');
+    var whc=wvals.map(function(val,i){
+      var hh=w.history&&w.history[String(L[i])];
+      if(val==null){if(!hh)return emptyCell();return hh.absent?newCell():emptyCell();}
+      if(i===wOldest&&wD0val==null)return'<td class="cell-flat">'+fmtUsd(val)+'</td>';
+      var pv=null;for(var j=i+1;j<wvals.length;j++){if(wvals[j]!=null){pv=wvals[j];break;}}
+      if(pv==null&&wD0val!=null)pv=wD0val;
+      return'<td class="'+dirCls(val,pv,'asset')+'">'+fmtUsd(val)+'</td>';
+    }).join('');
+    var wd0hh=w.history&&w.history.d0;
+    var wd0cell=wd0hh==null?emptyCell():(wd0hh.absent?newCell():'<td class="cell-flat d0-col">'+fmtUsd(wd0hh.usd)+'</td>');
+    rows.push('<tr class="wallet-row"><td><span class="tok-name">'+w.token+'</span>'+
+      '<span class="tok-chain">'+w.chain+'</span><span class="tok-qty">'+amt+'</span></td>'+
+      '<td class="'+wNowCls.trim()+'">'+fmtUsd(w.usd)+'</td>'+whc+wd0cell+'</tr>');
+  });
+
+  // Totals row — time-series coloring same logic
+  // Total equity per column: use the snapshot's actual reportedTotal so wallet
+  // tokens that moved into positions (or vice versa) don't create phantom dips.
+  var LT=D.lookbackTotals||{};
+  var tvals=L.map(function(h){return LT[String(h)]!=null?LT[String(h)]:null;});
+  // Day 0 total — use stored reportedTotal from day0 snapshot
+  var tD0val=(D.day0&&D.day0.net_pos)||LT['d0']||null;
+  var tOldest=-1;for(var ti=tvals.length-1;ti>=0;ti--){if(tvals[ti]!=null){tOldest=ti;break;}}
+  var tNowCls='now-cell '+dirCls(totalEquity,tvals[0],'asset');
+  var tc=tvals.map(function(val,i){
+    if(val==null)return emptyCell();
+    if(i===tOldest&&tD0val==null)return'<td class="cell-flat">'+fmtUsd(val)+'</td>';
+    var pv=null;for(var j=i+1;j<tvals.length;j++){if(tvals[j]!=null){pv=tvals[j];break;}}
+    if(pv==null&&tD0val!=null)pv=tD0val;
+    return'<td class="'+dirCls(val,pv,'asset')+'">'+fmtUsd(val)+'</td>';
+  }).join('');
+  var tD0cell=tD0val==null?emptyCell():'<td class="cell-flat d0-col">'+fmtUsd(tD0val)+'</td>';
+  rows.push('<tr class="totals-row"><td>Total equity</td><td class="'+tNowCls.trim()+'">'+fmtUsd(totalEquity)+'</td>'+tc+tD0cell+'</tr>');
+  document.getElementById('tbody').innerHTML=rows.join('');
+
+  // Closed positions
+  if(D.closedPositions&&D.closedPositions.length){
+    document.getElementById('closed').innerHTML=
+      '<div class="section-row" style="margin-top:26px"><div class="section-title">Closed since first snapshot</div></div>'+
+      '<table class="cls-tbl"><thead><tr><th style="text-align:left">Position</th>'+
+      '<th>Last seen</th><th>Collateral</th><th>Debt</th><th>Net</th></tr></thead><tbody>'+
+      D.closedPositions.map(function(q){
+        return'<tr><td><b>'+q.protocol+'</b><span class="tok-chain">'+q.chain+
+          '</span> <span style="color:var(--muted);font-size:11px">'+q.name+'</span></td>'+
+          '<td style="color:var(--muted-2);font-size:11px">'+q.lastSeenAt+'</td>'+
+          '<td>'+fmtUsd(q.supSum)+'</td><td>'+fmtUsd(q.borSum)+'</td><td>'+fmtUsd(q.net)+'</td></tr>';
+      }).join('')+'</tbody></table>';
+  }
+
+  // (live EVM-only fetch removed — it only returns EVM and would show
+  //  a misleading -16% vs the combined EVM+Solana total in the hero)
+})();
+</script>
+</body></html>
