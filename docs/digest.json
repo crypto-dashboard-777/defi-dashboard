@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-23T10:11:25+00:00",
- "snapshot": "2026-12-23 10:10:42",
- "headline": "DeFi $508.4k | 7d earned $146 | 4 critical",
- "message": "DeFi digest 23 Dec 10:11 UTC\nTotal $508.4k (24h -$55, 7d +$488).\nEarned (real, moves excluded): 24h +$23, 7d +$146, 30d +$3,184. Money moved 7d +$170.\nLast 24h by position: CurveLlamaLend Ethereum sfrxUSD/crvUSD -$124 (price and interest); Fluid Arbitrum sUSDai/GHO -$91 (price and interest); Fluid Ethereum reUSD/USDT +$57 (price and interest)\nToken prices over that time: syrupUSDC +0.01% = +$61; sUSDe +0.01% = +$60; reUSD +0.05% = +$60; ONYC +0.03% = +$47\nCRITICAL (4): Aave V4 Ethereum syrupUSDG/USDG: health 1.010 (< 1.02) | Aave V4 Ethereum sUSDe/USDT: health 1.011 (< 1.02) | Aave V3 Plasma sUSDe/USDT0: collateral yield 4.70% < borrow 5.43% - negative carry | reUSD: on-chain supply x price -52% in 30d ($318M -> $154M) - money leaving\nWarnings (10): syrupUSDC: issuer page TVL -18% in 7d ($1310M -> $1080M) | Fluid Arbitrum sUSDai/GHO: health 1.023 (< 1.04) | Fluid Ethereum reUSD/USDT: health 1.038 (< 1.04) | Aave V3 Monad syrupUSDC/USDT0: health 1.023 (< 1.04) | Aave V3 Plasma sUSDe/USDT0: health 1.029 (< 1.04) | Kamino Solana PST/PYUSD: health 1.027 (< 1.04) | +4 more\nBest now: PRIME/USDC 41%, PT-reUSD-20MAY2027/USDT 40%, sfrxUSD/crvUSD 26%\nWorst now: sUSDe/USDT 6%, sUSDai/GHO 5%, sUSDe/USDT0 4%\nBorrow rate up >=1pt in 24h: syrupUSDC/USDC 2.5%->4.6%\nStale readings (44): pos 11 (oldest 116h), yield 11 (oldest 117h), page 11 (oldest 116h), quote 6 (oldest 123h), scan 5 (oldest 123h). pos/quote/scan/yield are Grokbot's browser jobs; Aave pages are read by the cloud job itself.",
+ "generated": "2026-12-23T10:28:34+00:00",
+ "snapshot": "2026-12-23 10:20:42",
+ "headline": "DeFi $508.4k | 7d earned $123 | 4 critical",
+ "message": "DeFi digest 23 Dec 10:28 UTC\nTotal $508.4k (24h -$24, 7d +$519).\nEarned (real, moves excluded): 24h -$1, 7d +$123, 30d +$3,161. Money moved 7d +$224.\nLast 25h by position: CurveLlamaLend Ethereum sfrxUSD/crvUSD -$95 (price and interest); Fluid Arbitrum sUSDai/GHO -$68 (price and interest); Fluid Ethereum reUSD/USDT +$57 (price and interest)\nToken prices over that time: reUSD +0.05% = +$60; ONYC +0.03% = +$47; PRIME +0.02% = +$47; sUSDe +0.01% = +$46\nCRITICAL (4): Aave V4 Ethereum syrupUSDG/USDG: health 1.010 (< 1.02) | Aave V4 Ethereum sUSDe/USDT: health 1.011 (< 1.02) | Aave V3 Plasma sUSDe/USDT0: collateral yield 4.70% < borrow 5.43% - negative carry | reUSD: on-chain supply x price -52% in 30d ($318M -> $154M) - money leaving\nWarnings (9): syrupUSDC: issuer page TVL -18% in 7d ($1310M -> $1080M) | Fluid Arbitrum sUSDai/GHO: health 1.023 (< 1.04) | Fluid Ethereum reUSD/USDT: health 1.038 (< 1.04) | Aave V3 Monad syrupUSDC/USDT0: health 1.023 (< 1.04) | Aave V3 Plasma sUSDe/USDT0: health 1.029 (< 1.04) | Kamino Solana PST/PYUSD: health 1.027 (< 1.04) | +3 more\nBest now: PRIME/USDC 41%, PT-reUSD-20MAY2027/USDT 40%, sfrxUSD/crvUSD 26%\nWorst now: sUSDe/USDT 6%, sUSDai/GHO 5%, sUSDe/USDT0 3%\nBorrow rate up >=1pt in 24h: syrupUSDC/USDC 2.8%->4.6%\nStale readings (44): pos 11 (oldest 116h), yield 11 (oldest 118h), page 11 (oldest 116h), quote 6 (oldest 123h), scan 5 (oldest 123h). pos/quote/scan/yield are Grokbot's browser jobs; Aave pages are read by the cloud job itself.",
  "critical": [
   {
    "key": "AaveV4|Ethereum|syrupUSDG|USDG:hf",
@@ -65,17 +65,13 @@
   {
    "key": "nav:reUSDe",
    "msg": "reUSDe: market price $1.4000 is -4.35% vs NAV 1.4637 (more than 2% away) for 10h; the quote has not moved for 39h (thin market, may be stale)"
-  },
-  {
-   "key": "debtpeg:crvUSD",
-   "msg": "crvUSD (debt) trades at $0.9973, below 0.9975: valued at market"
   }
  ],
  "context": [],
  "stale": {
   "pos": {
    "count": 11,
-   "oldest_h": 115.9,
+   "oldest_h": 116.2,
    "keys": [
     "pos:aavev3-ethereum-mglobal-rlusd",
     "pos:aavev3-monad-syrupusdc-usdt0",
@@ -92,7 +88,7 @@
   },
   "yield": {
    "count": 11,
-   "oldest_h": 117.4,
+   "oldest_h": 117.7,
    "keys": [
     "yield:mF-ONE",
     "yield:mGLOBAL",
@@ -109,7 +105,7 @@
   },
   "quote": {
    "count": 6,
-   "oldest_h": 122.6,
+   "oldest_h": 122.9,
    "keys": [
     "quote:plasma-susdai-gho-250000",
     "quote:arbitrum-susdai-gho-250000",
@@ -121,7 +117,7 @@
   },
   "scan": {
    "count": 5,
-   "oldest_h": 122.6,
+   "oldest_h": 122.9,
    "keys": [
     "scan:fluid-ethereum",
     "scan:fluid-arbitrum",
@@ -132,7 +128,7 @@
   },
   "page": {
    "count": 11,
-   "oldest_h": 115.9,
+   "oldest_h": 116.2,
    "keys": [
     "AaveV3|Ethereum|mGLOBAL|RLUSD",
     "Fluid|Arbitrum|sUSDai|GHO",
@@ -148,31 +144,31 @@
    ]
   }
  },
- "total": 508413.58334386686,
- "change_24h": -54.82346975681139,
- "change_24h_span_h": 24.5,
- "change_7d": 488.15642124036094,
- "change_7d_span_h": 165.7,
+ "total": 508444.62178469263,
+ "change_24h": -23.785028931044508,
+ "change_24h_span_h": 24.6,
+ "change_7d": 519.1948620661278,
+ "change_7d_span_h": 165.9,
  "moves": {
-  "span_h": 24.5,
+  "span_h": 24.6,
   "positions": [
    {
     "id": "CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
     "name": "CurveLlamaLend Ethereum sfrxUSD/crvUSD",
     "net_then": 27061,
-    "net_now": 26937,
-    "change": -124,
+    "net_now": 26966,
+    "change": -95,
     "why": "price and interest",
-    "price_effect": -111
+    "price_effect": -82
    },
    {
     "id": "Fluid|Arbitrum|sUSDai|GHO",
     "name": "Fluid Arbitrum sUSDai/GHO",
     "net_then": 31542,
-    "net_now": 31451,
-    "change": -91,
+    "net_now": 31474,
+    "change": -68,
     "why": "price and interest",
-    "price_effect": -45
+    "price_effect": -22
    },
    {
     "id": "Fluid|Ethereum|reUSD|USDT",
@@ -187,28 +183,19 @@
     "id": "Morpho|Arc|syrupUSDC|USDC",
     "name": "Morpho Arc syrupUSDC/USDC",
     "net_then": 26776,
-    "net_now": 26740,
-    "change": -36,
+    "net_now": 26737,
+    "change": -39,
     "why": "price and interest",
-    "price_effect": 3
+    "price_effect": 0
    },
    {
     "id": "AaveV3|Monad|syrupUSDC|USDT0",
     "name": "AaveV3 Monad syrupUSDC/USDT0",
     "net_then": 40287,
-    "net_now": 40259,
-    "change": -28,
+    "net_now": 40250,
+    "change": -37,
     "why": "price and interest",
-    "price_effect": 16
-   },
-   {
-    "id": "Kamino|Solana|PST|PYUSD",
-    "name": "Kamino Solana PST/PYUSD",
-    "net_then": 28310,
-    "net_now": 28336,
-    "change": 26,
-    "why": "price and interest",
-    "price_effect": 51
+    "price_effect": 6
    },
    {
     "id": "AaveV3|Plasma|sUSDe|USDT0",
@@ -220,13 +207,13 @@
     "price_effect": 56
    },
    {
-    "id": "AaveV4|Ethereum|sUSDe|USDT",
-    "name": "AaveV4 Ethereum sUSDe/USDT",
-    "net_then": 12226,
-    "net_now": 12246,
-    "change": 20,
+    "id": "Kamino|Solana|PST|PYUSD",
+    "name": "Kamino Solana PST/PYUSD",
+    "net_then": 28310,
+    "net_now": 28331,
+    "change": 21,
     "why": "price and interest",
-    "price_effect": 35
+    "price_effect": 46
    },
    {
     "id": "Loopscale|Solana|ONYC|USDC",
@@ -241,37 +228,37 @@
     "id": "Morpho|Ethereum|PT-reUSD-20MAY2027|USDT",
     "name": "Morpho Ethereum PT-reUSD-20MAY2027/USDT",
     "net_then": 6426,
-    "net_now": 6443,
+    "net_now": 6444,
     "change": 18,
     "why": "price and interest",
-    "price_effect": 23
-   },
-   {
-    "id": "AaveV3|Ethereum|mGLOBAL|RLUSD",
-    "name": "AaveV3 Ethereum mGLOBAL/RLUSD",
-    "net_then": 81401,
-    "net_now": 81416,
-    "change": 15,
-    "why": "price and interest",
-    "price_effect": 14
+    "price_effect": 24
    },
    {
     "id": "Morpho|Ethereum|mF-ONE|USDC",
     "name": "Morpho Ethereum mF-ONE/USDC",
     "net_then": 16030,
-    "net_now": 16038,
-    "change": 8,
+    "net_now": 16044,
+    "change": 14,
     "why": "price and interest",
-    "price_effect": 19
+    "price_effect": 25
    },
    {
-    "id": "Morpho|Ethereum|reUSDe|USDC",
-    "name": "Morpho Ethereum reUSDe/USDC",
-    "net_then": 6274,
-    "net_now": 6266,
-    "change": -8,
+    "id": "AaveV4|Ethereum|sUSDe|USDT",
+    "name": "AaveV4 Ethereum sUSDe/USDT",
+    "net_then": 12226,
+    "net_now": 12238,
+    "change": 12,
     "why": "price and interest",
-    "price_effect": -2
+    "price_effect": 27
+   },
+   {
+    "id": "AaveV3|Ethereum|mGLOBAL|RLUSD",
+    "name": "AaveV3 Ethereum mGLOBAL/RLUSD",
+    "net_then": 81401,
+    "net_now": 81411,
+    "change": 10,
+    "why": "price and interest",
+    "price_effect": 14
    },
    {
     "id": "Loopscale|Solana|PRIME|USDC",
@@ -283,39 +270,25 @@
     "price_effect": 47
    },
    {
-    "id": "MIDAS|Ethereum|USDC|-",
-    "name": "MIDAS Ethereum USDC/-",
-    "net_then": 44495,
-    "net_now": 44499,
-    "change": 4,
+    "id": "Morpho|Ethereum|reUSDe|USDC",
+    "name": "Morpho Ethereum reUSDe/USDC",
+    "net_then": 6274,
+    "net_now": 6267,
+    "change": -6,
     "why": "price and interest",
-    "price_effect": 4
+    "price_effect": 0
    },
    {
-    "id": "D2.finance|Base|USDC|-",
-    "name": "D2.finance Base USDC/-",
-    "net_then": 15708,
-    "net_now": 15710,
-    "change": 2,
+    "id": "AaveV4|Ethereum|syrupUSDG|USDG",
+    "name": "AaveV4 Ethereum syrupUSDG/USDG",
+    "net_then": 11176,
+    "net_now": 11181,
+    "change": 5,
     "why": "price and interest",
-    "price_effect": 2
+    "price_effect": 17
    }
   ],
   "tokens": [
-   {
-    "token": "syrupUSDC",
-    "price_then": 1.19977,
-    "price_now": 1.19989,
-    "usd_effect": 61,
-    "change_pct": 0.01
-   },
-   {
-    "token": "sUSDe",
-    "price_then": 1.26353,
-    "price_now": 1.26366,
-    "usd_effect": 60,
-    "change_pct": 0.01
-   },
    {
     "token": "reUSD",
     "price_then": 1.11895,
@@ -338,18 +311,25 @@
     "change_pct": 0.016
    },
    {
-    "token": "PST",
-    "price_then": 1.15556,
-    "price_now": 1.15578,
-    "usd_effect": 33,
-    "change_pct": 0.019
+    "token": "sUSDe",
+    "price_then": 1.26353,
+    "price_now": 1.26366,
+    "usd_effect": 46,
+    "change_pct": 0.01
    },
    {
     "token": "sfrxUSD",
     "price_then": 1.22645,
     "price_now": 1.22661,
     "usd_effect": 32,
-    "change_pct": 0.014
+    "change_pct": 0.013
+   },
+   {
+    "token": "PST",
+    "price_then": 1.15556,
+    "price_now": 1.15577,
+    "usd_effect": 32,
+    "change_pct": 0.019
    },
    {
     "token": "mF-ONE",
@@ -368,15 +348,15 @@
    {
     "token": "PT-reUSD-20MAY2027",
     "price_then": 0.96407,
-    "price_now": 0.96442,
-    "usd_effect": 18,
-    "change_pct": 0.036
+    "price_now": 0.96444,
+    "usd_effect": 19,
+    "change_pct": 0.038
    },
    {
     "token": "syrupUSDG",
     "price_then": 1.02533,
     "price_now": 1.02547,
-    "usd_effect": 16,
+    "usd_effect": 17,
     "change_pct": 0.013
    },
    {
@@ -387,11 +367,18 @@
     "change_pct": 0.01
    },
    {
+    "token": "syrupUSDC",
+    "price_then": 1.19977,
+    "price_now": 1.19977,
+    "usd_effect": 0,
+    "change_pct": 0.0
+   },
+   {
     "token": "USDC",
     "price_then": 1.001,
-    "price_now": 1.0011,
-    "usd_effect": 6,
-    "change_pct": 0.01
+    "price_now": 1.001,
+    "usd_effect": 0,
+    "change_pct": 0.0
    },
    {
     "token": "reUSDe",
@@ -414,11 +401,11 @@
   "2026-12-22T10:35+00:00"
  ],
  "earned": {
-  "24h": 22.85865426275086,
-  "7d": 146.17224353312486,
-  "30d": 3184.076041009328
+  "24h": -0.905247702026827,
+  "7d": 122.81700810997245,
+  "30d": 3160.7208055861756
  },
- "moved_7d": 170.0939969634528,
+ "moved_7d": 224.48767321230116,
  "positions": [
   {
    "id": "AaveV3|Ethereum|mGLOBAL|RLUSD",
@@ -429,9 +416,9 @@
   },
   {
    "id": "AaveV4|Ethereum|syrupUSDG|USDG",
-   "net": 11176,
-   "live_return_pct": 15.7,
-   "borrow_pct": 3.87,
+   "net": 11181,
+   "live_return_pct": 15.4,
+   "borrow_pct": 3.9,
    "health": 1.01
   },
   {
@@ -443,21 +430,21 @@
   },
   {
    "id": "Fluid|Arbitrum|sUSDai|GHO",
-   "net": 31812,
-   "live_return_pct": 5.4,
+   "net": 31813,
+   "live_return_pct": 5.5,
    "borrow_pct": 7.28,
-   "health": 1.0232
+   "health": 1.0233
   },
   {
    "id": "Morpho|Arc|syrupUSDC|USDC",
-   "net": 26849,
+   "net": 26850,
    "live_return_pct": 6.8,
    "borrow_pct": 4.61,
    "health": 1.0527
   },
   {
    "id": "D2.finance|Base|USDC|-",
-   "net": 15710,
+   "net": 15708,
    "live_return_pct": null,
    "borrow_pct": 0.0,
    "health": null
@@ -465,35 +452,35 @@
   {
    "id": "Fluid|Ethereum|reUSD|USDT",
    "net": 17659,
-   "live_return_pct": 20.5,
-   "borrow_pct": 5.4,
+   "live_return_pct": 20.4,
+   "borrow_pct": 5.42,
    "health": 1.0383
   },
   {
    "id": "CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
-   "net": 27480,
-   "live_return_pct": 25.5,
+   "net": 26880,
+   "live_return_pct": 26.1,
    "borrow_pct": 2.29,
    "health": 1.026
   },
   {
    "id": "MIDAS|Ethereum|USDC|-",
-   "net": 44499,
+   "net": 44495,
    "live_return_pct": null,
    "borrow_pct": 0.0,
    "health": null
   },
   {
    "id": "AaveV3|Monad|syrupUSDC|USDT0",
-   "net": 40248,
+   "net": 40249,
    "live_return_pct": 18.2,
    "borrow_pct": 4.51,
    "health": 1.023
   },
   {
    "id": "Morpho|Ethereum|PT-reUSD-20MAY2027|USDT",
-   "net": 6493,
-   "live_return_pct": 39.7,
+   "net": 6495,
+   "live_return_pct": 39.6,
    "borrow_pct": 3.8,
    "health": 1.0547
   },
@@ -513,7 +500,7 @@
   },
   {
    "id": "AaveV3|Plasma|sUSDe|USDT0",
-   "net": 28509,
+   "net": 28510,
    "live_return_pct": 3.5,
    "borrow_pct": 4.84,
    "health": 1.0289
@@ -521,7 +508,7 @@
   {
    "id": "Fluid|Plasma|sUSDai|USDT0",
    "net": 3080,
-   "live_return_pct": 12.1,
+   "live_return_pct": 12.2,
    "borrow_pct": 6.22,
    "health": 1.0489
   },
@@ -541,8 +528,8 @@
   },
   {
    "id": "Kamino|Solana|PST|PYUSD",
-   "net": 28303,
-   "live_return_pct": 16.9,
+   "net": 28304,
+   "live_return_pct": 16.2,
    "borrow_pct": 6.35,
    "health": 1.0274
   }
@@ -550,14 +537,14 @@
  "size": {
   "ONYC": {},
   "PRIME": {
-   "on-chain supply x price": 109064246,
+   "on-chain supply x price": 109055245,
    "issuer page TVL": 277500000
   },
   "PST": {},
   "mF-ONE": {
    "on-chain supply x price": 66317997,
    "issuer page TVL": 66580000,
-   "CoinGecko market cap": 66283701
+   "CoinGecko market cap": 66285672
   },
   "mGLOBAL": {
    "on-chain supply x price": 50778367,
@@ -567,7 +554,7 @@
   "reUSD": {
    "on-chain supply x price": 154385076,
    "issuer page TVL": 161660000,
-   "CoinGecko market cap": 158150195,
+   "CoinGecko market cap": 158156127,
    "DefiLlama re protocol TVL (all its products)": 266136350
   },
   "reUSDe": {
@@ -577,22 +564,22 @@
   "sUSDai": {
    "on-chain supply x price": 19086221,
    "issuer page TVL": 435600000,
-   "CoinGecko market cap": 417282598
+   "CoinGecko market cap": 417294351
   },
   "sUSDe": {
    "on-chain supply x price": 99890097,
-   "CoinGecko market cap": 813368754,
-   "DefiLlama ethena-usde protocol TVL (all its products)": 4988069484
+   "CoinGecko market cap": 811855752,
+   "DefiLlama ethena-usde protocol TVL (all its products)": 4997001965
   },
   "sfrxUSD": {
-   "on-chain supply x price": 29785875,
-   "CoinGecko market cap": 30070047,
+   "on-chain supply x price": 29785921,
+   "CoinGecko market cap": 30071069,
    "DefiLlama frax-usd protocol TVL (all its products)": 86917990
   },
   "syrupUSDC": {
-   "on-chain supply x price": 90771923,
+   "on-chain supply x price": 90772074,
    "issuer page TVL": 1080000000,
-   "CoinGecko market cap": 642325068,
+   "CoinGecko market cap": 642224457,
    "DefiLlama maple protocol TVL (all its products)": 1768323277
   },
   "syrupUSDG": {
