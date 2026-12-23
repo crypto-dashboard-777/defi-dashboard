@@ -1870,7 +1870,7 @@ def divergence(holds_nav, holds, hist):
         if not x.get("nav") or not x.get("ca"):
             out[pid] = {"nav_px": None, "rabby_px": x.get("cp"), "gap": None, "net_nav": g["net"], "net_rabby": (rab.get(pid) or {}).get("net"), "diff": None}
             continue
-        nav_px = g["sup_usd"] / x["ca"]
+        nav_px = (g["sup_usd"] - x.get("xs", 0.0)) / x["ca"]      # main collateral only: other supplied tokens are not part of its price
         rpx = x["cp"]
         nr = (rab.get(pid) or {}).get("net")
         out[pid] = {"nav_px": nav_px, "rabby_px": rpx, "gap": rpx / nav_px - 1, "net_nav": g["net"], "net_rabby": nr, "diff": (nr - g["net"]) if nr is not None else None}
@@ -3280,7 +3280,7 @@ def _digest_moves():
         if a and b:
             px_fx = a["ca"] * (b["cp"] - a["cp"]) - a["da"] * (b["dp"] - a["dp"])
             resized = (a["ca"] and abs(b["ca"] / a["ca"] - 1) > 0.003) or (abs(b["da"] - a["da"]) > 50 and a["da"] and abs(b["da"] / a["da"] - 1) > 0.004) \
-                or (bool(a["da"]) != bool(b["da"]))
+                or (bool(a["da"]) != bool(b["da"])) or abs((b.get("xs") or 0.0) - (a.get("xs") or 0.0)) > 50
             why = "you moved tokens" if resized else "price and interest"
             if a["ca"] and a["cp"] and b["cp"] and pp[0] != "Wallet":
                 t_ = tk.setdefault(pp[2], {"token": pp[2], "price_then": a["cp"], "price_now": b["cp"], "usd_effect": 0.0})
