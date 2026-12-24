@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-24T11:15:56+00:00",
+ "ts": "2026-12-24T11:19:16+00:00",
  "alerts": [
   {
    "sev": "critical",
@@ -19,7 +19,7 @@
   {
    "sev": "critical",
    "key": "Morpho|Ethereum|mF-ONE|USDC:carry",
-   "msg": "Morpho Ethereum mF-ONE/USDC: collateral yield 7.27% < borrow 8.05% - negative carry"
+   "msg": "Morpho Ethereum mF-ONE/USDC: collateral yield 7.27% < borrow 8.06% - negative carry"
   },
   {
    "sev": "critical",
@@ -63,6 +63,11 @@
   },
   {
    "sev": "warn",
+   "key": "AaveV3|Plasma|sUSDe|USDT0:util",
+   "msg": "Aave V3 Plasma sUSDe/USDT0: utilization 92.0%, above 91.5% for 12h or more"
+  },
+  {
+   "sev": "warn",
    "key": "Kamino|Solana|PST|PYUSD:hf",
    "msg": "Kamino Solana PST/PYUSD: health 1.027 (< 1.04)"
   },
@@ -79,32 +84,32 @@
   {
    "sev": "warn",
    "key": "stale:yield:mF-ONE",
-   "msg": "Grokbot reading 'yield:mF-ONE' is 142.5h old"
+   "msg": "Grokbot reading 'yield:mF-ONE' is 142.6h old"
   },
   {
    "sev": "warn",
    "key": "stale:yield:mGLOBAL",
-   "msg": "Grokbot reading 'yield:mGLOBAL' is 142.5h old"
+   "msg": "Grokbot reading 'yield:mGLOBAL' is 142.6h old"
   },
   {
    "sev": "warn",
    "key": "stale:yield:yzPrime",
-   "msg": "Grokbot reading 'yield:yzPrime' is 142.5h old"
+   "msg": "Grokbot reading 'yield:yzPrime' is 142.6h old"
   },
   {
    "sev": "warn",
    "key": "stale:yield:ONyc",
-   "msg": "Grokbot reading 'yield:ONyc' is 142.5h old"
+   "msg": "Grokbot reading 'yield:ONyc' is 142.6h old"
   },
   {
    "sev": "warn",
    "key": "stale:yield:syrupUSDC",
-   "msg": "Grokbot reading 'yield:syrupUSDC' is 142.5h old"
+   "msg": "Grokbot reading 'yield:syrupUSDC' is 142.6h old"
   },
   {
    "sev": "warn",
    "key": "stale:yield:syrupUSDT",
-   "msg": "Grokbot reading 'yield:syrupUSDT' is 142.5h old"
+   "msg": "Grokbot reading 'yield:syrupUSDT' is 142.6h old"
   },
   {
    "sev": "warn",
@@ -164,27 +169,27 @@
   {
    "sev": "warn",
    "key": "stale:scan:fluid-ethereum",
-   "msg": "Grokbot reading 'scan:fluid-ethereum' is 147.7h old"
+   "msg": "Grokbot reading 'scan:fluid-ethereum' is 147.8h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:fluid-arbitrum",
-   "msg": "Grokbot reading 'scan:fluid-arbitrum' is 147.7h old"
+   "msg": "Grokbot reading 'scan:fluid-arbitrum' is 147.8h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:fluid-plasma",
-   "msg": "Grokbot reading 'scan:fluid-plasma' is 147.7h old"
+   "msg": "Grokbot reading 'scan:fluid-plasma' is 147.8h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:fluid-base",
-   "msg": "Grokbot reading 'scan:fluid-base' is 147.7h old"
+   "msg": "Grokbot reading 'scan:fluid-base' is 147.8h old"
   },
   {
    "sev": "warn",
    "key": "stale:scan:morpho-ethereum",
-   "msg": "Grokbot reading 'scan:morpho-ethereum' is 147.7h old"
+   "msg": "Grokbot reading 'scan:morpho-ethereum' is 147.8h old"
   },
   {
    "sev": "warn",
@@ -198,23 +203,28 @@
   },
   {
    "sev": "warn",
+   "key": "aumup6:reUSDe",
+   "msg": "reUSDe: supply x NAV +3.1% in 6h (big inflow)"
+  },
+  {
+   "sev": "warn",
    "key": "pgstale:Fluid|Arbitrum|sUSDai|GHO",
-   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 8458 min old"
+   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 8462 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Ethereum|reUSD|USDT",
-   "msg": "Fluid Ethereum reUSD/USDT: page reading is 8458 min old"
+   "msg": "Fluid Ethereum reUSD/USDT: page reading is 8462 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
-   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 8458 min old"
+   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 8462 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Plasma|sUSDai|USDT0",
-   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 8458 min old"
+   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 8462 min old"
   },
   {
    "sev": "warn",
