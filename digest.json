@@ -25,7 +25,7 @@
   {
    "key": "AaveV3|Plasma|sUSDe|USDT0:carry",
    "msg": "Aave V3 Plasma sUSDe/USDT0: collateral yield 4.70% < borrow 4.71% - negative carry",
-   "since": "2026-12-24T09:34:04+00:00",
+   "since": "2026-12-24T07:20:19+00:00",
    "new": false
   },
   {
@@ -36,6 +36,10 @@
   }
  ],
  "warnings": [
+  {
+   "key": "aumup6:reUSDe",
+   "msg": "reUSDe: supply x NAV +3.1% in 6h (big inflow)"
+  },
   {
    "key": "Morpho|Arc|syrupUSDC|USDC:bjump",
    "msg": "Morpho Arc syrupUSDC/USDC: borrow APY 4.61% -> 9.68% in 24h"
@@ -323,7 +327,7 @@
     "id": "Fluid|Plasma|sUSDai|USDT0",
     "name": "Fluid Plasma sUSDai/USDT0",
     "net_then": 3068,
-    "net_now": 3064,
+    "net_now": 3063,
     "change": -4,
     "why": "price and interest",
     "price_effect": -1
