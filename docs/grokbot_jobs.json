@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24T17:57:50+00:00",
+ "generated": "2026-12-24T19:12:37+00:00",
  "every_minutes": 10,
  "rules": [
   "read the page in the browser, never an API",
@@ -28,7 +28,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 15170,
+   "expect_net_usd": 15172,
    "per_debt": true
   },
   {
@@ -50,7 +50,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 11174,
+   "expect_net_usd": 11168,
    "per_debt": true
   },
   {
@@ -72,7 +72,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 12306,
+   "expect_net_usd": 12310,
    "per_debt": true
   },
   {
@@ -93,7 +93,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 7628,
+   "expect_net_usd": 7635,
    "per_debt": false
   },
   {
@@ -114,7 +114,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 24592,
+   "expect_net_usd": 24608,
    "per_debt": false
   },
   {
@@ -135,7 +135,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 26865,
+   "expect_net_usd": 26892,
    "per_debt": false
   },
   {
@@ -172,7 +172,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 17486,
+   "expect_net_usd": 17516,
    "per_debt": false
   },
   {
@@ -193,7 +193,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 26919,
+   "expect_net_usd": 26991,
    "per_debt": false
   },
   {
@@ -246,7 +246,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 40318,
+   "expect_net_usd": 40373,
    "per_debt": false
   },
   {
@@ -267,7 +267,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 6503,
+   "expect_net_usd": 6512,
    "per_debt": false
   },
   {
@@ -309,7 +309,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 28682,
+   "expect_net_usd": 28758,
    "per_debt": false
   },
   {
@@ -330,28 +330,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 3060,
-   "per_debt": false
-  },
-  {
-   "key": "pos:loopscale-solana-prime-usdc",
-   "protocol": "Loopscale",
-   "chain": "Solana",
-   "collateral": "PRIME",
-   "debts": [
-    "USDC"
-   ],
-   "url": "https://app.loopscale.com/",
-   "how": "portfolio / loans for the Solana wallet",
-   "fields": [
-    "net_value_usd",
-    "collateral_usd",
-    "debt_usd",
-    "health",
-    "supply_apy",
-    "borrow_apy"
-   ],
-   "expect_net_usd": 37636,
+   "expect_net_usd": 3064,
    "per_debt": false
   },
   {
@@ -372,7 +351,28 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 49627,
+   "expect_net_usd": 49598,
+   "per_debt": false
+  },
+  {
+   "key": "pos:loopscale-solana-prime-usdc",
+   "protocol": "Loopscale",
+   "chain": "Solana",
+   "collateral": "PRIME",
+   "debts": [
+    "USDC"
+   ],
+   "url": "https://app.loopscale.com/",
+   "how": "portfolio / loans for the Solana wallet",
+   "fields": [
+    "net_value_usd",
+    "collateral_usd",
+    "debt_usd",
+    "health",
+    "supply_apy",
+    "borrow_apy"
+   ],
+   "expect_net_usd": 37640,
    "per_debt": false
   },
   {
@@ -393,7 +393,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 28299,
+   "expect_net_usd": 28302,
    "per_debt": false
   }
  ],
