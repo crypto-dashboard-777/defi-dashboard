@@ -125,6 +125,13 @@
     "scan:morpho-ethereum"
    ]
   },
+  "snapshot": {
+   "count": 1,
+   "oldest_h": 0.0,
+   "keys": [
+    "snapshot"
+   ]
+  },
   "page": {
    "count": 4,
    "oldest_h": 139.2,
@@ -142,7 +149,7 @@
  "change_7d": -6943.714154642948,
  "change_7d_span_h": 167.7,
  "moves": {
-  "span_h": 23.5,
+  "span_h": 23.8,
   "positions": [
    {
     "id": "AaveV3|Ethereum|mGLOBAL|RLUSD",
@@ -295,7 +302,25 @@
     "net_now": 15708,
     "change": -3,
     "why": "price and interest",
-    "price_effect": -3
+    "price_effect": -2
+   },
+   {
+    "id": "Loopscale|Solana|PRIME|USDC",
+    "name": "Loopscale Solana PRIME/USDC",
+    "net_then": 37650,
+    "net_now": 37656,
+    "change": 6,
+    "why": "price and interest",
+    "price_effect": 45
+   },
+   {
+    "id": "MIDAS|Ethereum|USDC|-",
+    "name": "MIDAS Ethereum USDC/-",
+    "net_then": 44504,
+    "net_now": 44499,
+    "change": -4,
+    "why": "price and interest",
+    "price_effect": -4
    },
    {
     "id": "Fluid|Plasma|sUSDai|USDT0",
