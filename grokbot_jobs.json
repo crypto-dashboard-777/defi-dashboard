@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24T10:05:50+00:00",
+ "generated": "2026-12-24T10:41:05+00:00",
  "every_minutes": 10,
  "rules": [
   "read the page in the browser, never an API",
@@ -27,7 +27,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 35536,
+   "expect_net_usd": 35542,
    "per_debt": false
   },
   {
@@ -49,7 +49,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 11195,
+   "expect_net_usd": 11185,
    "per_debt": true
   },
   {
@@ -71,8 +71,29 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 12324,
+   "expect_net_usd": 12328,
    "per_debt": true
+  },
+  {
+   "key": "pos:fluid-arbitrum-susdai-usd\u20ae0",
+   "protocol": "Fluid",
+   "chain": "Arbitrum",
+   "collateral": "sUSDai",
+   "debts": [
+    "USD\u20ae0"
+   ],
+   "url": "https://fluid.io/42161/borrowing",
+   "how": "open the wallet's own position (sUSDai/USD\u20ae0), not the vault overview",
+   "fields": [
+    "net_value_usd",
+    "collateral_usd",
+    "debt_usd",
+    "health",
+    "supply_apy",
+    "borrow_apy"
+   ],
+   "expect_net_usd": 6130,
+   "per_debt": false
   },
   {
    "key": "pos:fluid-arbitrum-susdai-gho",
@@ -92,7 +113,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 31553,
+   "expect_net_usd": 26089,
    "per_debt": false
   },
   {
@@ -113,7 +134,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 26722,
+   "expect_net_usd": 26886,
    "per_debt": false
   },
   {
@@ -129,7 +150,7 @@
     "implied_apy",
     "pt_price"
    ],
-   "expect_net_usd": 15708,
+   "expect_net_usd": 15707,
    "per_debt": false
   },
   {
@@ -150,7 +171,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 17580,
+   "expect_net_usd": 17518,
    "per_debt": false
   },
   {
@@ -171,7 +192,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 26963,
+   "expect_net_usd": 26985,
    "per_debt": false
   },
   {
@@ -187,7 +208,7 @@
     "implied_apy",
     "pt_price"
    ],
-   "expect_net_usd": 44495,
+   "expect_net_usd": 44491,
    "per_debt": false
   },
   {
@@ -209,7 +230,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 78077,
+   "expect_net_usd": 40446,
    "per_debt": true
   },
   {
@@ -230,7 +251,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 6527,
+   "expect_net_usd": 6521,
    "per_debt": false
   },
   {
@@ -251,7 +272,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 16048,
+   "expect_net_usd": 16038,
    "per_debt": false
   },
   {
@@ -272,7 +293,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 6266,
+   "expect_net_usd": 6263,
    "per_debt": false
   },
   {
@@ -293,7 +314,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 28635,
+   "expect_net_usd": 28688,
    "per_debt": false
   },
   {
@@ -314,7 +335,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 3066,
+   "expect_net_usd": 3065,
    "per_debt": false
   },
   {
@@ -356,7 +377,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 37661,
+   "expect_net_usd": 37663,
    "per_debt": false
   },
   {
@@ -377,7 +398,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 28333,
+   "expect_net_usd": 28316,
    "per_debt": false
   }
  ],
