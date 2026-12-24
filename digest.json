@@ -32,11 +32,11 @@
  "warnings": [
   {
    "key": "AaveV3|Ethereum|mGLOBAL|RLUSD:bjump",
-   "msg": "Aave V3 Ethereum mGLOBAL/RLUSD: borrow APY 3.84% -> 5.05% in 24h"
+   "msg": "Aave V3 Ethereum mGLOBAL/RLUSD: borrow APY 3.83% -> 5.05% in 24h"
   },
   {
    "key": "Morpho|Arc|syrupUSDC|USDC:bjump",
-   "msg": "Morpho Arc syrupUSDC/USDC: borrow APY 4.56% -> 8.50% in 24h"
+   "msg": "Morpho Arc syrupUSDC/USDC: borrow APY 4.48% -> 8.50% in 24h"
   },
   {
    "key": "Fluid|Arbitrum|sUSDai|USD\u20ae0:hf",
@@ -117,6 +117,13 @@
     "scan:fluid-plasma",
     "scan:fluid-base",
     "scan:morpho-ethereum"
+   ]
+  },
+  "snapshot": {
+   "count": 1,
+   "oldest_h": 0.0,
+   "keys": [
+    "snapshot"
    ]
   },
   "page": {
@@ -489,7 +496,7 @@
   },
   {
    "id": "AaveV4|Ethereum|sUSDe|USDT",
-   "net": 12185,
+   "net": 12186,
    "live_return_pct": 8.5,
    "borrow_pct": 4.32,
    "health": 1.0114
@@ -552,7 +559,7 @@
   },
   {
    "id": "AaveV3|Monad|syrupUSDC|GHO",
-   "net": 40426,
+   "net": 40428,
    "live_return_pct": 20.5,
    "borrow_pct": 4.44,
    "health": 1.0231
