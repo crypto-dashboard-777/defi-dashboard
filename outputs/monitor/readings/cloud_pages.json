@@ -4,7 +4,7 @@
    "key": "pos:aavev3-ethereum-mglobal-rlusd",
    "label": "Aave V3 Ethereum mGLOBAL",
    "url": "https://app.aave.com/dashboard/?marketName=proto_horizon_v3",
-   "ts": "2026-12-24T09:30:05Z",
+   "ts": "2026-12-24T10:04:58Z",
    "source": "cloud browser (watch-only)",
    "values": {
     "net_apy": -11.16,
@@ -38,20 +38,20 @@
    "key": "pos:aavev3-monad-syrupusdc-usdt0",
    "label": "Aave V3 Monad syrupUSDC",
    "url": "https://app.aave.com/dashboard/?marketName=proto_monad_v3",
-   "ts": "2026-12-24T09:30:13Z",
+   "ts": "2026-12-24T10:05:07Z",
    "source": "cloud browser (watch-only)",
    "values": {
-    "net_apy": -40.28,
-    "health": 1.02,
-    "net_value_usd": 40210.0,
-    "supply_apy": 1.15,
+    "net_apy": -18.28,
+    "health": 1.14,
+    "net_value_usd": 78020.0,
+    "supply_apy": 1.16,
     "collateral_usd": 399430.0,
     "collateral_tokens": 333070.0,
     "supplies": {
      "syrupUSDC": {
       "amount": 333070.0,
       "usd": 399430.0,
-      "apy": 1.15
+      "apy": 1.16
      }
     },
     "debts": {
@@ -61,23 +61,23 @@
       "apy": 4.4
      },
      "USDT0": {
-      "amount": 53265.81,
-      "usd": 53208.29,
+      "amount": 15421.6,
+      "usd": 15404.94,
       "apy": 5.12
      }
     },
-    "debt_usd": 359218.29,
-    "borrow_apy": 4.5066,
-    "borrow_apy_before_incentives": 4.51,
-    "borrow_power_used": 99.92
+    "debt_usd": 321414.94,
+    "borrow_apy": 4.4345,
+    "borrow_apy_before_incentives": 4.44,
+    "borrow_power_used": 89.41
    },
-   "note": "Supply syrupUSDC 1.15% (row APY = Aave incentive/bonus). Borrow rows: GHO $306010 at 4.40%; USDT0 $53208 at 5.12%. Read by the cloud job in watch-only mode."
+   "note": "Supply syrupUSDC 1.16% (row APY = Aave incentive/bonus). Borrow rows: GHO $306010 at 4.40%; USDT0 $15405 at 5.12%. Read by the cloud job in watch-only mode."
   },
   {
    "key": "pos:aavev3-plasma-susde-usdt0",
    "label": "Aave V3 Plasma sUSDe",
    "url": "https://app.aave.com/dashboard/?marketName=proto_plasma_v3",
-   "ts": "2026-12-24T09:30:22Z",
+   "ts": "2026-12-24T10:05:15Z",
    "source": "cloud browser (watch-only)",
    "values": {
     "net_apy": -39.71,
@@ -116,62 +116,62 @@
    "key": "pos:morpho-arc-syrupusdc-usdc",
    "label": "Morpho Arc syrupUSDC",
    "url": "https://app.morpho.org/arc/variable/0x28b684e2283b59170abacad24b15484c2606339183fe37d8fd7cf96478c9b684/usdc-syrupusdc",
-   "ts": "2026-12-24T09:30:39Z",
+   "ts": "2026-12-24T10:05:31Z",
    "source": "cloud browser (watch-only)",
    "values": {
-    "borrow_apy": 3.27,
+    "borrow_apy": 3.37,
     "health": 1.052,
     "utilization": 90.38,
     "debt_usd": 178340.0,
-    "collateral_usd": 204930.0,
-    "net_value_usd": 26590.0,
-    "accrued_interest_usd": 278.13,
+    "collateral_usd": 204970.0,
+    "net_value_usd": 26630.0,
+    "accrued_interest_usd": 279.2,
     "market_id": "0x28b684e2283b59170abacad24b15484c2606339183fe37d8fd7cf96478c9b684",
-    "native_rate": 9.87,
+    "native_rate": 9.96,
     "reward_token": "USDC",
     "reward_apr": 6.59,
     "instant_rate": 9.69,
-    "avg_24h": 14.45,
-    "avg_7d": 9.24
+    "avg_24h": 14.52,
+    "avg_7d": 9.25
    },
-   "note": "Morpho market page: Borrow Rate (6h) 3.27% = market rate 9.87% less 6.59% USDC reward; instant 9.69%, 24h average 14.45%, 7D average 9.24% (market rates before any reward)."
+   "note": "Morpho market page: Borrow Rate (6h) 3.37% = market rate 9.96% less 6.59% USDC reward; instant 9.69%, 24h average 14.52%, 7D average 9.25% (market rates before any reward)."
   },
   {
    "key": "pos:morpho-ethereum-mf-one-usdc",
    "label": "Morpho Ethereum mF-ONE",
    "url": "https://app.morpho.org/ethereum/variable/0xef2c308b5abecf5c8750a1aa82b47c558005feb7a03f4f8e1ad682d71ac8d0ba/usdc-mf-one",
-   "ts": "2026-12-24T09:30:45Z",
+   "ts": "2026-12-24T10:05:38Z",
    "source": "cloud browser (watch-only)",
    "values": {
-    "borrow_apy": 6.92,
+    "borrow_apy": 6.93,
     "health": 1.059,
     "utilization": 90.27,
     "debt_usd": 63020.0,
     "collateral_usd": 79020.0,
     "net_value_usd": 16000.0,
-    "accrued_interest_usd": 4709.69,
+    "accrued_interest_usd": 4709.9,
     "market_id": "0xef2c308b5abecf5c8750a1aa82b47c558005feb7a03f4f8e1ad682d71ac8d0ba",
-    "native_rate": 6.92,
-    "instant_rate": 7.0,
-    "avg_24h": 6.76,
+    "native_rate": 6.93,
+    "instant_rate": 6.99,
+    "avg_24h": 6.75,
     "avg_7d": 6.59
    },
-   "note": "Morpho market page: Borrow Rate (6h) 6.92%; instant 7.0%, 24h average 6.76%, 7D average 6.59% (market rates before any reward)."
+   "note": "Morpho market page: Borrow Rate (6h) 6.93%; instant 6.99%, 24h average 6.75%, 7D average 6.59% (market rates before any reward)."
   },
   {
    "key": "pos:morpho-ethereum-pt-reusd-20may2027-usdt",
    "label": "Morpho Ethereum PT-reUSD-20MAY2027",
    "url": "https://app.morpho.org/ethereum/variable/0xcafdf03ed1f5eeb2cce2107dd0ba55faa56b86757b8b4737dccc3b0734acf7ec/usdt-pt-reusd-20may2027",
-   "ts": "2026-12-24T09:30:51Z",
+   "ts": "2026-12-24T10:05:44Z",
    "source": "cloud browser (watch-only)",
    "values": {
     "borrow_apy": 3.83,
     "health": 1.055,
     "utilization": 76.61,
     "debt_usd": 42820.0,
-    "collateral_usd": 49350.0,
-    "net_value_usd": 6530.0,
-    "accrued_interest_usd": 31.19,
+    "collateral_usd": 49330.0,
+    "net_value_usd": 6510.0,
+    "accrued_interest_usd": 31.3,
     "market_id": "0xcafdf03ed1f5eeb2cce2107dd0ba55faa56b86757b8b4737dccc3b0734acf7ec",
     "native_rate": 3.83,
     "instant_rate": 3.84,
@@ -184,23 +184,23 @@
    "key": "pos:morpho-ethereum-reusde-usdc",
    "label": "Morpho Ethereum reUSDe",
    "url": "https://app.morpho.org/ethereum/variable/0x904142eba80012455c361f3c442b9c89c0dd0fb86c7d8f062c4425bfa2314eb9/usdc-reusde",
-   "ts": "2026-12-24T09:30:58Z",
+   "ts": "2026-12-24T10:05:50Z",
    "source": "cloud browser (watch-only)",
    "values": {
     "borrow_apy": 12.39,
     "health": 1.052,
     "utilization": 83.01,
     "debt_usd": 18080.0,
-    "collateral_usd": 23870.0,
-    "net_value_usd": 5790.0,
-    "accrued_interest_usd": 144.8,
+    "collateral_usd": 23880.0,
+    "net_value_usd": 5800.0,
+    "accrued_interest_usd": 144.93,
     "market_id": "0x904142eba80012455c361f3c442b9c89c0dd0fb86c7d8f062c4425bfa2314eb9",
     "native_rate": 12.39,
     "instant_rate": 12.33,
-    "avg_24h": 12.95,
+    "avg_24h": 12.91,
     "avg_7d": 12.89
    },
-   "note": "Morpho market page: Borrow Rate (6h) 12.39%; instant 12.33%, 24h average 12.95%, 7D average 12.89% (market rates before any reward)."
+   "note": "Morpho market page: Borrow Rate (6h) 12.39%; instant 12.33%, 24h average 12.91%, 7D average 12.89% (market rates before any reward)."
   }
  ]
 }
