@@ -282,7 +282,7 @@ def fetch_fluid(holds):
 def _morpho_wallet_markets():
     """The markets our wallet is actually in (collateral or debt > 0), straight from Morpho."""
     q = ('{marketPositions(first:100,where:{userAddress_in:["%s"]}){items{market{marketId lltv collateralAsset{symbol chain{network}} loanAsset{symbol} '
-         'state{borrowApy supplyApy utilization liquidityAssetsUsd supplyAssetsUsd borrowAssetsUsd}} state{borrowAssets collateral}}}}' % "0xe16be042f9433779909a972669be3a2003956348")
+         'state{borrowApy netBorrowApy supplyApy utilization liquidityAssetsUsd supplyAssetsUsd borrowAssetsUsd rewards{asset{symbol} borrowApr}}} state{borrowAssets collateral}}}}' % "0xe16be042f9433779909a972669be3a2003956348")
     out = []
     try:
         for it in http("https://api.morpho.org/graphql", {"query": q})["data"]["marketPositions"]["items"]:
@@ -328,6 +328,11 @@ def fetch_morpho(holds):
             "market_supply_usd": f(s_["supplyAssetsUsd"]), "market_debt_usd": f(s_["borrowAssetsUsd"]),
             "liq_threshold": f(m["lltv"], 0) / 1e18,
         }
+        rw = sum(f(r_.get("borrowApr"), 0) or 0 for r_ in (s_.get("rewards") or []))
+        if rw > 0 and f(s_.get("netBorrowApy")) is not None:
+            obs[h["id"]]["borrow_reward_apr"] = rw
+            obs[h["id"]]["net_borrow_apy"] = f(s_["netBorrowApy"])
+            obs[h["id"]]["borrow_reward_token"] = ", ".join(sorted({(r_.get("asset") or {}).get("symbol") or "?" for r_ in s_["rewards"] if f(r_.get("borrowApr"), 0)}))
     return obs
 
 
@@ -2526,6 +2531,14 @@ def _loop_net(h, v, d, readings, Y):
     api = f(((CTX.get("obs") or {}).get(h["id"]) or {}).get("borrow_apy"))
     if api is not None and h["protocol"] in NO_INCENTIVE_PROTOCOLS:
         bor = api * 100   # the protocol's own data for OUR pool; a page reading may be of another pool
+    _o = (CTX.get("obs") or {}).get(h["id"]) or {}
+    if h["protocol"] == "Morpho" and fresh and f(v.get("instant_rate")) is not None and f(v.get("borrow_apy")) is not None:
+        bor = f(v["borrow_apy"])      # Morpho's own page: its headline "Borrow Rate (6h)", already less any reward paid to borrowers
+        src = (src + " | " if src else "") + "borrow: Morpho page 6h rate" + (
+            " (market %.2f%% less %.2f%% %s reward)" % (f(v.get("native_rate")) or 0, f(v["reward_apr"]), v.get("reward_token") or "") if f(v.get("reward_apr")) else "")
+    elif f(_o.get("net_borrow_apy")) is not None and f(_o.get("borrow_reward_apr")):
+        bor = f(_o["net_borrow_apy"]) * 100     # the market pays borrowers a reward: the cost is the rate less the reward
+        src = (src + " | " if src else "") + "borrow %.2f%% less %.2f%% %s reward" % (api * 100 if api is not None else bor, _o["borrow_reward_apr"] * 100, _o.get("borrow_reward_token") or "")
     if api is not None and ((CTX.get("obs") or {}).get(h["id"]) or {}).get("borrow_mix"):
         bor = api * 100   # several debt tokens: the page row is one token's rate; use the rate blended over what we owe
     if bor is None and d.get("yz_bor") is not None:
@@ -2618,11 +2631,13 @@ def measured_borrow(pid, hours):
         if prev:
             dt = (t - prev[0]).total_seconds()
             r = x["da"] / prev[1] - 1
-            if 0 < dt <= 12 * 3600 and -5e-5 <= r <= 0.6 * dt / 31557600.0 + 3e-5:
+            # the wallet data refreshes a debt figure in jumps (flat for hours, then a catch-up), so judge a step only by its size:
+            # interest is at most a few hundredths of a percent per day, a borrow or a repay is far larger
+            if 0 < dt <= 48 * 3600 and abs(r) <= 0.0015 + 0.6 * dt / 31557600.0:
                 lg += math.log(1 + r)
                 secs += dt
         prev = (t, x["da"])
-    if secs < 0.5 * hours * 3600:
+    if secs < 0.7 * hours * 3600:
         return None
     return (math.exp(lg * 31557600.0 / secs) - 1) * 100
 
@@ -2728,12 +2743,14 @@ def data_checks(holds, coins):
             out.append("%s: borrow rate used %.2f%% but the protocol's own data for our pool says %.2f%% (wrong pool?)" % (name, ours, api * 100))
         pg = f((((CTX.get("readings") or {}).get("pos:" + slug(h["id"]))) or {}).get("values", {}).get("borrow_apy"))
         m3 = measured_borrow(pid, 72)
-        if ours is not None and m3 is not None and abs(ours - m3) > max(1.0, 0.25 * m3):
-            out.append("%s: borrow rate shown is %.2f%% but the debt actually grew at %.2f%%/yr over the last 3 days (measured from our own snapshots)" % (name, ours, m3))
+        gross = None if ours is None else ours + (f((obs.get(pid) or {}).get("borrow_reward_apr")) or 0.0) * 100
+        if gross is not None and m3 is not None and abs(gross - m3) > max(1.0, 0.25 * m3):
+            out.append("%s: borrow rate now is %.2f%% (before rewards) but over the last 3 days the debt actually grew at %.2f%%/yr (measured from our own snapshots)" % (name, gross, m3))
         g14 = measured_price_growth(pid, 14)
         if st and st[1] is not None and g14 is not None and st[1] - g14 > 2.5:
             out.append("%s: yield used is %.2f%% but the price of %s grew at only %.2f%%/yr over the last 14 days (wallet data's price)" % (name, st[1], h["sup"], g14))
-        if h["protocol"] in NO_INCENTIVE_PROTOCOLS and api is not None and pg is not None and abs(pg - api * 100) > 0.5 and _reading_fresh("pos:" + slug(h["id"])):
+        if h["protocol"] in NO_INCENTIVE_PROTOCOLS and api is not None and pg is not None and abs(pg - api * 100) > 0.5 and _reading_fresh("pos:" + slug(h["id"])) \
+                and "instant_rate" not in ((((CTX.get("readings") or {}).get("pos:" + slug(h["id"]))) or {}).get("values") or {}):
             out.append("%s: Grokbot's page shows borrow %.2f%% but our pool is at %.2f%%: Grokbot is probably on the old pool's page" % (name, pg, api * 100))
         if ours is None:
             out.append("%s: no borrow rate found for this pool" % name)
@@ -2830,10 +2847,19 @@ def dashboard_page(holds, hist, readings, coins, tiles, snap_ts, age_h):
         cls = {"Losing": "dn", "Below expected": "warn", "On track": "up", "Known": "up"}.get(verdict, "mut")
         label = {"Known": "Positive (from the token's own return)", "No price": "Collecting Euler prices (%.1f of 3 days)" % (euler_note or 0.0), "Too new": "Too new to judge"}.get(verdict, verdict)
         bnow = st[2] if st and st[2] is not None else None
-        b24, b7 = measured_borrow(pid, 24), measured_borrow(pid, 168)
+        b24, b7 = measured_borrow(pid, 72), measured_borrow(pid, 168)
         jump = ""
-        if bnow is not None and b24 is not None and abs(bnow - b24) > max(1.0, 0.25 * b24):
-            jump = '<span class="dn"> rate shown differs from what was actually charged</span>'
+        _ob = (CTX.get("obs") or {}).get(pid) or {}
+        _rw = (f(_ob.get("borrow_reward_apr")) or 0.0) * 100
+        if bnow is not None and b24 is not None and abs(bnow + _rw - b24) > max(1.0, 0.25 * b24):
+            jump = '<span class="dn"> rate now differs from what was charged over 3 days</span>'
+        _pv = (((CTX.get("readings") or {}).get("pos:" + slug(pid))) or {}).get("values") or {}
+        if f(_pv.get("instant_rate")) is not None and _reading_fresh("pos:" + slug(pid)):
+            _rw = f(_pv.get("reward_apr")) or 0.0
+            jump += '<div class="mut s">Morpho page, market rate before reward: now %s%% &middot; 24h avg %s%% &middot; 7d avg %s%%%s</div>' % (
+                _pv.get("instant_rate"), _pv.get("avg_24h"), _pv.get("avg_7d"), (" &middot; reward to borrowers %.2f%%" % _rw) if _rw else "")
+        elif _rw and bnow is not None:
+            jump += '<div class="mut s">market rate %.2f%% less %.2f%% reward paid to borrowers</div>' % (bnow + _rw, _rw)
         spread = (st[1] - bnow) if st and st[1] is not None and bnow is not None else None
         hf = h.get("health")
         hc = "dn" if hf and hf < HF_CRIT else "warn" if hf and hf < HF_WARN else ""
@@ -2843,7 +2869,7 @@ def dashboard_page(holds, hist, readings, coins, tiles, snap_ts, age_h):
             hf = "%.2f%% <div class=\"mut s\">Curve; %s to band</div>" % (cp["health_pct"], "-" if cp["dist_pct"] is None else "%.2f%%" % cp["dist_pct"])
         fp1 = lambda x: "-" if x is None else "%.1f%%" % x
         rows.append((order[verdict], -(h["net"] or 0), "<tr><td>%s %s<div class=\"mut s\">%s / %s</div></td><td>%s</td><td><b>%s</b>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td>"
-                     "<td class=\"%s\"><b>%s</b></td><td>%s<div class=\"mut s\">%s</div></td><td>%s<div class=\"mut s\">actually charged (debt growth): 24h %s &middot; 7d %s</div>%s</td><td class=\"%s\"><b>%s</b></td><td class=\"%s\">%s</td></tr>" % (
+                     "<td class=\"%s\"><b>%s</b></td><td>%s<div class=\"mut s\">%s</div></td><td>%s<div class=\"mut s\">actually charged (debt growth): 3d %s &middot; 7d %s</div>%s</td><td class=\"%s\"><b>%s</b></td><td class=\"%s\">%s</td></tr>" % (
             e(h["protocol"]), e(h["chain"]), e(str(h["sup"])), e(str(h["bor"] or "-")), _usd(h["net"]),
             "-" if carry is None else "{:+,.0f}".format(carry), "" if r is None else '<div class="mut s">%.0f days</div>' % r["span"],
             ledger_cell(pid, 7), ledger_cell(pid, 30), fp1(ln), fp1(roe) + ('<div class="mut s">%d samples &middot; avg yield %.1f%% &middot; avg borrow %.1f%% &middot; avg L %.1fx%s</div>' % (sr["n"], sr["y"], sr["b"], sr["L"], (" &middot; yield includes %.2f%% Aave bonus" % sr["bonus"]) if sr.get("bonus") else "") if sr else ""), cls, label, fp1(st[1] if st else None), e(_short_src(st[4] if st else "")),
@@ -3103,6 +3129,12 @@ def _ledger_state(d, t, vn):
     out = {}
     for x in _with_wallet(d):
         if x.get("protocol") == "Merkl":
+            # claimable rewards: income as they build up; a claim moves them to the wallet (a move, not a loss)
+            for q in x.get("supplied") or []:
+                e_ = out.setdefault("Rewards|%s|%s|-" % (x.get("chain"), q["token"]), {"sup": {}, "bor": {}, "net": 0.0})
+                a0, u0 = e_["sup"].get(q["token"], (0.0, 0.0))
+                e_["sup"][q["token"]] = (a0 + q["amount"], u0 + q["usd"])
+                e_["net"] += q["usd"]
             continue
         sup = sorted(x.get("supplied") or [], key=lambda q: -q["usd"])
         bor = sorted(x.get("borrowed") or [], key=lambda q: -q["usd"])
@@ -3166,15 +3198,26 @@ def build_ledger(days=35):
     for (t0, a, tot0, _r0), (t1, b, tot1, _r1) in zip(snaps, snaps[1:]):
         gap_h = (t1 - t0).total_seconds() / 3600.0
         earned, moved, det = {}, {}, []
-        for pid in set(a) | set(b):
+        for pid in sorted(set(a) | set(b)):
             x, y = a.get(pid), b.get(pid)
             n0, n1 = (x["net"] if x else 0.0), (y["net"] if y else 0.0)
+            if pid.startswith("Rewards|"):
+                continue      # second pass below
             if x and y and gap_h <= 30 and not _ledger_resized(x, y) and not pid.startswith("Wallet"):
                 earned[pid] = n1 - n0
             else:
                 moved[pid] = n1 - n0
                 if abs(n1 - n0) >= 150:
                     det.append((pid, n1 - n0))
+        for pid in sorted(k for k in set(a) | set(b) if k.startswith("Rewards|")):
+            d_ = (b[pid]["net"] if pid in b else 0.0) - (a[pid]["net"] if pid in a else 0.0)
+            if d_ >= 0 and gap_h <= 30:
+                # rewards that built up: income of the position on that chain when there is exactly one
+                own = [k for k in b if k.split("|")[1] == pid.split("|")[1] and not k.startswith(("Wallet", "Rewards|"))]
+                tgt = own[0] if len(own) == 1 else pid
+                earned[tgt] = earned.get(tgt, 0.0) + d_
+            else:
+                moved[pid] = d_       # claimed (the wallet goes up by the same amount, also a move)
         r0_, r1_ = _r0, _r1
         gd = ((tot1 - r1_) - (tot0 - r0_)) if (r0_ and r1_) else 0.0     # change in what our snapshot saw vs what Rabby's total says
         ivs.append({"t0": t0, "t1": t1, "gap_h": gap_h, "earned": earned, "moved": moved, "det": det,

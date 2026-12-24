@@ -33,7 +33,7 @@ NOT_A_TOKEN = {"ASSET", "ASSETS", "BALANCE", "APY", "COLLATERAL", "DEBT", "AVAIL
 
 def num(t):
     """'40.18K' -> 40180.0, '53,236.20' -> 53236.2, '-39.40' -> -39.4; None if not a number."""
-    m = re.fullmatch(r"(-?[\d,]*\.?\d+)([KMB]?)", str(t).strip().replace("$", ""))
+    m = re.fullmatch(r"(-?[\d,]*\.?\d+)([KMB]?)", str(t).strip().replace("$", "").upper())
     if not m:
         return None
     try:
@@ -117,6 +117,74 @@ def parse_aave(text, collateral):
     return v, note
 
 
+def read_morpho(ctx, jobs, stamp):
+    """Morpho's own pages, no login: the portfolio page of the wallet (every borrow position: rate, health, utilization,
+    interest accrued) and each market's page (rate now, 6h / 24h / 7d averages, and the reward paid to borrowers)."""
+    out = {}
+    mj = [j for j in jobs if j.get("protocol") == "Morpho"]
+    if not mj:
+        return out
+    page = ctx.new_page()
+    try:
+        page.goto("https://app.morpho.org/portfolio/" + WALLET, wait_until="domcontentloaded", timeout=60000)
+        page.wait_for_selector("text=Borrow positions", timeout=45000)
+        page.wait_for_timeout(9000)
+        cells = page.eval_on_selector_all("a[href]", "els => els.map(e => [e.getAttribute('href'), (e.innerText||'').replace(/\\s+/g,' ').trim()])")
+    except Exception as e:  # noqa: BLE001
+        print("[pages] Morpho portfolio FAILED:", str(e)[:120])
+        page.close()
+        return out
+    page.close()
+    rows = {}
+    for href, txt in cells:
+        if href and re.search(r"/0x[0-9a-fA-F]{64}/", href) and txt:
+            rows.setdefault(href, []).append(txt)
+    for href, c in rows.items():
+        m = re.match(r"/([a-z0-9\-]+)/[a-z]+/(0x[0-9a-fA-F]{64})/([a-z0-9]+)-(.+)$", href)
+        if not m or len(c) < 5:
+            continue
+        net, mid, loan, col = m.group(1), m.group(2), m.group(3), m.group(4)
+        j = next((x for x in mj if str(x.get("chain", "")).lower().split()[0] == net.split("-")[0] and str(x.get("collateral", "")).lower() == col
+                  and loan in [str(d).lower() for d in (x.get("debts") or [])]), None)
+        if not j:
+            continue
+        usd = [num(t.split("$")[-1]) for t in c if "$" in t]
+        pct = [num(t.rstrip("%")) for t in c if t.endswith("%")]
+        hf = next((num(t) for t in c if re.fullmatch(r"\d+\.\d+", t)), None)
+        if len(usd) < 2 or not pct:
+            continue
+        v = {"borrow_apy": pct[0], "health": hf, "utilization": pct[1] if len(pct) > 1 else None, "debt_usd": usd[0], "collateral_usd": usd[1],
+             "net_value_usd": round(usd[1] - usd[0], 2), "accrued_interest_usd": usd[2] if len(usd) > 2 else None, "market_id": mid}
+        note = "Morpho portfolio page: rate %.2f%%" % pct[0]
+        mp = ctx.new_page()
+        try:        # the market's page: what that rate is made of
+            mp.goto("https://app.morpho.org" + href, wait_until="domcontentloaded", timeout=60000)
+            mp.wait_for_selector("text=Instantaneous Rate", timeout=45000)
+            mp.wait_for_timeout(5000)
+            t = re.sub(r"\n+", " | ", mp.inner_text("body"))
+
+            def g(rx):
+                x = re.search(rx, t)
+                return float(x.group(1)) if x else None
+            v["borrow_apy"] = g(r"Borrow Rate \(6h\) \| ([\d.]+) \| %") or v["borrow_apy"]
+            v["native_rate"] = g(r"Native Rate \| ([\d.]+)%")
+            rw = re.search(r"Native Rate \| [\d.]+% \| ([A-Za-z0-9.]+) \| -([\d.]+)%", t)
+            if rw:
+                v["reward_token"], v["reward_apr"] = rw.group(1), float(rw.group(2))
+            v["instant_rate"], v["avg_24h"], v["avg_7d"] = g(r"Instant \| ([\d.]+)%"), g(r"24h average \| ([\d.]+)%"), g(r"7D average \| ([\d.]+)%")
+            note = "Morpho market page: Borrow Rate (6h) %.2f%%%s; instant %s%%, 24h average %s%%, 7D average %s%% (market rates before any reward)." % (
+                v["borrow_apy"], (" = market rate %s%% less %.2f%% %s reward" % (v.get("native_rate"), v["reward_apr"], v["reward_token"])) if rw else "",
+                v["instant_rate"], v["avg_24h"], v["avg_7d"])
+        except Exception as e:  # noqa: BLE001
+            note += " (market page not read: %s)" % str(e)[:60]
+        mp.close()
+        out[j["key"]] = {"key": j["key"], "label": "Morpho %s %s" % (j.get("chain"), j.get("collateral")), "url": "https://app.morpho.org" + href,
+                         "ts": stamp(), "source": "cloud browser (watch-only)", "values": v, "note": note}
+        print("[pages] %s: rate %.2f%% (market %s%%, reward %s%%, instant %s%%, 24h %s%%, 7d %s%%), health %s" % (
+            j["key"], v["borrow_apy"], v.get("native_rate"), v.get("reward_apr"), v.get("instant_rate"), v.get("avg_24h"), v.get("avg_7d"), hf))
+    return out
+
+
 def main():
     try:
         jobs = json.load(open(ROOT / "grokbot_jobs.json")).get("positions", [])
@@ -124,9 +192,6 @@ def main():
         print("[pages] no grokbot_jobs.json:", e)
         return 0
     todo = [j for j in jobs if j.get("key", "").startswith("pos:aavev3-") and "marketName=" in (j.get("url") or "")]
-    if not todo:
-        print("[pages] no Aave V3 pages to read")
-        return 0
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
@@ -166,10 +231,16 @@ def main():
             done += 1
             print("[pages] %s: net $%.0f, health %s, bonus %.2f%%, borrow %s%% (%d debt rows)" % (
                 j["key"], v["net_value_usd"], v["health"], v["supply_apy"], v.get("borrow_apy", "-"), len(v.get("debts", {}))))
+        try:
+            mo = read_morpho(ctx, jobs, lambda: datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+            old.update(mo)
+            done += len(mo)
+        except Exception as e:  # noqa: BLE001
+            print("[pages] Morpho FAILED:", str(e)[:150])
         browser.close()
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps({"readings": list(old.values())}, indent=1))
-    print("[pages] read %d of %d Aave pages" % (done, len(todo)))
+    print("[pages] read %d pages (Aave V3: %d wanted, Morpho: %d wanted)" % (done, len(todo), len([j for j in jobs if j.get("protocol") == "Morpho"])))
     return 0
 
 
