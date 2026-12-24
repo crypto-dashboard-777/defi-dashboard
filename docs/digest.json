@@ -17,6 +17,12 @@
    "new": false
   },
   {
+   "key": "nav:reUSDe",
+   "msg": "reUSDe: market price $1.4000 is -4.39% vs NAV 1.4642 (more than 2% away) for 25h",
+   "since": "2026-12-23T16:15:46+00:00",
+   "new": false
+  },
+  {
    "key": "size:reUSD:on-chain sup",
    "msg": "reUSD: on-chain supply x price -52% in 30d ($318M -> $154M) - money leaving",
    "since": "2026-12-21T19:43:45+00:00",
@@ -147,7 +153,16 @@
     "net_now": 73398,
     "change": -8020,
     "why": "you moved tokens",
-    "price_effect": -4
+    "price_effect": 7
+   },
+   {
+    "id": "CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
+    "name": "CurveLlamaLend Ethereum sfrxUSD/crvUSD",
+    "net_then": 26868,
+    "net_now": 27041,
+    "change": 173,
+    "why": "price and interest",
+    "price_effect": 183
    },
    {
     "id": "CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
@@ -237,7 +252,7 @@
     "net_now": 11183,
     "change": -6,
     "why": "price and interest",
-    "price_effect": -2
+    "price_effect": 20
    },
    {
     "id": "Fluid|Plasma|sUSDai|USDT0",
@@ -260,11 +275,29 @@
    {
     "id": "MIDAS|Ethereum|USDC|-",
     "name": "MIDAS Ethereum USDC/-",
-    "net_then": 44499,
+    "net_then": 44504,
     "net_now": 44495,
-    "change": -4,
+    "change": -9,
     "why": "price and interest",
-    "price_effect": -4
+    "price_effect": -9
+   },
+   {
+    "id": "AaveV4|Ethereum|syrupUSDG|USDG",
+    "name": "AaveV4 Ethereum syrupUSDG/USDG",
+    "net_then": 11176,
+    "net_now": 11183,
+    "change": 7,
+    "why": "price and interest",
+    "price_effect": 5
+   },
+   {
+    "id": "Kamino|Solana|PST|PYUSD",
+    "name": "Kamino Solana PST/PYUSD",
+    "net_then": 28330,
+    "net_now": 28323,
+    "change": -7,
+    "why": "price and interest",
+    "price_effect": 17
    },
    {
     "id": "Morpho|Ethereum|reUSDe|USDC",
@@ -392,8 +425,29 @@
     "token": "USDC",
     "price_then": 1.0011,
     "price_now": 1.001,
-    "usd_effect": -6,
+    "usd_effect": -10,
     "change_pct": -0.01
+   },
+   {
+    "token": "sUSDai",
+    "price_then": 1.13356,
+    "price_now": 1.1336,
+    "usd_effect": 8,
+    "change_pct": 0.003
+   },
+   {
+    "token": "mF-ONE",
+    "price_then": 1.14679,
+    "price_now": 1.14689,
+    "usd_effect": 7,
+    "change_pct": 0.009
+   },
+   {
+    "token": "syrupUSDG",
+    "price_then": 1.02552,
+    "price_now": 1.02547,
+    "usd_effect": -6,
+    "change_pct": -0.004
    },
    {
     "token": "reUSDe",
