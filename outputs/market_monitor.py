@@ -3173,6 +3173,34 @@ def _ledger_resized(a, b):
     return False
 
 
+def aave_rewards(end):
+    """Aave bonuses build up as 'Available rewards' on Aave's page and are not in the wallet data until claimed. From the
+    page reader's log: the unclaimed balance now, and per window how much built up (income) and how much was claimed."""
+    out = {"now": {}, "win": {w: {"accr": {}, "claims": {}} for w in (1, 7, 30)}, "since": None}
+    ser = {}
+    try:
+        for ln in open(MON / "log" / "aave_rewards.jsonl"):
+            try:
+                r = json.loads(ln)
+                ser.setdefault(r["key"], set()).add((datetime.fromisoformat(r["ts"].replace("Z", "+00:00")), float(r["usd"])))
+            except Exception:  # noqa: BLE001
+                continue
+    except OSError:
+        return out
+    for k, pts in ser.items():
+        pts = sorted(pts)
+        out["now"][k] = pts[-1][1]
+        out["since"] = min(out["since"], pts[0][0]) if out["since"] else pts[0][0]
+        for (t0, a), (t1, b) in zip(pts, pts[1:]):
+            d_ = b - a
+            claim = d_ < 0 and abs(d_) > max(1.0, 0.05 * a)
+            for w in (1, 7, 30):
+                if t1 > end - timedelta(days=w):
+                    tgt = out["win"][w]["claims" if claim else "accr"]
+                    tgt[k] = tgt.get(k, 0.0) + (abs(d_) if claim else d_)
+    return out
+
+
 def build_ledger(days=35):
     """Chain-link every pair of consecutive snapshots. Per position the gain is its change in net value while its token counts did
     not change (so only price/NAV moves and interest, valued at NAV and the stablecoin rule); any change in token counts, a new or a closed
@@ -3258,6 +3286,17 @@ def build_ledger(days=35):
                 e_ = W_["per"].setdefault(pid, {"e": 0.0, "h": 0.0, "eq": 0.0})
                 e_["eq"] += max((a.get(pid) or {}).get("net", 0.0), 0.0) * i["gap_h"]
                 e_["hrs"] = e_.get("hrs", 0.0) + i["gap_h"]
+    ar = aave_rewards(end)
+    res["aave_rewards"] = ar
+    for w, W_ in res["windows"].items():
+        a_, c_ = sum(ar["win"][w]["accr"].values()), sum(ar["win"][w]["claims"].values())
+        W_["earned"] += a_            # built up on Aave's page: income, although the wallet data only shows it once claimed
+        W_["moved"] -= c_             # a claim lands in the wallet: that is not money added
+        W_["aave_accr"], W_["aave_claims"] = a_, c_
+        for k, x in ar["win"][w]["accr"].items():
+            pid = next((p_ for p_ in W_.get("per") or {} if "pos:" + slug(p_) == k), None)
+            if pid:
+                W_["per"][pid]["e"] += x
     for i in ivs:
         if abs(i["m"]) >= 400 and i["gap_h"] <= 30 and abs(i["gd"]) < 0.8 * abs(i["m"] + i["gd"]) + 1:
             res["moves"].append({"t0": i["t0"], "t1": i["t1"], "moved": i["m"], "det": sorted(i["det"], key=lambda x: -abs(x[1]))[:4]})
@@ -3279,7 +3318,11 @@ def _ledger_tiles():
     W_ = LEDGER.get("windows") or {}
     sg = lambda x: "-" if x is None else ("+" if x >= 0 else "-") + "${:,.0f}".format(abs(x))
     e7, e30, m7 = (W_.get(7) or {}).get("earned"), (W_.get(30) or {}).get("earned"), (W_.get(7) or {}).get("moved")
-    return ("up" if (e7 or 0) >= 0 else "dn", sg(e7), "up" if (e30 or 0) >= 0 else "dn", sg(e30), sg(m7))
+    un = sum(((LEDGER.get("aave_rewards") or {}).get("now") or {}).values())
+    m7s = sg(m7)
+    if un:
+        m7s += '<div class="mut s" style="font-weight:400">Aave bonus waiting to be claimed: $%s</div>' % "{:,.0f}".format(un)
+    return ("up" if (e7 or 0) >= 0 else "dn", sg(e7), "up" if (e30 or 0) >= 0 else "dn", sg(e30), m7s)
 
 
 def ledger_cell(pid, w):
@@ -3301,7 +3344,8 @@ def ledger_page(snap_ts, age_h):
         if not x:
             continue
         rd = x.get("reported_delta")
-        resid = (rd - x["earned"] - x["moved"]) if rd is not None else None
+        # unclaimed Aave rewards are in "earned" but not in Rabby's total, so they are taken out of the check
+        resid = (rd - x["earned"] - x["moved"] + x.get("aave_accr", 0.0) - x.get("aave_claims", 0.0)) if rd is not None else None
         rows += ("<tr><td><b>%s</b><div class=\"mut s\">from %s UTC</div></td><td>%s</td><td class=\"%s\"><b>%s</b></td><td>%s</td><td class=\"mut\">%s</td><td class=\"mut\">%s</td></tr>" % (
             lab, x["from"].strftime("%d %b %H:%M"), sg(rd), "up" if x["earned"] >= 0 else "dn", sg(x["earned"]), sg(x["moved"]), sg(x.get("gapchg")),
             ("%s unexplained (price marks)" % sg(resid)) if resid is not None else ""))

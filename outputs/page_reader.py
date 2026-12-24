@@ -23,6 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "outputs" / "monitor" / "readings" / "cloud_pages.json"
+REWARDS_LOG = ROOT / "outputs" / "monitor" / "log" / "aave_rewards.jsonl"
 WALLET = os.environ.get("DEBANK_WALLET", "0xe16be042f9433779909a972669be3a2003956348")
 UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
       "Chrome/124.0.0.0 Safari/537.36")
@@ -102,7 +103,7 @@ def parse_aave(text, collateral):
     col = col[0] if col else max(sup, key=lambda r: r["usd"] or 0)
     debts = {r["sym"]: {"amount": r["amount"], "usd": r["usd"], "apy": r["apy"]} for r in bor if (r["usd"] or 0) >= 1}
     debt_usd = sum(d["usd"] for d in debts.values())
-    v = {"net_apy": after(tok, "Net APY"), "health": hf, "net_value_usd": net,
+    v = {"net_apy": after(tok, "Net APY"), "health": hf, "net_value_usd": net, "available_rewards_usd": after(tok, "Available rewards"),
          "supply_apy": col["apy"], "collateral_usd": col["usd"], "collateral_tokens": col["amount"],
          "supplies": {r["sym"]: {"amount": r["amount"], "usd": r["usd"], "apy": r["apy"]} for r in sup if (r["usd"] or 0) >= 1}}
     if debts:
@@ -229,6 +230,13 @@ def main():
                              "url": j["url"], "ts": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                              "source": "cloud browser (watch-only)", "values": v, "note": note}
             done += 1
+            if v.get("available_rewards_usd") is not None:      # unclaimed bonus: its build-up is income the wallet data does not show
+                try:
+                    REWARDS_LOG.parent.mkdir(parents=True, exist_ok=True)
+                    with open(REWARDS_LOG, "a") as fh:
+                        fh.write(json.dumps({"ts": old[j["key"]]["ts"], "key": j["key"], "usd": v["available_rewards_usd"]}) + "\n")
+                except Exception as e:  # noqa: BLE001
+                    print("[pages] rewards log failed:", e)
             print("[pages] %s: net $%.0f, health %s, bonus %.2f%%, borrow %s%% (%d debt rows)" % (
                 j["key"], v["net_value_usd"], v["health"], v["supply_apy"], v.get("borrow_apy", "-"), len(v.get("debts", {}))))
         try:

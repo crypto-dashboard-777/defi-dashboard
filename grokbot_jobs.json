@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24T17:35:08+00:00",
+ "generated": "2026-12-24T17:57:50+00:00",
  "every_minutes": 10,
  "rules": [
   "read the page in the browser, never an API",
@@ -15,7 +15,8 @@
    "chain": "Ethereum",
    "collateral": "mGLOBAL",
    "debts": [
-    "RLUSD"
+    "RLUSD",
+    "USDC"
    ],
    "url": "https://app.aave.com/dashboard/?marketName=proto_horizon_v3",
    "how": "",
@@ -27,8 +28,8 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 36192,
-   "per_debt": false
+   "expect_net_usd": 15170,
+   "per_debt": true
   },
   {
    "key": "pos:aavev4-ethereum-syrupusdg-usdg",
@@ -49,7 +50,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 11187,
+   "expect_net_usd": 11174,
    "per_debt": true
   },
   {
@@ -71,7 +72,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 12313,
+   "expect_net_usd": 12306,
    "per_debt": true
   },
   {
@@ -92,7 +93,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 7634,
+   "expect_net_usd": 7628,
    "per_debt": false
   },
   {
@@ -113,7 +114,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 24595,
+   "expect_net_usd": 24592,
    "per_debt": false
   },
   {
@@ -134,7 +135,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 26869,
+   "expect_net_usd": 26865,
    "per_debt": false
   },
   {
@@ -171,7 +172,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 17499,
+   "expect_net_usd": 17486,
    "per_debt": false
   },
   {
@@ -192,7 +193,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 26904,
+   "expect_net_usd": 26919,
    "per_debt": false
   },
   {
@@ -245,7 +246,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 40322,
+   "expect_net_usd": 40318,
    "per_debt": false
   },
   {
@@ -266,7 +267,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 6507,
+   "expect_net_usd": 6503,
    "per_debt": false
   },
   {
@@ -287,28 +288,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 16053,
-   "per_debt": false
-  },
-  {
-   "key": "pos:morpho-ethereum-reusde-usdc",
-   "protocol": "Morpho",
-   "chain": "Ethereum",
-   "collateral": "reUSDe",
-   "debts": [
-    "USDC"
-   ],
-   "url": "https://app.morpho.org/portfolio/0xe16be042f9433779909a972669be3a2003956348",
-   "how": "",
-   "fields": [
-    "net_value_usd",
-    "collateral_usd",
-    "debt_usd",
-    "health",
-    "supply_apy",
-    "borrow_apy"
-   ],
-   "expect_net_usd": 6267,
+   "expect_net_usd": 16044,
    "per_debt": false
   },
   {
@@ -329,7 +309,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 28674,
+   "expect_net_usd": 28682,
    "per_debt": false
   },
   {
@@ -350,7 +330,28 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 3059,
+   "expect_net_usd": 3060,
+   "per_debt": false
+  },
+  {
+   "key": "pos:loopscale-solana-prime-usdc",
+   "protocol": "Loopscale",
+   "chain": "Solana",
+   "collateral": "PRIME",
+   "debts": [
+    "USDC"
+   ],
+   "url": "https://app.loopscale.com/",
+   "how": "portfolio / loans for the Solana wallet",
+   "fields": [
+    "net_value_usd",
+    "collateral_usd",
+    "debt_usd",
+    "health",
+    "supply_apy",
+    "borrow_apy"
+   ],
+   "expect_net_usd": 37636,
    "per_debt": false
   },
   {
@@ -375,27 +376,6 @@
    "per_debt": false
   },
   {
-   "key": "pos:loopscale-solana-prime-usdc",
-   "protocol": "Loopscale",
-   "chain": "Solana",
-   "collateral": "PRIME",
-   "debts": [
-    "USDC"
-   ],
-   "url": "https://app.loopscale.com/",
-   "how": "portfolio / loans for the Solana wallet",
-   "fields": [
-    "net_value_usd",
-    "collateral_usd",
-    "debt_usd",
-    "health",
-    "supply_apy",
-    "borrow_apy"
-   ],
-   "expect_net_usd": 37676,
-   "per_debt": false
-  },
-  {
    "key": "pos:kamino-solana-pst-pyusd",
    "protocol": "Kamino",
    "chain": "Solana",
@@ -413,7 +393,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 28312,
+   "expect_net_usd": 28299,
    "per_debt": false
   }
  ],
@@ -424,7 +404,6 @@
   "mF-ONE",
   "mGLOBAL",
   "reUSD",
-  "reUSDe",
   "sUSDai",
   "sUSDe",
   "sfrxUSD",
