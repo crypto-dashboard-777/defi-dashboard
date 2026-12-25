@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-25T17:52:09+00:00",
+ "ts": "2026-12-25T18:02:09+00:00",
  "alerts": [
   {
    "sev": "critical",
@@ -33,11 +33,6 @@
   },
   {
    "sev": "warn",
-   "key": "AaveV3|Ethereum|mGLOBAL|RLUSD:bjump",
-   "msg": "Aave V3 Ethereum mGLOBAL/RLUSD: borrow APY 3.80% -> 5.00% in 24h"
-  },
-  {
-   "sev": "warn",
    "key": "Fluid|Arbitrum|sUSDai|USDT0:hf",
    "msg": "Fluid Arbitrum sUSDai/USDT0: health 1.032 (< 1.04)"
   },
@@ -59,7 +54,7 @@
   {
    "sev": "warn",
    "key": "Morpho|Ethereum|mF-ONE|USDC:bjump",
-   "msg": "Morpho Ethereum mF-ONE/USDC: borrow APY 6.36% -> 10.23% in 24h"
+   "msg": "Morpho Ethereum mF-ONE/USDC: borrow APY 6.35% -> 10.23% in 24h"
   },
   {
    "sev": "warn",
@@ -79,27 +74,32 @@
   {
    "sev": "warn",
    "key": "colmcup24:sfrxUSD",
-   "msg": "sfrxUSD: market cap +8.1% in 24h (big jump)"
+   "msg": "sfrxUSD: market cap +8.2% in 24h (big jump)"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:snapshot",
+   "msg": "no fresh snapshot for 1.7 hours (the Mac may be asleep): every number on the dashboard is that old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Arbitrum|sUSDai|GHO",
-   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 10294 min old"
+   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 10304 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Ethereum|reUSD|USDT",
-   "msg": "Fluid Ethereum reUSD/USDT: page reading is 10294 min old"
+   "msg": "Fluid Ethereum reUSD/USDT: page reading is 10304 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
-   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 10294 min old"
+   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 10304 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Plasma|sUSDai|USDT0",
-   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 10294 min old"
+   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 10304 min old"
   },
   {
    "sev": "warn",
