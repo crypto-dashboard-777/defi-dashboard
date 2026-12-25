@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-25T19:03:52+00:00",
+ "ts": "2026-12-25T19:14:12+00:00",
  "alerts": [
   {
    "sev": "critical",
@@ -14,7 +14,7 @@
   {
    "sev": "critical",
    "key": "Morpho|Arc|syrupUSDC|USDC:carry",
-   "msg": "Morpho Arc syrupUSDC/USDC: collateral yield 4.90% < borrow 7.95% - negative carry"
+   "msg": "Morpho Arc syrupUSDC/USDC: collateral yield 4.90% < borrow 7.94% - negative carry"
   },
   {
    "sev": "critical",
@@ -63,13 +63,13 @@
   },
   {
    "sev": "warn",
-   "key": "Kamino|Solana|PST|PYUSD:hf",
-   "msg": "Kamino Solana PST/PYUSD: health 1.027 (< 1.04)"
+   "key": "AaveV3|Plasma|sUSDe|USDT0:util",
+   "msg": "Aave V3 Plasma sUSDe/USDT0: utilization 92.8%, above 91.5% for 12h or more"
   },
   {
    "sev": "warn",
-   "key": "colmcup6:sfrxUSD",
-   "msg": "sfrxUSD: market cap +7.9% in 6h (big jump)"
+   "key": "Kamino|Solana|PST|PYUSD:hf",
+   "msg": "Kamino Solana PST/PYUSD: health 1.027 (< 1.04)"
   },
   {
    "sev": "warn",
@@ -78,28 +78,28 @@
   },
   {
    "sev": "warn",
-   "key": "stale:snapshot",
-   "msg": "no fresh snapshot for 2.7 hours (the Mac may be asleep): every number on the dashboard is that old"
-  },
-  {
-   "sev": "warn",
    "key": "pgstale:Fluid|Arbitrum|sUSDai|GHO",
-   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 10366 min old"
+   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 10377 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Ethereum|reUSD|USDT",
-   "msg": "Fluid Ethereum reUSD/USDT: page reading is 10366 min old"
+   "msg": "Fluid Ethereum reUSD/USDT: page reading is 10377 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
-   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 10366 min old"
+   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 10377 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Plasma|sUSDai|USDT0",
-   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 10366 min old"
+   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 10377 min old"
+  },
+  {
+   "sev": "warn",
+   "key": "debtpeg:crvUSD",
+   "msg": "crvUSD (debt) trades at $0.9973, below 0.9975: valued at market"
   }
  ]
 }
