@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24T23:54:46+00:00",
+ "generated": "2026-12-25T00:04:17+00:00",
  "every_minutes": 10,
  "rules": [
   "read the page in the browser, never an API",
@@ -376,15 +376,15 @@
    "per_debt": false
   },
   {
-   "key": "pos:loopscale-solana-prime-usdc",
-   "protocol": "Loopscale",
+   "key": "pos:kamino-solana-pst-pyusd",
+   "protocol": "Kamino",
    "chain": "Solana",
-   "collateral": "PRIME",
+   "collateral": "PST",
    "debts": [
-    "USDC"
+    "PYUSD"
    ],
-   "url": "https://app.loopscale.com/",
-   "how": "portfolio / loans for the Solana wallet",
+   "url": "https://kamino.com/home",
+   "how": "",
    "fields": [
     "net_value_usd",
     "collateral_usd",
@@ -400,6 +400,7 @@
  "yields": [
   "ONYC",
   "PRIME",
+  "PST",
   "mF-ONE",
   "mGLOBAL",
   "reUSD",
