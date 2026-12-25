@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-25T07:33:31+00:00",
+ "ts": "2026-12-25T07:43:30+00:00",
  "alerts": [
   {
    "sev": "critical",
@@ -14,17 +14,22 @@
   {
    "sev": "critical",
    "key": "Morpho|Arc|syrupUSDC|USDC:carry",
-   "msg": "Morpho Arc syrupUSDC/USDC: collateral yield 4.90% < borrow 8.09% - negative carry"
+   "msg": "Morpho Arc syrupUSDC/USDC: collateral yield 4.90% < borrow 8.10% - negative carry"
   },
   {
    "sev": "critical",
    "key": "Morpho|Ethereum|mF-ONE|USDC:carry",
-   "msg": "Morpho Ethereum mF-ONE/USDC: collateral yield 7.27% < borrow 9.09% - negative carry"
+   "msg": "Morpho Ethereum mF-ONE/USDC: collateral yield 7.27% < borrow 9.06% - negative carry"
   },
   {
    "sev": "critical",
    "key": "AaveV3|Plasma|sUSDe|USDT0:carry",
    "msg": "Aave V3 Plasma sUSDe/USDT0: collateral yield 4.70% < borrow 4.73% - negative carry"
+  },
+  {
+   "sev": "critical",
+   "key": "stale:snapshot",
+   "msg": "no fresh snapshot for 4.1 hours (the Mac may be asleep): every number on the dashboard is that old"
   },
   {
    "sev": "critical",
@@ -59,7 +64,7 @@
   {
    "sev": "warn",
    "key": "Morpho|Ethereum|mF-ONE|USDC:bjump",
-   "msg": "Morpho Ethereum mF-ONE/USDC: borrow APY 6.44% -> 9.09% in 24h"
+   "msg": "Morpho Ethereum mF-ONE/USDC: borrow APY 6.44% -> 9.06% in 24h"
   },
   {
    "sev": "warn",
@@ -74,137 +79,97 @@
   {
    "sev": "warn",
    "key": "stale:pos:fluid-arbitrum-susdai-gho",
-   "msg": "Grokbot reading 'pos:fluid-arbitrum-susdai-gho' is 161.3h old"
+   "msg": "Grokbot reading 'pos:fluid-arbitrum-susdai-gho' is 161.4h old"
   },
   {
    "sev": "warn",
    "key": "stale:pos:curvellamalend-ethereum-sfrxusd-crvusd",
-   "msg": "Grokbot reading 'pos:curvellamalend-ethereum-sfrxusd-crvusd' is 161.3h old"
+   "msg": "Grokbot reading 'pos:curvellamalend-ethereum-sfrxusd-crvusd' is 161.4h old"
   },
   {
    "sev": "warn",
    "key": "stale:yield:mF-ONE",
-   "msg": "Grokbot reading 'yield:mF-ONE' is 162.8h old"
+   "msg": "Grokbot reading 'yield:mF-ONE' is 163.0h old"
   },
   {
    "sev": "warn",
    "key": "stale:yield:mGLOBAL",
-   "msg": "Grokbot reading 'yield:mGLOBAL' is 162.8h old"
+   "msg": "Grokbot reading 'yield:mGLOBAL' is 163.0h old"
   },
   {
    "sev": "warn",
    "key": "stale:yield:yzPrime",
-   "msg": "Grokbot reading 'yield:yzPrime' is 162.8h old"
+   "msg": "Grokbot reading 'yield:yzPrime' is 163.0h old"
   },
   {
    "sev": "warn",
    "key": "stale:yield:ONyc",
-   "msg": "Grokbot reading 'yield:ONyc' is 162.8h old"
+   "msg": "Grokbot reading 'yield:ONyc' is 163.0h old"
   },
   {
    "sev": "warn",
    "key": "stale:yield:syrupUSDC",
-   "msg": "Grokbot reading 'yield:syrupUSDC' is 162.8h old"
+   "msg": "Grokbot reading 'yield:syrupUSDC' is 163.0h old"
   },
   {
    "sev": "warn",
    "key": "stale:yield:syrupUSDT",
-   "msg": "Grokbot reading 'yield:syrupUSDT' is 162.8h old"
+   "msg": "Grokbot reading 'yield:syrupUSDT' is 163.0h old"
   },
   {
    "sev": "warn",
    "key": "stale:yield:sUSDe",
-   "msg": "Grokbot reading 'yield:sUSDe' is 162.8h old"
+   "msg": "Grokbot reading 'yield:sUSDe' is 163.0h old"
   },
   {
    "sev": "warn",
    "key": "stale:yield:sUSDai",
-   "msg": "Grokbot reading 'yield:sUSDai' is 162.8h old"
+   "msg": "Grokbot reading 'yield:sUSDai' is 162.9h old"
   },
   {
    "sev": "warn",
    "key": "stale:yield:reUSD",
-   "msg": "Grokbot reading 'yield:reUSD' is 162.8h old"
+   "msg": "Grokbot reading 'yield:reUSD' is 162.9h old"
   },
   {
    "sev": "warn",
    "key": "stale:yield:PRIME",
-   "msg": "Grokbot reading 'yield:PRIME' is 162.8h old"
+   "msg": "Grokbot reading 'yield:PRIME' is 162.9h old"
   },
   {
    "sev": "warn",
    "key": "stale:yield:sfrxUSD",
-   "msg": "Grokbot reading 'yield:sfrxUSD' is 162.8h old"
-  },
-  {
-   "sev": "warn",
-   "key": "stale:quote:plasma-susdai-gho-250000",
-   "msg": "Grokbot reading 'quote:plasma-susdai-gho-250000' is 168.0h old"
-  },
-  {
-   "sev": "warn",
-   "key": "stale:quote:arbitrum-susdai-gho-250000",
-   "msg": "Grokbot reading 'quote:arbitrum-susdai-gho-250000' is 168.0h old"
-  },
-  {
-   "sev": "warn",
-   "key": "stale:quote:ethereum-susdai-gho-250000",
-   "msg": "Grokbot reading 'quote:ethereum-susdai-gho-250000' is 168.0h old"
-  },
-  {
-   "sev": "warn",
-   "key": "stale:quote:plasma-susdai-usdt0-250000",
-   "msg": "Grokbot reading 'quote:plasma-susdai-usdt0-250000' is 168.0h old"
-  },
-  {
-   "sev": "warn",
-   "key": "stale:quote:arbitrum-susdai-usdc-250000",
-   "msg": "Grokbot reading 'quote:arbitrum-susdai-usdc-250000' is 168.0h old"
-  },
-  {
-   "sev": "warn",
-   "key": "stale:quote:arbitrum-susdai-usdt-250000",
-   "msg": "Grokbot reading 'quote:arbitrum-susdai-usdt-250000' is 168.0h old"
-  },
-  {
-   "sev": "warn",
-   "key": "stale:scan:morpho-ethereum",
-   "msg": "Grokbot reading 'scan:morpho-ethereum' is 168.0h old"
+   "msg": "Grokbot reading 'yield:sfrxUSD' is 162.9h old"
   },
   {
    "sev": "warn",
    "key": "stale:pos:fluid-plasma-susdai-usdt0",
-   "msg": "Grokbot reading 'pos:fluid-plasma-susdai-usdt0' is 161.3h old"
+   "msg": "Grokbot reading 'pos:fluid-plasma-susdai-usdt0' is 161.4h old"
   },
   {
    "sev": "warn",
    "key": "stale:pos:fluid-ethereum-reusd-usdt",
-   "msg": "Grokbot reading 'pos:fluid-ethereum-reusd-usdt' is 161.3h old"
-  },
-  {
-   "sev": "warn",
-   "key": "stale:snapshot",
-   "msg": "no fresh snapshot for 3.9 hours (the Mac may be asleep): every number on the dashboard is that old"
+   "msg": "Grokbot reading 'pos:fluid-ethereum-reusd-usdt' is 161.4h old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Arbitrum|sUSDai|GHO",
-   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 9676 min old"
+   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 9686 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Ethereum|reUSD|USDT",
-   "msg": "Fluid Ethereum reUSD/USDT: page reading is 9676 min old"
+   "msg": "Fluid Ethereum reUSD/USDT: page reading is 9686 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
-   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 9676 min old"
+   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 9686 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Plasma|sUSDai|USDT0",
-   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 9676 min old"
+   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 9686 min old"
   }
  ]
 }
