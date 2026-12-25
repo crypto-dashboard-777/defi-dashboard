@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-25T09:53:23+00:00",
+ "ts": "2026-12-25T10:03:25+00:00",
  "alerts": [
   {
    "sev": "critical",
@@ -68,103 +68,108 @@
   },
   {
    "sev": "warn",
+   "key": "AaveV3|Plasma|sUSDe|USDT0:util",
+   "msg": "Aave V3 Plasma sUSDe/USDT0: utilization 92.3%, above 91.5% for 12h or more"
+  },
+  {
+   "sev": "warn",
    "key": "Kamino|Solana|PST|PYUSD:hf",
    "msg": "Kamino Solana PST/PYUSD: health 1.027 (< 1.04)"
   },
   {
    "sev": "warn",
    "key": "stale:pos:fluid-arbitrum-susdai-gho",
-   "msg": "Grokbot reading 'pos:fluid-arbitrum-susdai-gho' is 163.6h old"
+   "msg": "Grokbot reading 'pos:fluid-arbitrum-susdai-gho' is 163.8h old"
   },
   {
    "sev": "warn",
    "key": "stale:pos:curvellamalend-ethereum-sfrxusd-crvusd",
-   "msg": "Grokbot reading 'pos:curvellamalend-ethereum-sfrxusd-crvusd' is 163.6h old"
+   "msg": "Grokbot reading 'pos:curvellamalend-ethereum-sfrxusd-crvusd' is 163.8h old"
   },
   {
    "sev": "warn",
    "key": "stale:yield:mF-ONE",
-   "msg": "Grokbot reading 'yield:mF-ONE' is 165.1h old"
+   "msg": "Grokbot reading 'yield:mF-ONE' is 165.3h old"
   },
   {
    "sev": "warn",
    "key": "stale:yield:mGLOBAL",
-   "msg": "Grokbot reading 'yield:mGLOBAL' is 165.1h old"
+   "msg": "Grokbot reading 'yield:mGLOBAL' is 165.3h old"
   },
   {
    "sev": "warn",
    "key": "stale:yield:yzPrime",
-   "msg": "Grokbot reading 'yield:yzPrime' is 165.1h old"
+   "msg": "Grokbot reading 'yield:yzPrime' is 165.3h old"
   },
   {
    "sev": "warn",
    "key": "stale:yield:ONyc",
-   "msg": "Grokbot reading 'yield:ONyc' is 165.1h old"
+   "msg": "Grokbot reading 'yield:ONyc' is 165.3h old"
   },
   {
    "sev": "warn",
    "key": "stale:yield:syrupUSDC",
-   "msg": "Grokbot reading 'yield:syrupUSDC' is 165.1h old"
+   "msg": "Grokbot reading 'yield:syrupUSDC' is 165.3h old"
   },
   {
    "sev": "warn",
    "key": "stale:yield:syrupUSDT",
-   "msg": "Grokbot reading 'yield:syrupUSDT' is 165.1h old"
+   "msg": "Grokbot reading 'yield:syrupUSDT' is 165.3h old"
   },
   {
    "sev": "warn",
    "key": "stale:yield:sUSDe",
-   "msg": "Grokbot reading 'yield:sUSDe' is 165.1h old"
+   "msg": "Grokbot reading 'yield:sUSDe' is 165.3h old"
   },
   {
    "sev": "warn",
    "key": "stale:yield:sUSDai",
-   "msg": "Grokbot reading 'yield:sUSDai' is 165.1h old"
+   "msg": "Grokbot reading 'yield:sUSDai' is 165.3h old"
   },
   {
    "sev": "warn",
    "key": "stale:yield:reUSD",
-   "msg": "Grokbot reading 'yield:reUSD' is 165.1h old"
+   "msg": "Grokbot reading 'yield:reUSD' is 165.3h old"
   },
   {
    "sev": "warn",
    "key": "stale:yield:PRIME",
-   "msg": "Grokbot reading 'yield:PRIME' is 165.1h old"
+   "msg": "Grokbot reading 'yield:PRIME' is 165.3h old"
   },
   {
    "sev": "warn",
    "key": "stale:yield:sfrxUSD",
-   "msg": "Grokbot reading 'yield:sfrxUSD' is 165.1h old"
+   "msg": "Grokbot reading 'yield:sfrxUSD' is 165.3h old"
   },
   {
    "sev": "warn",
    "key": "stale:pos:fluid-plasma-susdai-usdt0",
-   "msg": "Grokbot reading 'pos:fluid-plasma-susdai-usdt0' is 163.6h old"
+   "msg": "Grokbot reading 'pos:fluid-plasma-susdai-usdt0' is 163.8h old"
   },
   {
    "sev": "warn",
    "key": "stale:pos:fluid-ethereum-reusd-usdt",
-   "msg": "Grokbot reading 'pos:fluid-ethereum-reusd-usdt' is 163.6h old"
+   "msg": "Grokbot reading 'pos:fluid-ethereum-reusd-usdt' is 163.8h old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Arbitrum|sUSDai|GHO",
-   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 9816 min old"
+   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 9826 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Ethereum|reUSD|USDT",
-   "msg": "Fluid Ethereum reUSD/USDT: page reading is 9816 min old"
+   "msg": "Fluid Ethereum reUSD/USDT: page reading is 9826 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
-   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 9816 min old"
+   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 9826 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Plasma|sUSDai|USDT0",
-   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 9816 min old"
+   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 9826 min old"
   }
  ]
 }
