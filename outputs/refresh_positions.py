@@ -2310,7 +2310,14 @@ def main():
     snapshot_time = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
 
     try:
-        reported_total = rabby_total_balance()
+        for _try in range(4):
+            try:
+                reported_total = rabby_total_balance()
+                break
+            except Exception:
+                if _try == 3:
+                    raise
+                time.sleep(4 * (_try + 1))
     except Exception as e:
         print(f"[refresh] total_balance fetch failed: {e}", file=sys.stderr)
         reported_total = None
@@ -2410,10 +2417,13 @@ def main():
     # Combine EVM reported total with Solana net worth for grand total
     if reported_total is not None and sol_net_worth > 0:
         combined_total = reported_total + sol_net_worth
-    elif sol_net_worth > 0:
-        combined_total = totals["net"] + sol_net_worth
     else:
-        combined_total = reported_total
+        # Rabby's total was unavailable (rate limit): add it up ourselves. totals["net"] already includes the Solana
+        # positions, so they must not be added again, and the wallet tokens must be.
+        combined_total = reported_total if reported_total is not None else (
+            totals["net"] + sum(t.get("usd") or 0 for t in wallet_toks))
+        if reported_total is None:
+            print(f"[refresh] Rabby total unavailable: using positions + wallet = ${combined_total:,.0f}")
 
     # Polymarket — hardcoded USDC position on Polygon (prediction market)
     # Update POLYMARKET_USD env var or this default when positions change.
