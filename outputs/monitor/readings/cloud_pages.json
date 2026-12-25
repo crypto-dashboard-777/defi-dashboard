@@ -4,7 +4,7 @@
    "key": "pos:aavev3-ethereum-mglobal-rlusd",
    "label": "Aave V3 Ethereum mGLOBAL",
    "url": "https://app.aave.com/dashboard/?marketName=proto_horizon_v3",
-   "ts": "2026-12-25T17:41:35Z",
+   "ts": "2026-12-25T19:03:30Z",
    "source": "cloud browser (watch-only)",
    "values": {
     "net_apy": -14.71,
@@ -23,17 +23,17 @@
     },
     "debts": {
      "RLUSD": {
-      "amount": 23610.42,
-      "usd": 23611.3,
+      "amount": 23610.56,
+      "usd": 23611.43,
       "apy": 3.82
      },
      "USDC": {
-      "amount": 21003.58,
-      "usd": 20999.9,
+      "amount": 21003.78,
+      "usd": 21000.11,
       "apy": 4.3
      }
     },
-    "debt_usd": 44611.2,
+    "debt_usd": 44611.54,
     "borrow_apy": 4.046,
     "borrow_apy_before_incentives": 5.0,
     "borrow_power_used": 99.52
@@ -44,12 +44,12 @@
    "key": "pos:aavev3-plasma-susde-usdt0",
    "label": "Aave V3 Plasma sUSDe",
    "url": "https://app.aave.com/dashboard/?marketName=proto_plasma_v3",
-   "ts": "2026-12-25T17:41:52Z",
+   "ts": "2026-12-25T19:03:48Z",
    "source": "cloud browser (watch-only)",
    "values": {
-    "net_apy": -41.69,
+    "net_apy": -41.7,
     "health": 1.02,
-    "net_value_usd": 27470.0,
+    "net_value_usd": 27500.0,
     "available_rewards_usd": 5.25,
     "supply_apy": 0.0,
     "collateral_usd": 269080.0,
@@ -79,49 +79,53 @@
    "key": "pos:morpho-arc-syrupusdc-usdc",
    "label": "Morpho Arc syrupUSDC",
    "url": "https://app.morpho.org/arc/variable/0x28b684e2283b59170abacad24b15484c2606339183fe37d8fd7cf96478c9b684/usdc-syrupusdc",
-   "ts": "2026-12-25T17:42:08Z",
+   "ts": "2026-12-25T19:04:04Z",
    "source": "cloud browser (watch-only)",
    "values": {
-    "borrow_apy": 1.38,
+    "borrow_apy": 1.37,
     "health": 1.053,
-    "utilization": 82.43,
-    "debt_usd": 178210.0,
-    "collateral_usd": 205080.0,
-    "net_value_usd": 26870.0,
-    "accrued_interest_usd": 332.16,
+    "utilization": 81.46,
+    "debt_usd": 178220.0,
+    "collateral_usd": 205030.0,
+    "net_value_usd": 26810.0,
+    "accrued_interest_usd": 334.32,
     "market_id": "0x28b684e2283b59170abacad24b15484c2606339183fe37d8fd7cf96478c9b684",
-    "native_rate": 7.98,
+    "native_rate": 7.96,
     "reward_token": "USDC",
     "reward_apr": 6.59,
-    "instant_rate": 8.02,
-    "avg_24h": 8.28,
+    "instant_rate": 7.94,
+    "avg_24h": 8.22,
     "avg_7d": 9.28
    },
-   "note": "Morpho market page: Borrow Rate (6h) 1.38% = market rate 7.98% less 6.59% USDC reward; instant 8.02%, 24h average 8.28%, 7D average 9.28% (market rates before any reward)."
+   "note": "Morpho market page: Borrow Rate (6h) 1.37% = market rate 7.96% less 6.59% USDC reward; instant 7.94%, 24h average 8.22%, 7D average 9.28% (market rates before any reward)."
   },
   {
    "key": "pos:morpho-ethereum-mf-one-usdc",
    "label": "Morpho Ethereum mF-ONE",
    "url": "https://app.morpho.org/ethereum/variable/0xef2c308b5abecf5c8750a1aa82b47c558005feb7a03f4f8e1ad682d71ac8d0ba/usdc-mf-one",
-   "ts": "2026-12-25T17:58:09Z",
+   "ts": "2026-12-25T19:04:11Z",
    "source": "cloud browser (watch-only)",
    "values": {
-    "borrow_apy": 9.41,
+    "borrow_apy": 9.6,
     "health": 1.059,
-    "utilization": 91.8,
-    "debt_usd": 63030.0,
+    "utilization": 91.63,
+    "debt_usd": 63040.0,
     "collateral_usd": 79050.0,
-    "net_value_usd": 16020.0,
-    "accrued_interest_usd": 4727.12,
-    "market_id": "0xef2c308b5abecf5c8750a1aa82b47c558005feb7a03f4f8e1ad682d71ac8d0ba"
+    "net_value_usd": 16010.0,
+    "accrued_interest_usd": 4728.36,
+    "market_id": "0xef2c308b5abecf5c8750a1aa82b47c558005feb7a03f4f8e1ad682d71ac8d0ba",
+    "native_rate": 9.6,
+    "instant_rate": 9.9,
+    "avg_24h": 8.34,
+    "avg_7d": 6.81
    },
-   "note": "Morpho portfolio page: rate 9.41% (market page not read: Page.goto: Timeout 60000ms exceeded.\nCall log:\n  - navigatin)"
+   "note": "Morpho market page: Borrow Rate (6h) 9.60%; instant 9.9%, 24h average 8.34%, 7D average 6.81% (market rates before any reward)."
   },
   {
    "key": "pos:morpho-ethereum-pt-reusd-20may2027-usdt",
    "label": "Morpho Ethereum PT-reUSD-20MAY2027",
    "url": "https://app.morpho.org/ethereum/variable/0xcafdf03ed1f5eeb2cce2107dd0ba55faa56b86757b8b4737dccc3b0734acf7ec/usdt-pt-reusd-20may2027",
-   "ts": "2026-12-25T17:58:27Z",
+   "ts": "2026-12-25T19:04:17Z",
    "source": "cloud browser (watch-only)",
    "values": {
     "borrow_apy": 4.03,
@@ -130,22 +134,26 @@
     "debt_usd": 42840.0,
     "collateral_usd": 49410.0,
     "net_value_usd": 6570.0,
-    "accrued_interest_usd": 37.9,
-    "market_id": "0xcafdf03ed1f5eeb2cce2107dd0ba55faa56b86757b8b4737dccc3b0734acf7ec"
+    "accrued_interest_usd": 38.16,
+    "market_id": "0xcafdf03ed1f5eeb2cce2107dd0ba55faa56b86757b8b4737dccc3b0734acf7ec",
+    "native_rate": 4.03,
+    "instant_rate": 4.03,
+    "avg_24h": 4.06,
+    "avg_7d": 4.43
    },
-   "note": "Morpho portfolio page: rate 4.03% (market page not read: Page.goto: net::ERR_TIMED_OUT at https://app.morpho.org/ethe)"
+   "note": "Morpho market page: Borrow Rate (6h) 4.03%; instant 4.03%, 24h average 4.06%, 7D average 4.43% (market rates before any reward)."
   },
   {
    "key": "pos:aavev3-monad-syrupusdc-gho",
    "label": "Aave V3 Monad syrupUSDC",
    "url": "https://app.aave.com/dashboard/?marketName=proto_monad_v3",
-   "ts": "2026-12-25T17:41:44Z",
+   "ts": "2026-12-25T19:03:39Z",
    "source": "cloud browser (watch-only)",
    "values": {
     "net_apy": -39.57,
     "health": 1.02,
-    "net_value_usd": 40310.0,
-    "available_rewards_usd": 12.08,
+    "net_value_usd": 40320.0,
+    "available_rewards_usd": 16.05,
     "supply_apy": 1.16,
     "collateral_usd": 399480.0,
     "collateral_tokens": 333070.0,
@@ -168,7 +176,7 @@
     "borrow_apy_before_incentives": 4.44,
     "borrow_power_used": 99.9
    },
-   "note": "Supply syrupUSDC 1.15% (row APY = Aave incentive/bonus). Borrow rows: GHO $359160 at 4.44%. Read by the cloud job in watch-only mode."
+   "note": "Supply syrupUSDC 1.16% (row APY = Aave incentive/bonus). Borrow rows: GHO $359160 at 4.44%. Read by the cloud job in watch-only mode."
   }
  ]
 }

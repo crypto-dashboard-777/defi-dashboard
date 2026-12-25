@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-25T17:58:27+00:00",
+ "ts": "2026-12-25T19:04:17+00:00",
  "alerts": [
   {
    "sev": "critical",
@@ -9,17 +9,17 @@
   {
    "sev": "critical",
    "key": "AaveV4|Ethereum|sUSDe|USDT:hf",
-   "msg": "Aave V4 Ethereum sUSDe/USDT: health 1.011 (< 1.02)"
+   "msg": "Aave V4 Ethereum sUSDe/USDT: health 1.012 (< 1.02)"
   },
   {
    "sev": "critical",
    "key": "Morpho|Arc|syrupUSDC|USDC:carry",
-   "msg": "Morpho Arc syrupUSDC/USDC: collateral yield 4.90% < borrow 8.02% - negative carry"
+   "msg": "Morpho Arc syrupUSDC/USDC: collateral yield 4.90% < borrow 7.95% - negative carry"
   },
   {
    "sev": "critical",
    "key": "Morpho|Ethereum|mF-ONE|USDC:carry",
-   "msg": "Morpho Ethereum mF-ONE/USDC: collateral yield 7.27% < borrow 10.23% - negative carry"
+   "msg": "Morpho Ethereum mF-ONE/USDC: collateral yield 7.27% < borrow 9.90% - negative carry"
   },
   {
    "sev": "critical",
@@ -34,7 +34,7 @@
   {
    "sev": "warn",
    "key": "Fluid|Arbitrum|sUSDai|USDT0:hf",
-   "msg": "Fluid Arbitrum sUSDai/USDT0: health 1.032 (< 1.04)"
+   "msg": "Fluid Arbitrum sUSDai/USDT0: health 1.031 (< 1.04)"
   },
   {
    "sev": "warn",
@@ -54,7 +54,7 @@
   {
    "sev": "warn",
    "key": "Morpho|Ethereum|mF-ONE|USDC:bjump",
-   "msg": "Morpho Ethereum mF-ONE/USDC: borrow APY 6.35% -> 10.23% in 24h"
+   "msg": "Morpho Ethereum mF-ONE/USDC: borrow APY 6.35% -> 9.90% in 24h"
   },
   {
    "sev": "warn",
@@ -63,13 +63,13 @@
   },
   {
    "sev": "warn",
-   "key": "AaveV3|Plasma|sUSDe|USDT0:util",
-   "msg": "Aave V3 Plasma sUSDe/USDT0: utilization 92.8%, above 91.5% for 12h or more"
+   "key": "Kamino|Solana|PST|PYUSD:hf",
+   "msg": "Kamino Solana PST/PYUSD: health 1.027 (< 1.04)"
   },
   {
    "sev": "warn",
-   "key": "Kamino|Solana|PST|PYUSD:hf",
-   "msg": "Kamino Solana PST/PYUSD: health 1.027 (< 1.04)"
+   "key": "colmcup6:sfrxUSD",
+   "msg": "sfrxUSD: market cap +7.9% in 6h (big jump)"
   },
   {
    "sev": "warn",
@@ -78,33 +78,23 @@
   },
   {
    "sev": "warn",
-   "key": "stale:snapshot",
-   "msg": "no fresh snapshot for 1.6 hours (the Mac may be asleep): every number on the dashboard is that old"
-  },
-  {
-   "sev": "warn",
    "key": "pgstale:Fluid|Arbitrum|sUSDai|GHO",
-   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 10301 min old"
+   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 10367 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Ethereum|reUSD|USDT",
-   "msg": "Fluid Ethereum reUSD/USDT: page reading is 10301 min old"
+   "msg": "Fluid Ethereum reUSD/USDT: page reading is 10367 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
-   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 10301 min old"
+   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 10367 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Plasma|sUSDai|USDT0",
-   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 10301 min old"
-  },
-  {
-   "sev": "warn",
-   "key": "debtpeg:crvUSD",
-   "msg": "crvUSD (debt) trades at $0.9970, below 0.9975: valued at market"
+   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 10367 min old"
   }
  ]
 }
