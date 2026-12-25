@@ -23,7 +23,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "outputs" / "monitor" / "readings" / "cloud_pages.json"
-REWARDS_LOG = ROOT / "outputs" / "monitor" / "log" / "aave_rewards.jsonl"
 WALLET = os.environ.get("DEBANK_WALLET", "0xe16be042f9433779909a972669be3a2003956348")
 UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
       "Chrome/124.0.0.0 Safari/537.36")
@@ -230,13 +229,6 @@ def main():
                              "url": j["url"], "ts": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                              "source": "cloud browser (watch-only)", "values": v, "note": note}
             done += 1
-            if v.get("available_rewards_usd") is not None:      # unclaimed bonus: its build-up is income the wallet data does not show
-                try:
-                    REWARDS_LOG.parent.mkdir(parents=True, exist_ok=True)
-                    with open(REWARDS_LOG, "a") as fh:
-                        fh.write(json.dumps({"ts": old[j["key"]]["ts"], "key": j["key"], "usd": v["available_rewards_usd"]}) + "\n")
-                except Exception as e:  # noqa: BLE001
-                    print("[pages] rewards log failed:", e)
             print("[pages] %s: net $%.0f, health %s, bonus %.2f%%, borrow %s%% (%d debt rows)" % (
                 j["key"], v["net_value_usd"], v["health"], v["supply_apy"], v.get("borrow_apy", "-"), len(v.get("debts", {}))))
         try:

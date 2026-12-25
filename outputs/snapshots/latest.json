@@ -1,12 +1,12 @@
 {
   "wallet": "0xe16be042f9433779909a972669be3a2003956348",
-  "capturedAt": "2026-12-25 14:42:14",
+  "capturedAt": "2026-12-25 14:43:17",
   "source": "Rabby API + Jupiter",
-  "reportedTotal": 500194.5447056143,
+  "reportedTotal": 500368.9039815949,
   "totals": {
-    "sup": 2689281.325747458,
-    "bor": 2256151.0946448487,
-    "net": 433130.2311026091,
+    "sup": 2689282.000269973,
+    "bor": 2256152.017015172,
+    "net": 433129.983254801,
     "count": 19,
     "lowest_hr": 1.0101,
     "walletTokensTotal": 67064.31360300576
@@ -56,7 +56,7 @@
         {
           "token": "syrupUSDG",
           "amount": 122287.422163,
-          "usd": 125365.64846290094
+          "usd": 125353.1068814221
         }
       ],
       "borrowed": [
@@ -72,10 +72,10 @@
         }
       ],
       "description": "",
-      "supSum": 125365.64846290094,
+      "supSum": 125353.1068814221,
       "borSum": 114174.85872210523,
       "rewSum": 0,
-      "net": 11190.789740795706,
+      "net": 11178.248159316878,
       "poolId": "0x774b9655413c34809c1f1b16b654465a89ebe989"
     },
     {
@@ -531,25 +531,25 @@
       "chainId": "sol",
       "type": "Lending",
       "rabbyType": "Lending",
-      "healthRate": 1.0271,
+      "healthRate": 1.0273,
       "supplied": [
         {
           "token": "PST",
           "amount": 150432.767488,
-          "usd": 173937.5100384109
+          "usd": 173950.72614240486
         }
       ],
       "borrowed": [
         {
           "token": "PYUSD",
-          "amount": 145656.68273419794,
-          "usd": 145636.21214400648
+          "amount": 145656.82440385272,
+          "usd": 145637.1345143298
         }
       ],
       "description": "Loan EHcNT4bM",
-      "supSum": 173937.5100384109,
-      "borSum": 145636.21214400648,
-      "net": 28301.297894404415,
+      "supSum": 173950.72614240486,
+      "borSum": 145637.1345143298,
+      "net": 28313.591628075053,
       "poolId": "EHcNT4bM",
       "rewSum": 0.0
     }
@@ -561,7 +561,8 @@
       "token": "reUSDe",
       "id": "0xddc0f880ff6e4e22e4b74632fbb43ce4df6ccc5a",
       "amount": 33674.3508923593,
-      "usd": 48597.70932141357
+      "usd": 48597.70932141357,
+      "stale": true
     },
     {
       "chain": "Ethereum",
@@ -569,7 +570,8 @@
       "token": "USDT",
       "id": "0xdac17f958d2ee523a2206206994597c13d831ec7",
       "amount": 15499.200378,
-      "usd": 15490.675817792098
+      "usd": 15490.675817792098,
+      "stale": true
     },
     {
       "chain": "Ethereum",
@@ -577,7 +579,8 @@
       "token": "USDC",
       "id": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
       "amount": 2909.104659,
-      "usd": 2910.2687665066023
+      "usd": 2910.2687665066023,
+      "stale": true
     },
     {
       "chain": "Monad",
@@ -585,7 +588,8 @@
       "token": "USDT0",
       "id": "0xe7cd86e13ac4309349f30b3435a9d337750fc82d",
       "amount": 65.69583,
-      "usd": 65.6596972935
+      "usd": 65.6596972935,
+      "stale": true
     }
   ]
 }

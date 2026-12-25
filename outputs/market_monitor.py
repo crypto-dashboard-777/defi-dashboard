@@ -142,7 +142,11 @@ def pos_id(p, sup, bor, learn=False):
 def _with_wallet(snap):
     """Snapshot positions plus one row for tokens sitting idle in the wallet, so totals include them and
     money moved between the wallet and a position does not look like a gain or a loss."""
-    pos = list(snap.get("positions") or [])
+    pos = []
+    for q in snap.get("positions") or []:      # one name per token: Rabby writes USDT0 with a special character on some chains
+        if "\u20ae" in json.dumps([q.get("supplied"), q.get("borrowed")], ensure_ascii=False):
+            q = dict(q, **{k: [dict(t, token=str(t.get("token")).replace("\u20ae", "T")) for t in q.get(k) or []] for k in ("supplied", "borrowed")})
+        pos.append(q)
     w = sum(t.get("usd") or 0 for t in (snap.get("walletTokens") or []))
     if w >= 1000:
         pos.append({"protocol": "Wallet", "chain": "idle", "supplied": [{"token": "cash", "amount": w, "usd": w}], "borrowed": [],
@@ -249,7 +253,7 @@ def fetch_fluid(holds):
         best = None
         for v in vs:
             try:
-                if v["supplyToken"]["token0"]["symbol"] == h["sup"] and v["borrowToken"]["token0"]["symbol"] == h["bor"]:
+                if v["supplyToken"]["token0"]["symbol"] == h["sup"] and usdt(v["borrowToken"]["token0"]["symbol"]) == usdt(h["bor"]):
                     if f(v["borrowRate"]["vault"]["rate"], 0) <= 0:
                         continue      # smart-collateral/debt rows report rate 0 and odd units: not our plain vault
                     sz = f(v["totalBorrow"], 0) / 10 ** int(v["borrowToken"]["token0"]["decimals"])
@@ -416,6 +420,9 @@ def fetch_loopscale(holds):
 
 
 WALLET = "0xe16be042f9433779909a972669be3a2003956348"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from bonuses import Bonuses, usdt  # noqa: E402
+BONUS = Bonuses(MON, WALLET)
 CURVE_POS = {}   # {position id: Curve's own health / band numbers}
 
 
@@ -2495,6 +2502,9 @@ def _loop_net(h, v, d, readings, Y):
     """Net APY of the whole loop: L*issuer_yield - (L-1)*borrow. Issuer yield from the issuer page (Grokbot), else
     yieldz/manual. Returns (net%, supply%, borrow%, L, source)."""
     sup, src = None, ""
+    mk = BONUS.rate(h["id"])
+    if "aave" in h["protocol"].lower() and (f(v.get("supply_apy")) is None or (v.get("_age") or 0) > PAGE_RATE_MAX_MIN):
+        v = dict(v, supply_apy=mk["sup"])      # no fresh page: the bonus rate from Merkl
     ry = (readings.get("yield:" + str(h["sup"])) or {}).get("values") or {}
     rl = realised_yield(str(h["sup"]))
     if rl and rl.get(REALISED_DAYS) is not None:
@@ -2545,6 +2555,9 @@ def _loop_net(h, v, d, readings, Y):
         bor = d["yz_bor"] * 100
     if bor is None and api is not None:
         bor = api * 100
+    if bor is not None and mk["bor"] and h["protocol"] != "Morpho" and not (h["protocol"] == "Aave V3" and fresh and f(v.get("borrow_apy")) is not None):
+        bor -= mk["bor"]        # Aave V3 and Morpho pages already show the rate after the bonus
+        src = (src + " | " if src else "") + "borrow less %.2f%% bonus" % mk["bor"]
     aave_rows = bool("aave" in h["protocol"].lower() and fresh and isinstance(v.get("debts"), dict) and v["debts"] and f(v.get("borrow_apy")) is not None)
     if aave_rows:
         bor = f(v["borrow_apy"])    # Aave's own page: every debt row at its rate AFTER incentives, weighted by what is owed
@@ -2633,7 +2646,7 @@ def measured_borrow(pid, hours):
             r = x["da"] / prev[1] - 1
             # the wallet data refreshes a debt figure in jumps (flat for hours, then a catch-up), so judge a step only by its size:
             # interest is at most a few hundredths of a percent per day, a borrow or a repay is far larger
-            if 0 < dt <= 48 * 3600 and abs(r) <= 0.0015 + 0.6 * dt / 31557600.0:
+            if 0 < dt <= 48 * 3600 and -2e-5 <= r <= 0.0015 + 0.6 * dt / 31557600.0:
                 lg += math.log(1 + r)
                 secs += dt
         prev = (t, x["da"])
@@ -2756,7 +2769,9 @@ def data_checks(holds, coins):
             out.append("%s: no borrow rate found for this pool" % name)
         if h["protocol"].startswith("Aave"):   # Aave rows are checked against Aave's own page on every refresh
             pv = (((CTX.get("readings") or {}).get("pos:" + slug(h["id"]))) or {}).get("values") or {}
-            if not pv:
+            if not pv and h["protocol"] == "Aave V4":
+                pass        # V4: rates come from Aave's own API for this wallet, bonuses from Merkl
+            elif not pv:
                 out.append("%s: no Aave page reading from Grokbot, so net value, bonus and borrow rate are unchecked" % name)
             else:
                 pb, pn, pd = f(pv.get("supply_apy")), f(pv.get("net_value_usd")), f(pv.get("debt_usd"))
@@ -2889,6 +2904,8 @@ def dashboard_page(holds, hist, readings, coins, tiles, snap_ts, age_h):
            '<th>Expected return (stated APYs)</th><th>Actual return (7d, averaged samples)</th><th>Verdict</th><th>Collateral yield now</th><th>Borrow rate now</th><th>Spread</th><th>Health</th></tr>'
            + "".join(r[2] for r in rows) + '</table></div>'
            '<p class="note">Expected = L x collateral yield - (L-1) x borrow rate from today\'s pages. Actual = the average over the last 7 days of L x collateral yield - (L-1) x borrow rate, sampled every 3 hours (our own samples of the borrow rate for our pool, yieldz history of the token yield, our leverage at that time). No price marks. "Earned $" is the realised collateral gain minus interest at NAV. Below expected = more than 4 points short. A borrow rate flags when it rises 1 point in 24h or 2 points in 7d.</p>')
+
+    pos += BONUS.table(CTX.get("hist_end") or NOW)
 
     def money(x):
         return "-" if x is None else ("$%.2fB" % (x / 1e9) if x >= 1e9 else "$%.0fM" % (x / 1e6) if x >= 1e6 else "$%.0fK" % (x / 1e3))
@@ -3173,34 +3190,6 @@ def _ledger_resized(a, b):
     return False
 
 
-def aave_rewards(end):
-    """Aave bonuses build up as 'Available rewards' on Aave's page and are not in the wallet data until claimed. From the
-    page reader's log: the unclaimed balance now, and per window how much built up (income) and how much was claimed."""
-    out = {"now": {}, "win": {w: {"accr": {}, "claims": {}} for w in (1, 7, 30)}, "since": None}
-    ser = {}
-    try:
-        for ln in open(MON / "log" / "aave_rewards.jsonl"):
-            try:
-                r = json.loads(ln)
-                ser.setdefault(r["key"], set()).add((datetime.fromisoformat(r["ts"].replace("Z", "+00:00")), float(r["usd"])))
-            except Exception:  # noqa: BLE001
-                continue
-    except OSError:
-        return out
-    for k, pts in ser.items():
-        pts = sorted(pts)
-        out["now"][k] = pts[-1][1]
-        out["since"] = min(out["since"], pts[0][0]) if out["since"] else pts[0][0]
-        for (t0, a), (t1, b) in zip(pts, pts[1:]):
-            d_ = b - a
-            claim = d_ < 0 and abs(d_) > max(1.0, 0.05 * a)
-            for w in (1, 7, 30):
-                if t1 > end - timedelta(days=w):
-                    tgt = out["win"][w]["claims" if claim else "accr"]
-                    tgt[k] = tgt.get(k, 0.0) + (abs(d_) if claim else d_)
-    return out
-
-
 def build_ledger(days=35):
     """Chain-link every pair of consecutive snapshots. Per position the gain is its change in net value while its token counts did
     not change (so only price/NAV moves and interest, valued at NAV and the stablecoin rule); any change in token counts, a new or a closed
@@ -3237,18 +3226,11 @@ def build_ledger(days=35):
                 moved[pid] = n1 - n0
                 if abs(n1 - n0) >= 150:
                     det.append((pid, n1 - n0))
-        for pid in sorted(k for k in set(a) | set(b) if k.startswith("Rewards|")):
-            d_ = (b[pid]["net"] if pid in b else 0.0) - (a[pid]["net"] if pid in a else 0.0)
-            if d_ >= 0 and gap_h <= 30:
-                # rewards that built up: income of the position on that chain when there is exactly one
-                own = [k for k in b if k.split("|")[1] == pid.split("|")[1] and not k.startswith(("Wallet", "Rewards|"))]
-                tgt = own[0] if len(own) == 1 else pid
-                earned[tgt] = earned.get(tgt, 0.0) + d_
-            else:
-                moved[pid] = d_       # claimed (the wallet goes up by the same amount, also a move)
+        # claimable rewards inside the snapshots: bonuses are counted from Merkl instead; their change is kept only for the check
+        rw = sum((b[k]["net"] if k in b else 0.0) - (a[k]["net"] if k in a else 0.0) for k in set(a) | set(b) if k.startswith("Rewards|"))
         r0_, r1_ = _r0, _r1
         gd = ((tot1 - r1_) - (tot0 - r0_)) if (r0_ and r1_) else 0.0     # change in what our snapshot saw vs what Rabby's total says
-        ivs.append({"t0": t0, "t1": t1, "gap_h": gap_h, "earned": earned, "moved": moved, "det": det,
+        ivs.append({"t0": t0, "t1": t1, "gap_h": gap_h, "rw": rw, "earned": earned, "moved": moved, "det": det,
                     "e": sum(earned.values()), "m": sum(moved.values()) - gd, "gd": gd, "tot0": tot0, "tot1": tot1})
     res = {"end": snaps[-1][0] if snaps else None, "windows": {}, "pos": {}, "moves": [], "total_now": snaps[-1][2] if snaps else None}
     if not snaps:
@@ -3286,16 +3268,14 @@ def build_ledger(days=35):
                 e_ = W_["per"].setdefault(pid, {"e": 0.0, "h": 0.0, "eq": 0.0})
                 e_["eq"] += max((a.get(pid) or {}).get("net", 0.0), 0.0) * i["gap_h"]
                 e_["hrs"] = e_.get("hrs", 0.0) + i["gap_h"]
-    ar = aave_rewards(end)
-    res["aave_rewards"] = ar
     for w, W_ in res["windows"].items():
-        a_, c_ = sum(ar["win"][w]["accr"].values()), sum(ar["win"][w]["claims"].values())
-        W_["earned"] += a_            # built up on Aave's page: income, although the wallet data only shows it once claimed
-        W_["moved"] -= c_             # a claim lands in the wallet: that is not money added
-        W_["aave_accr"], W_["aave_claims"] = a_, c_
-        for k, x in ar["win"][w]["accr"].items():
-            pid = next((p_ for p_ in W_.get("per") or {} if "pos:" + slug(p_) == k), None)
-            if pid:
+        bt, bper, bcl = BONUS.window(end, w)
+        rw = sum(i["rw"] for i in ivs if i["t1"] > end - timedelta(days=w))
+        W_["earned"] += bt            # bonuses as they were earned, claimed or not
+        W_["moved"] -= bcl            # a claim lands in the wallet: that is not money added
+        W_["bonus"], W_["bonus_adj"] = bt, bt - bcl - rw
+        for pid, x in bper.items():
+            if pid in (W_.get("per") or {}):
                 W_["per"][pid]["e"] += x
     for i in ivs:
         if abs(i["m"]) >= 400 and i["gap_h"] <= 30 and abs(i["gd"]) < 0.8 * abs(i["m"] + i["gd"]) + 1:
@@ -3318,10 +3298,10 @@ def _ledger_tiles():
     W_ = LEDGER.get("windows") or {}
     sg = lambda x: "-" if x is None else ("+" if x >= 0 else "-") + "${:,.0f}".format(abs(x))
     e7, e30, m7 = (W_.get(7) or {}).get("earned"), (W_.get(30) or {}).get("earned"), (W_.get(7) or {}).get("moved")
-    un = sum(((LEDGER.get("aave_rewards") or {}).get("now") or {}).values())
+    un = BONUS.open_usd()
     m7s = sg(m7)
     if un:
-        m7s += '<div class="mut s" style="font-weight:400">Aave bonus waiting to be claimed: $%s</div>' % "{:,.0f}".format(un)
+        m7s += '<div class="mut s" style="font-weight:400">bonuses not claimed yet: $%s</div>' % "{:,.0f}".format(un)
     return ("up" if (e7 or 0) >= 0 else "dn", sg(e7), "up" if (e30 or 0) >= 0 else "dn", sg(e30), m7s)
 
 
@@ -3344,8 +3324,8 @@ def ledger_page(snap_ts, age_h):
         if not x:
             continue
         rd = x.get("reported_delta")
-        # unclaimed Aave rewards are in "earned" but not in Rabby's total, so they are taken out of the check
-        resid = (rd - x["earned"] - x["moved"] + x.get("aave_accr", 0.0) - x.get("aave_claims", 0.0)) if rd is not None else None
+        # bonuses count when earned, Rabby's total shows them once claimed: that timing difference is taken out of the check
+        resid = (rd - x["earned"] - x["moved"] + x.get("bonus_adj", 0.0)) if rd is not None else None
         rows += ("<tr><td><b>%s</b><div class=\"mut s\">from %s UTC</div></td><td>%s</td><td class=\"%s\"><b>%s</b></td><td>%s</td><td class=\"mut\">%s</td><td class=\"mut\">%s</td></tr>" % (
             lab, x["from"].strftime("%d %b %H:%M"), sg(rd), "up" if x["earned"] >= 0 else "dn", sg(x["earned"]), sg(x["moved"]), sg(x.get("gapchg")),
             ("%s unexplained (price marks)" % sg(resid)) if resid is not None else ""))
@@ -3670,6 +3650,10 @@ def main():
     _T0 = hist_nav[-1][0] if hist_nav else NOW
     rep = {o: reported_at(_T0 - timedelta(hours=o)) for o in MATRIX_OFFSETS}
     mx = matrix_html(matrix_data(holds_all, hist_nav, yz, apyh), rep)
+    try:
+        BONUS.fetch(holds)
+    except Exception as e:  # noqa: BLE001
+        print("bonuses failed:", e, file=sys.stderr)
     try:
         build_ledger()
     except Exception as e:  # noqa: BLE001
