@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-26T17:53:24+00:00",
+ "ts": "2026-12-26T18:27:40+00:00",
  "alerts": [
   {
    "sev": "critical",
@@ -34,7 +34,7 @@
   {
    "sev": "warn",
    "key": "Morpho|Ethereum|mF-ONE|USDC:carry",
-   "msg": "Morpho Ethereum mF-ONE/USDC: costs more than it earns; over the last 24h it borrowed at 9.1% against a 7.3% yield, bonuses included"
+   "msg": "Morpho Ethereum mF-ONE/USDC: costs more than it earns; over the last 24h it borrowed at 9.0% against a 7.3% yield, bonuses included"
   },
   {
    "sev": "warn",
@@ -54,7 +54,7 @@
   {
    "sev": "warn",
    "key": "stale:snapshot",
-   "msg": "no fresh snapshot for 1.8 hours (the Mac may be asleep): every number on the dashboard is that old"
+   "msg": "no fresh snapshot for 2.3 hours (the Mac may be asleep): every number on the dashboard is that old"
   },
   {
    "sev": "warn",
@@ -64,27 +64,22 @@
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Arbitrum|sUSDai|GHO",
-   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 11736 min old"
+   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 11770 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Ethereum|reUSD|USDT",
-   "msg": "Fluid Ethereum reUSD/USDT: page reading is 11736 min old"
+   "msg": "Fluid Ethereum reUSD/USDT: page reading is 11770 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
-   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 11736 min old"
+   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 11770 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Plasma|sUSDai|USDT0",
-   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 11736 min old"
-  },
-  {
-   "sev": "warn",
-   "key": "debtpeg:crvUSD",
-   "msg": "crvUSD (debt) trades at $0.9974, below 0.9975: valued at market"
+   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 11770 min old"
   }
  ]
 }
