@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-26T15:27:59+00:00",
+ "ts": "2026-12-26T15:42:05+00:00",
  "alerts": [
   {
    "sev": "critical",
@@ -14,7 +14,7 @@
   {
    "sev": "critical",
    "key": "Fluid|Plasma|sUSDai|USDT0:util",
-   "msg": "Fluid Plasma sUSDai/USDT0: utilization 50310250631300% - exits may be blocked"
+   "msg": "Fluid Plasma sUSDai/USDT0: utilization 50310336988462% - exits may be blocked"
   },
   {
    "sev": "warn",
@@ -29,7 +29,7 @@
   {
    "sev": "warn",
    "key": "Fluid|Ethereum|reUSD|USDT:hf",
-   "msg": "Fluid Ethereum reUSD/USDT: health 1.039 (< 1.04)"
+   "msg": "Fluid Ethereum reUSD/USDT: health 1.038 (< 1.04)"
   },
   {
    "sev": "warn",
@@ -64,22 +64,27 @@
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Arbitrum|sUSDai|GHO",
-   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 11590 min old"
+   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 11604 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Ethereum|reUSD|USDT",
-   "msg": "Fluid Ethereum reUSD/USDT: page reading is 11590 min old"
+   "msg": "Fluid Ethereum reUSD/USDT: page reading is 11604 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
-   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 11590 min old"
+   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 11604 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Plasma|sUSDai|USDT0",
-   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 11590 min old"
+   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 11604 min old"
+  },
+  {
+   "sev": "warn",
+   "key": "debtpeg:crvUSD",
+   "msg": "crvUSD (debt) trades at $0.9974, below 0.9975: valued at market"
   }
  ]
 }
