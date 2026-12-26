@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-26T10:38:37+00:00",
+ "ts": "2026-12-26T10:53:44+00:00",
  "alerts": [
   {
    "sev": "critical",
@@ -10,6 +10,11 @@
    "sev": "critical",
    "key": "AaveV4|Ethereum|sUSDe|USDT:hf",
    "msg": "Aave V4 Ethereum sUSDe/USDT: health 1.012 (< 1.02)"
+  },
+  {
+   "sev": "critical",
+   "key": "Fluid|Plasma|sUSDai|USDT0:util",
+   "msg": "Fluid Plasma sUSDai/USDT0: utilization 50308603033910% - exits may be blocked"
   },
   {
    "sev": "warn",
@@ -64,22 +69,22 @@
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Arbitrum|sUSDai|GHO",
-   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 11301 min old"
+   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 11316 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Ethereum|reUSD|USDT",
-   "msg": "Fluid Ethereum reUSD/USDT: page reading is 11301 min old"
+   "msg": "Fluid Ethereum reUSD/USDT: page reading is 11316 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
-   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 11301 min old"
+   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 11316 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Plasma|sUSDai|USDT0",
-   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 11301 min old"
+   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 11316 min old"
   }
  ]
 }
