@@ -74,7 +74,8 @@ Fetch the same `digest.json`. Keep the list of `critical[].key` values you have 
 not pushed yet, send a push right away (title "CRITICAL", body = its `msg`, in full) and remember the key. Each critical item
 carries `since` (when it first appeared; a gap of under 12 hours does not restart it) and `new` (true for its first 25 minutes).
 Push only items whose `since` you have not pushed before: an item that drops out and returns with the same `since` is NOT new.
-Warnings (`warnings[]`) are only included in the daily digest. `context[]` is protocol-wide background (all of a protocol's
+In the same check, read `events[]`: positions the user opened or closed in the last 24 hours. Push each `key` once, with its `msg`,
+titled "Position change". Warnings (`warnings[]`) are only included in the daily digest. `context[]` is protocol-wide background (all of a protocol's
 products, not the user's token alone): mention it only as "context", never as an alert. `moves` lists what changed in the last
 day per position, per token price and per wallet token: use it to explain a change in the total.
 The Aave pages (supply bonus, every debt row, health) are read by the cloud job itself every 10 minutes in watch-only mode,

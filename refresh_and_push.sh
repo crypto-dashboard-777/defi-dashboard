@@ -8,7 +8,7 @@ python3 outputs/page_reader.py >> /tmp/defi_monitor.log 2>&1
 python3 outputs/market_monitor.py >> /tmp/defi_monitor.log 2>&1
 cp docs/index.html fund.html   # the old fund page; index.html is the new dashboard, written by the monitor
 cp docs/history.html history.html
-git add docs/ index.html fund.html history.html outputs/page_reader.py outputs/bonuses.py monitor.html ledger.html value.html returns.html collateral.html markets.html snapshots.html snapshots.csv digest.json grokbot_jobs.json alerts.html details.html reconcile.html GROKBOT.md outputs/market_monitor.py outputs/refresh_positions.py outputs/monitor outputs/snapshots/ outputs/debank_positions_log.xlsx
+git add docs/ index.html digest.html fund.html history.html outputs/page_reader.py outputs/bonuses.py outputs/home.py monitor.html ledger.html value.html returns.html collateral.html markets.html snapshots.html snapshots.csv digest.json grokbot_jobs.json alerts.html details.html reconcile.html GROKBOT.md outputs/market_monitor.py outputs/refresh_positions.py outputs/monitor outputs/snapshots/ outputs/debank_positions_log.xlsx
 git diff --staged --quiet || git commit -m "refresh: $(date -u '+%Y-%m-%d %H:%M UTC')"
 
 # Push with divergence handling: GitHub Actions also commits to main every 6h.

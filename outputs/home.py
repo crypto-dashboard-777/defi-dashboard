@@ -14,7 +14,7 @@ from datetime import datetime, timedelta
 
 E = html.escape
 STABLES = {"USDC", "USDT", "USDT0", "GHO", "RLUSD", "PYUSD", "USDG", "USDS", "DAI", "crvUSD", "AUSD", "frxUSD", "cash", "None"}
-MIN_DAYS = 7          # fewer days of history than this is too noisy to annualise
+MIN_DAYS = 14         # fewer days of history than this is too noisy to annualise
 
 
 # ------------------------------------------------------------------ formatting
@@ -68,17 +68,44 @@ def triage(alerts):
 
 
 # ------------------------------------------------------------------ model
-def _ago(series, days, now):
-    """The logged row closest to `days` ago, if one exists within a sensible distance."""
+def _ago(series, days, now, sym=None):
+    """The logged row closest to `days` ago (that has a market cap for sym), if one exists within a sensible distance."""
     tgt, best = now - timedelta(days=days), None
     for r in series:
+        if sym and not ((r.get("coins") or {}).get(sym) or {}).get("mcap"):
+            continue
         d = abs((r["_t"] - tgt).total_seconds())
         if best is None or d < best[0]:
             best = (d, r)
     return best[1] if best and best[0] <= max(6, days * 24 * 0.12) * 3600 else None
 
 
-def build(now, holds, stated, ledger, coins, series, navs, hist_nav, size_ev, size, alerts, bonus, wallet, reported, wallet_yield, snap_age_h):
+def changes(hist, now, pos, blind):
+    """Positions opened or closed in the last 7 days, from the snapshots (taken about every 10 minutes). A position whose main
+    debt token changed keeps its place; anything that lived under an hour was money passing through."""
+    seen = {}
+    for t, m in hist:
+        for k, x in m.items():
+            if not k.startswith(("Wallet", "Merkl")):
+                e = seen.setdefault(k, [t, t, 0.0])
+                e[1], e[2] = t, x.get("net") or 0.0
+    if not seen:
+        return []
+    first, last, out = hist[0][0], hist[-1][0], []
+    nets = {p["id"]: p for p in pos}
+    nm = lambda k: "%s%s on %s, %s" % (k.split("|")[2], "" if k.split("|")[3] in ("-", "None") else "/" + k.split("|")[3], k.split("|")[0], k.split("|")[1])
+    same = lambda a, b: a != b and a.split("|")[:3] == b.split("|")[:3]
+    for k, (a, b, net) in seen.items():
+        live = b == last
+        if live and a > first and (now - a).days < 7 and not any(same(k, o) and abs((v[1] - a).total_seconds()) < 7200 for o, v in seen.items()):
+            miss = blind.get(k) or []
+            out.append({"key": "open:" + k, "at": a, "kind": "New", "msg": "New: %s, %s%s" % (nm(k), usd(nets[k]["net"] if k in nets else net), ". Missing: " + ", ".join(miss) if miss else "")})
+        elif not live and (now - b).days < 7 and (b - a).total_seconds() >= 3600 and not any(same(k, o) and abs((v[0] - b).total_seconds()) < 7200 for o, v in seen.items()):
+            out.append({"key": "close:" + k, "at": b, "kind": "Closed", "msg": "Closed: %s, was %s" % (nm(k), usd(net))})
+    return sorted(out, key=lambda x: x["at"], reverse=True)
+
+
+def build(now, holds, stated, ledger, coins, series, navs, hist_nav, size_ev, size, alerts, bonus, wallet, reported, wallet_yield, hist, snap_age_h):
     for r in series:
         r["_t"] = datetime.fromisoformat(r["ts"])
     W = ledger.get("windows") or {}
@@ -139,7 +166,7 @@ def build(now, holds, stated, ledger, coins, series, navs, hist_nav, size_ev, si
             cur, old = pts[-1][1], True
         ch = {}
         for d in (1, 7, 30):
-            r = _ago(series, d, now)
+            r = _ago(series, d, now, s)
             pv = (((r or {}).get("coins") or {}).get(s) or {}).get("mcap")
             ch[d] = (cur / pv - 1) * 100 if cur and pv and not old else None
         chain = next((row for k, row in (size_ev.get(s) or {}).items() if k.startswith("on-chain")), {})
@@ -149,7 +176,7 @@ def build(now, holds, stated, ledger, coins, series, navs, hist_nav, size_ev, si
         nv, px = navs.get(s), c.get("price")
         nh, gh = {}, {}
         for d in (7, 14):
-            tgt, r = now - timedelta(days=d), _ago(series, d, now)
+            tgt, r = now - timedelta(days=d), _ago(series, d, now, s)
             pv = ((r or {}).get("nav") or {}).get(s)
             if pv is None:
                 near = [(abs((t - tgt).total_seconds()), x) for t, mm in hist_nav for k, x in mm.items() if k.split("|")[2] == s and x.get("nav")]
@@ -160,6 +187,13 @@ def build(now, holds, stated, ledger, coins, series, navs, hist_nav, size_ev, si
             gh[d] = (pp / pv - 1) * 100 if pp and pv else None
         nav.append({"sym": s, "held": held[s], "nav": nv, "px": px, "gap": (px / nv - 1) * 100 if px and nv else None, "gap7": gh[7], "nav7": nh[7], "nav14": nh[14]})
     m["caps"], m["nav"] = caps, nav
+    blind = {}          # what we cannot see for a position, so a new one is never silently half-covered
+    for p in pos:
+        s, c = p["sup"], next((c for c in caps if c["sym"] == p["sup"]), None)
+        n_ = next((x for x in nav if x["sym"] == s), None)
+        blind[p["id"]] = [w for w, bad in (("a yield source", bool(p["bor"]) and p["yield"] is None), ("a borrow rate", bool(p["bor"]) and p["borrow"] is None),
+                                           ("a market cap", bool(c) and not c["mcap"]), ("a NAV", bool(n_) and not n_["nav"])) if bad]
+    m["blind"], m["changes"] = blind, changes(hist, now, pos, blind)
     t = triage(alerts)
     # market-cap falls seen by CoinGecko: recent falls need action, older ones that have stopped are only worth knowing
     named = " ".join(t["act"] + t["watch"])
@@ -169,7 +203,7 @@ def build(now, holds, stated, ledger, coins, series, navs, hist_nav, size_ev, si
             d = 1 if d1 is not None and d1 <= -8 else 7
             t["act"].append("%s: market cap %s in %d day%s, now %s (CoinGecko). You hold %s." % (c["sym"], pct(c["ch"][d], 0), d, "" if d == 1 else "s", big(c["mcap"]), usd(c["held"])))
         elif d30 is not None and d30 <= -25 and (c["sym"] + ":") not in named:
-            t["watch"].append("%s: market cap %s over 30 days, now %s (CoinGecko); %s in the last 7." % (c["sym"], pct(d30, 0), big(c["mcap"]), pct(d7, 0, True)))
+            t["watch"].append("%s: market cap %s over 30 days, now %s (CoinGecko)%s." % (c["sym"], pct(d30, 0), big(c["mcap"]), "" if d7 is None else "; %s in the last 7" % pct(d7, 0, True)))
     m["alerts"] = t
     for r in series:
         r.pop("_t", None)
@@ -187,6 +221,9 @@ def digest(m):
         L.append("Bonuses waiting to be claimed: %s." % usd(m["open"]))
     L += ["", "NEEDS ATTENTION"]
     L += ["- " + x for x in m["alerts"]["act"]] or ["- Nothing."]
+    new = [x for x in m["changes"] if (m["now"] - x["at"]).total_seconds() <= 86400]
+    if new:
+        L += ["", "NEW AND CLOSED POSITIONS, 24H"] + ["- " + x["msg"] for x in new]
     L += ["", "APY: PROMISED VS ACTUAL", "Whole portfolio: promised %s, actual %s over 30 days." % (pct(m["promised"]), pct(m["actual30"]))]
     r = [p for p in m["pos"] if p["promised"] is not None and p["actual"] is not None]
     lag = sorted(r, key=lambda p: p["actual"] - p["promised"])
@@ -239,7 +276,7 @@ details.p{border-top:1px solid var(--line)}.hd+details.p{border-top:0}details.p>
 .key{display:flex;gap:18px;font-size:12.5px;color:var(--ink2);margin-top:12px;flex-wrap:wrap}.key span{display:inline-flex;align-items:center;gap:7px}.key i{width:18px;height:8px;border-radius:0 4px 4px 0;background:var(--accent)}.key u{width:2px;height:14px;background:var(--ink)}
 .dx{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 24px;padding:4px 20px 18px;font-size:14px}.dx dt{font-size:12.5px;color:var(--ink2)}.dx dd{margin:0;font-weight:500}.dx .w{grid-column:1/-1;font-weight:400;color:var(--ink2);font-size:13px}
 .good{color:var(--good)}.bad{color:var(--bad);font-weight:600}.mut{color:var(--ink3)}
-.t{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px}th{font-size:12.5px;font-weight:400;color:var(--ink2);text-align:right;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}td{padding:11px 14px;text-align:right;border-top:1px solid var(--line);white-space:nowrap}tbody tr:first-child td{border-top:0}th:first-child,td:first-child{text-align:left;padding-left:20px}td:first-child b{font-weight:600}th:last-child,td:last-child{padding-right:20px}
+.t{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px}th{font-size:12.5px;font-weight:400;color:var(--ink2);text-align:right;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}td{padding:11px 14px;text-align:right;border-top:1px solid var(--line);white-space:nowrap}tbody tr:first-child td{border-top:0}th:first-child,td:first-child{text-align:left;padding-left:20px}td:first-child b{font-weight:600}table[style] td:first-child{white-space:normal}th:last-child,td:last-child{padding-right:20px}
 .idx{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 28px;margin-top:12px}.idx a{display:block;text-decoration:none;padding:13px 0;border-top:1px solid var(--line)}.idx b{font-weight:600}.idx a:hover b{text-decoration:underline;text-underline-offset:4px}.idx span{display:block;color:var(--ink2);font-size:13.5px}
 svg text{font:12px Geist,system-ui,sans-serif;fill:var(--ink2)}.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12.5px;padding:5px 9px;border-radius:7px;white-space:nowrap;transform:translate(-50%,-130%);opacity:0}
 #c{position:relative}pre{white-space:pre-wrap;font:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-top:20px;max-width:760px}
@@ -319,7 +356,7 @@ def page(m):
     hero = ("<div class=hero><div><h1>%s</h1><p class=sub>You earned <b>%s</b> in the last 7 days and <b>%s</b> in the last 30.%s</p></div>"
             "<div><div class=cap><span>Earned over 30 days, bonuses included</span><b>%s</b></div>%s</div></div>") % (
         usd(m["total"]), usd(m["earned7"]), usd(m["earned30"]), mv, usd(m["earned30"], True), _chart(m["daily"]))
-    facts = ("<div class=facts><div><div class=k>Actual APY</div><div class=v>%s</div><div class=n>on everything you own, last 30 days</div></div>"
+    facts = ("<div class=facts><div><div class=k>Actual APY</div><div class=v>%s</div><div class=n>on everything you own, last 30 days; one good or bad day moves it a point or two</div></div>"
              "<div><div class=k>Promised APY</div><div class=v>%s</div><div class=n>if today's rates held, on the same total</div></div>"
              "<div><div class=k>Bonuses, 30 days</div><div class=v>%s</div><div class=n>%s waiting to be claimed</div></div>"
              "<div><div class=k>Earning nothing we can see</div><div class=v>%s</div><div class=n>idle stablecoins and deposits with no known yield</div></div></div>") % (
@@ -344,7 +381,7 @@ def page(m):
             bar += "<i style='left:%.1f%%;width:%.1f%%'></i>" % (z, max(0.6, x - z)) if ac >= 0 else "<i class=neg style='left:%.1f%%;width:%.1f%%'></i>" % (x, max(0.6, z - x))
         if pr is not None:
             bar += "<u style='left:%.1f%%'></u>" % at(pr)
-        act_txt = pct(ac) if ac is not None else "<span class=mut title='less than a week of history'>%.0f days</span>" % p["days"] if p["days"] else "<span class=mut>new</span>"
+        act_txt = pct(ac) if ac is not None else "<span class=mut title='less than two weeks of history, too little to work out a yearly rate'>%.0f days</span>" % p["days"] if p["days"] else "<span class=mut>new</span>"
         b = p["bonus"]
         bt = " and ".join(x for x in ("%s on what you supply" % pct(b["sup"], 2) if b["sup"] else "", "%s off your borrow rate" % pct(b["bor"], 2) if b["bor"] else "") if x) or "none"
         dx = "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (k, v) for k, v in (
@@ -355,7 +392,7 @@ def page(m):
         rows += ("<details class=p><summary class=r><div class=nm><b>%s%s</b><span>%s, %s</span></div><div class=num>%s</div><div class=bar>%s</div><div class=num>%s</div><div class='num %s'>%s</div><div class='num %s'>%s</div></summary><dl class=dx style='margin:0'>%s</dl></details>") % (
             E(str(p["sup"])), " / " + E(p["bor"]) if p["bor"] else "", E(p["proto"]), E(p["chain"]), usd(p["net"]), bar, pct(pr), "bad" if ac is not None and ac < 0 else "", act_txt,
             "good" if (p["earned"] or 0) > 0 else "bad" if (p["earned"] or 0) < -20 else "", usd(p["earned"], True) if p["earned"] is not None else "–", dx)
-    apy = ("<section><h2>Promised vs actual APY</h2><p>Promised is what today's rates add up to, with leverage and bonuses. Actual is what the position really earned, per year, over up to 30 days. Tap a row for its rates.</p>"
+    apy = ("<section><h2>Promised vs actual APY</h2><p>Promised is what today's rates add up to, with leverage and bonuses. Actual is what the position really earned, per year, over up to 30 days; positions younger than 14 days show their age instead, because a few days of price ticks give silly yearly rates. Tap a row for its rates.</p>"
            "<div class=key><span><i></i>Actual</span><span><u></u>Promised</span></div><div class=box><div class='r hd'><div>Position</div><div class=num>Value</div><div></div><div class=num>Promised</div><div class=num>Actual</div><div class=num>Earned</div></div>%s</div></section>") % rows
 
     cr = ""
@@ -375,7 +412,9 @@ def page(m):
     wl = "".join("<tr><td><b>%s</b></td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (E(w["sym"]), E(w["chain"] or ""), "{:,.0f}".format(w["amount"]), usd(w["usd"]), pct(w["yield"], 1) if w["yield"] is not None else "0%") for w in m["wallet"])
     wal = "<section><h2>In your wallet</h2><div class='box t'><table><thead><tr><th>Token</th><th>Chain</th><th>Amount</th><th>Value</th><th>Token's own yield</th></tr></thead><tbody>%s</tbody></table></div></section>" % wl if wl else ""
     more = "<section id=more><h2>More detail</h2><div class=idx>%s</div></section>" % "".join("<a href=%s><b>%s</b><span>%s</span></a>" % (h, E(t), E(d)) for h, t, d in INDEX)
-    return _shell("My DeFi", nav + hero + facts + act + apy + caps + navs + wal + more, m)
+    ch = "".join("<tr><td>%s</td><td>%s</td></tr>" % (E(x["msg"]), x["at"].strftime("%d %b, %H:%M")) for x in m["changes"])
+    chg = "<section><h2>New and closed positions</h2><p>Your wallets are re-read about every 10 minutes. If they could not be read for 4 hours, that shows up under what needs your attention.</p><div class='box t'><table style='min-width:0'><tbody>%s</tbody></table></div></section>" % (ch or "<tr><td>None in the last 7 days</td></tr>")
+    return _shell("My DeFi", nav + hero + facts + act + chg + apy + caps + navs + wal + more, m)
 
 
 def digest_page(m, text):

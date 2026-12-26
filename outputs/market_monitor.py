@@ -40,6 +40,8 @@ CG_IDS = {
     "GHO": "gho", "RLUSD": "ripple-usd", "PYUSD": "paypal-usd", "crvUSD": "crvusd",
     "sfrxUSD": "staked-frax-usd", "USDT": "tether", "USDC": "usd-coin", "USDT0": "usdt0",
     "sUSDai": "susdai", "ONyc": "onyc", "mGLOBAL": "midas-fasanara-global-open",
+    "syrupUSDG": "syrup-usdg", "reUSD": "re-protocol-reusd", "reUSDe": "re-protocol-reusde", "mF-ONE": "midas-mf-one",
+    "PRIME": "hastra-prime", "PST": "payfi-strategy-token-usdc",
 }
 
 # alert thresholds
@@ -276,7 +278,8 @@ def fetch_fluid(holds):
             "market": "vault " + v["address"][:8],
             "borrow_apy": f(v["borrowRate"]["vault"]["rate"], 0) / 10000.0,
             "supply_apy": f(v["supplyRate"]["vault"]["rate"], 0) / 10000.0,
-            "utilization": (tot_b / lim) if lim else None,  # share of the vault borrow cap used
+            "utilization": (tot_b / lim) if lim and tot_b <= 1.5 * lim else None,  # a cap cut far below the debt means new borrowing is closed, not that the pool is full
+             # share of the vault borrow cap used
             "liquidity_usd": f(v["borrowable"], 0) / 10 ** dec * px,  # what can still be borrowed
             "market_debt_usd": tot_b / 10 ** dec * px,
             "market_supply_usd": f(v["totalSupply"], 0) / 10 ** sdec * spx,
@@ -499,6 +502,10 @@ def fetch_coins(holds):
     syms = set()
     for h in holds:
         syms.update(s for s in (h["sup"], h["bor"]) if s)
+    try:        # tokens idle in the wallet stay watched too
+        syms.update(TOKEN_ALIAS.get(t.get("token"), t.get("token")) for t in json.load(open(sorted(SNAPS.glob("2*.json"))[-1])).get("walletTokens") or [] if (t.get("usd") or 0) >= 500)
+    except Exception:  # noqa: BLE001
+        pass
     ids = {s: CG_IDS[s] for s in syms if s in CG_IDS}
     out = {}
     if ids:
@@ -1701,6 +1708,7 @@ ONCHAIN_NAV = {  # symbol -> (rpc, price feed). Midas token NAVs are published o
 VAULT_NAV = {  # ERC-4626 vaults whose real redemption rate is on-chain; Rabby's mark for these is rounded/stale
     "syrupUSDT": "0x356B8d89c1e1239Cbbb9dE4815c39A1474d5BA7D",
     "syrupUSDC": "0x80ac24aA929eaF5013f6436cdA2a7ba190f5Cc0b",
+    "syrupUSDG": "0x87b65c4aaffa76881f9e96f3e7ed945ddfc3cd7a",
 }
 ARCHIVE_RPC = "https://eth.drpc.org"
 ARCHIVE_RPCS = ["https://eth.drpc.org", "https://rpc.mevblocker.io", "https://eth-mainnet.public.blastapi.io"]   # all serve historical state; rotate on rate limits
@@ -3589,6 +3597,7 @@ def write_digest(holds, alerts, snap_ts):
                      + ". pos/quote/scan/yield are Grokbot's browser jobs; Aave pages are read by the cloud job itself.")
     out = {"generated": NOW.isoformat(timespec="seconds"), "snapshot": snap_ts,
            "headline": "DeFi %s | %s | %d critical" % (_fm(rep_now), "7d earned " + _fm((W_.get(7) or {}).get("earned")), len(crit)),
+           "events": [{"key": x["key"], "msg": x["msg"], "at": x["at"].isoformat(timespec="minutes")} for x in ((CTX.get("home") or {}).get("changes") or []) if (NOW - x["at"]).total_seconds() <= 86400],
            "message": CTX.get("digest_text") or "\n".join(lines),
            "critical": [{"key": a["key"], "msg": a["msg"],
                          "since": datetime.fromtimestamp(seen[a["key"]]["first"], timezone.utc).isoformat(timespec="seconds"),
@@ -3652,6 +3661,13 @@ def main():
     except Exception as e:  # noqa: BLE001
         print("bonuses failed:", e, file=sys.stderr)
     navs = {}       # NAV per token held, from the issuer or its on-chain rate
+    if any(h["sup"] == "ONyc" for h in holds):
+        try:        # OnRe publishes the fund's NAV
+            r_ = http("https://core.api.onre.finance/data/nav", timeout=25)["data"][0]
+            if 0.9 < f(r_["net_asset_value"], 0) < 2:
+                navs["ONyc"] = f(r_["net_asset_value"])
+        except Exception as e:  # noqa: BLE001
+            print("ONyc NAV failed:", str(e)[:80], file=sys.stderr)
     for h in holds:
         v_ = nav_now.get(h["sup"]) or (yz.get(h["id"]) or {}).get("exchange_rate")
         if v_ and h["sup"] not in navs:
@@ -3734,7 +3750,7 @@ def main():
     try:
         import home
         M_ = home.build(NOW, holds_nav, STATED, LEDGER, coins, series, navs, hist_nav, size_eval(size, series), size, alerts, BONUS, wal,
-                        reported_at(CTX["hist_end"]), wal_yield, (NOW - hist[-1][0]).total_seconds() / 3600.0 if hist else None)
+                        reported_at(CTX["hist_end"]), wal_yield, hist, (NOW - hist[-1][0]).total_seconds() / 3600.0 if hist else None)
         CTX["digest_text"], CTX["home"] = home.digest(M_), M_
         (ROOT / "index.html").write_text(home.page(M_))
         (ROOT / "digest.html").write_text(home.digest_page(M_, CTX["digest_text"]))
