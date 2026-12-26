@@ -4,7 +4,7 @@
    "key": "pos:aavev3-ethereum-mglobal-rlusd",
    "label": "Aave V3 Ethereum mGLOBAL",
    "url": "https://app.aave.com/dashboard/?marketName=proto_horizon_v3",
-   "ts": "2026-12-26T16:43:10Z",
+   "ts": "2026-12-26T16:53:11Z",
    "source": "cloud browser (watch-only)",
    "values": {
     "net_apy": -14.62,
@@ -23,17 +23,17 @@
     },
     "debts": {
      "RLUSD": {
-      "amount": 23612.75,
-      "usd": 23610.57,
+      "amount": 23612.76,
+      "usd": 23610.58,
       "apy": 3.82
      },
      "USDC": {
-      "amount": 21006.96,
-      "usd": 21003.62,
+      "amount": 21006.98,
+      "usd": 21003.65,
       "apy": 4.23
      }
     },
-    "debt_usd": 44614.19,
+    "debt_usd": 44614.23,
     "borrow_apy": 4.013,
     "borrow_apy_before_incentives": 4.97,
     "borrow_power_used": 99.52
@@ -44,7 +44,7 @@
    "key": "pos:aavev3-plasma-susde-usdt0",
    "label": "Aave V3 Plasma sUSDe",
    "url": "https://app.aave.com/dashboard/?marketName=proto_plasma_v3",
-   "ts": "2026-12-26T16:43:30Z",
+   "ts": "2026-12-26T16:53:31Z",
    "source": "cloud browser (watch-only)",
    "values": {
     "net_apy": -41.62,
@@ -64,31 +64,31 @@
     "debts": {
      "USDT0": {
       "amount": 241730.0,
-      "usd": 241510.0,
+      "usd": 241520.0,
       "apy": 4.13
      }
     },
-    "debt_usd": 241510.0,
+    "debt_usd": 241520.0,
     "borrow_apy": 4.13,
     "borrow_apy_before_incentives": 4.73,
     "borrow_power_used": 99.76
    },
-   "note": "Supply sUSDe 0.00% (row APY = Aave incentive/bonus). Borrow rows: USDT0 $241510 at 4.13%. Read by the cloud job in watch-only mode."
+   "note": "Supply sUSDe 0.00% (row APY = Aave incentive/bonus). Borrow rows: USDT0 $241520 at 4.13%. Read by the cloud job in watch-only mode."
   },
   {
    "key": "pos:morpho-arc-syrupusdc-usdc",
    "label": "Morpho Arc syrupUSDC",
    "url": "https://app.morpho.org/arc/variable/0x28b684e2283b59170abacad24b15484c2606339183fe37d8fd7cf96478c9b684/usdc-syrupusdc",
-   "ts": "2026-12-26T16:43:46Z",
+   "ts": "2026-12-26T16:53:47Z",
    "source": "cloud browser (watch-only)",
    "values": {
     "borrow_apy": 2.11,
     "health": 1.053,
     "utilization": 85.46,
-    "debt_usd": 178260.0,
+    "debt_usd": 178270.0,
     "collateral_usd": 205070.0,
-    "net_value_usd": 26810.0,
-    "accrued_interest_usd": 369.1,
+    "net_value_usd": 26800.0,
+    "accrued_interest_usd": 369.39,
     "market_id": "0x28b684e2283b59170abacad24b15484c2606339183fe37d8fd7cf96478c9b684",
     "native_rate": 8.22,
     "reward_token": "USDC",
@@ -103,7 +103,7 @@
    "key": "pos:morpho-ethereum-mf-one-usdc",
    "label": "Morpho Ethereum mF-ONE",
    "url": "https://app.morpho.org/ethereum/variable/0xef2c308b5abecf5c8750a1aa82b47c558005feb7a03f4f8e1ad682d71ac8d0ba/usdc-mf-one",
-   "ts": "2026-12-26T16:43:56Z",
+   "ts": "2026-12-26T16:53:54Z",
    "source": "cloud browser (watch-only)",
    "values": {
     "borrow_apy": 7.01,
@@ -112,7 +112,7 @@
     "debt_usd": 63050.0,
     "collateral_usd": 79040.0,
     "net_value_usd": 15990.0,
-    "accrued_interest_usd": 4740.73,
+    "accrued_interest_usd": 4741.02,
     "market_id": "0xef2c308b5abecf5c8750a1aa82b47c558005feb7a03f4f8e1ad682d71ac8d0ba",
     "native_rate": 7.01,
     "instant_rate": 6.9,
@@ -125,7 +125,7 @@
    "key": "pos:morpho-ethereum-pt-reusd-20may2027-usdt",
    "label": "Morpho Ethereum PT-reUSD-20MAY2027",
    "url": "https://app.morpho.org/ethereum/variable/0xcafdf03ed1f5eeb2cce2107dd0ba55faa56b86757b8b4737dccc3b0734acf7ec/usdt-pt-reusd-20may2027",
-   "ts": "2026-12-26T16:44:02Z",
+   "ts": "2026-12-26T16:54:01Z",
    "source": "cloud browser (watch-only)",
    "values": {
     "borrow_apy": 4.05,
@@ -134,7 +134,7 @@
     "debt_usd": 42840.0,
     "collateral_usd": 49400.0,
     "net_value_usd": 6560.0,
-    "accrued_interest_usd": 42.34,
+    "accrued_interest_usd": 42.37,
     "market_id": "0xcafdf03ed1f5eeb2cce2107dd0ba55faa56b86757b8b4737dccc3b0734acf7ec",
     "native_rate": 4.05,
     "instant_rate": 4.18,
@@ -147,7 +147,7 @@
    "key": "pos:aavev3-monad-syrupusdc-gho",
    "label": "Aave V3 Monad syrupUSDC",
    "url": "https://app.aave.com/dashboard/?marketName=proto_monad_v3",
-   "ts": "2026-12-26T16:43:20Z",
+   "ts": "2026-12-26T16:53:21Z",
    "source": "cloud browser (watch-only)",
    "values": {
     "net_apy": -39.56,
