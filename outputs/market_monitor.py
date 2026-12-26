@@ -139,13 +139,16 @@ def pos_id(p, sup, bor, learn=False):
     return ("%s|%s" % (key, tok)).replace(" ", "")
 
 
+TOKEN_ALIAS = {"USD\u20ae0": "USDT0", "ONYC": "ONyc"}
+
+
 def _with_wallet(snap):
     """Snapshot positions plus one row for tokens sitting idle in the wallet, so totals include them and
     money moved between the wallet and a position does not look like a gain or a loss."""
     pos = []
-    for q in snap.get("positions") or []:      # one name per token: Rabby writes USDT0 with a special character on some chains
-        if "\u20ae" in json.dumps([q.get("supplied"), q.get("borrowed")], ensure_ascii=False):
-            q = dict(q, **{k: [dict(t, token=str(t.get("token")).replace("\u20ae", "T")) for t in q.get(k) or []] for k in ("supplied", "borrowed")})
+    for q in snap.get("positions") or []:      # one name per token, whatever the source calls it
+        if any(str(t.get("token")) in TOKEN_ALIAS for k in ("supplied", "borrowed") for t in q.get(k) or []):
+            q = dict(q, **{k: [dict(t, token=TOKEN_ALIAS.get(str(t.get("token")), t.get("token"))) for t in q.get(k) or []] for k in ("supplied", "borrowed")})
         pos.append(q)
     w = sum(t.get("usd") or 0 for t in (snap.get("walletTokens") or []))
     if w >= 1000:
@@ -520,6 +523,34 @@ def fetch_coins(holds):
 CG_PLATFORM = {"Ethereum": "ethereum", "Mantle": "mantle", "Plasma": "plasma", "Monad": "monad", "Solana": "solana", "Base": "base"}
 
 
+def watch_wallet_tokens(coins):
+    """(wallet tokens, {token: NAV}, {token: own yield %}) for tokens idle in the wallet, so they stay watched when they leave a position."""
+    try:
+        wal = [dict(t, token=TOKEN_ALIAS.get(t.get("token"), t.get("token"))) for t in json.load(open(sorted(SNAPS.glob("2*.json"))[-1])).get("walletTokens") or []]
+    except Exception:  # noqa: BLE001
+        return [], {}, {}
+    navs, ys = {}, {}
+    for t in wal:
+        sym, addr, plat = t.get("token"), str(t.get("id") or ""), CG_PLATFORM.get(t.get("chain"))
+        if (t.get("usd") or 0) < 500 or sym in STABLE_DEBT or not addr.startswith("0x"):
+            continue
+        if not coins.get(sym) and plat:
+            try:
+                md = (http(f"https://api.coingecko.com/api/v3/coins/{plat}/contract/{addr}", timeout=25).get("market_data")) or {}
+                if (md.get("current_price") or {}).get("usd"):
+                    coins[sym] = {"price": md["current_price"]["usd"], "mcap": (md.get("market_cap") or {}).get("usd") or 0, "ch24": md.get("price_change_percentage_24h"),
+                                  "ch7d": md.get("price_change_percentage_7d"), "supply": md.get("circulating_supply"), "src": "coingecko-contract"}
+            except Exception as e:  # noqa: BLE001
+                print("wallet token price failed", sym, str(e)[:80], file=sys.stderr)
+        try:
+            pts = http(YZ + "/intrinsic-apy/intraday?asset_address=%s&asset_symbol=%s" % (addr, urllib.request.quote(sym)))["data"]
+            if pts:
+                navs[sym], ys[sym] = pts[-1].get("exchange_rate"), pts[-1].get("intrinsic_apy")
+        except Exception as e:  # noqa: BLE001
+            print("wallet token NAV failed", sym, str(e)[:80], file=sys.stderr)
+    return wal, navs, ys
+
+
 def coins_by_contract(holds, yz, coins):
     """CoinGecko lookup by contract for collateral tokens the id map does not cover."""
     for h in holds:
@@ -811,8 +842,13 @@ def evaluate(holds, obs, coins, readings, series):
         # negative carry using a browser-read collateral yield (if Grokbot supplied one)
         ry = readings.get("yield:" + (h["sup"] or ""))
         cy = f(((ry or {}).get("values") or {}).get("apy"))
-        if cy is not None and ba is not None and cy / 100.0 < ba:
-            add("critical", h["id"] + ":carry", f"{name}: collateral yield {cy:.2f}% < borrow {ba:.2%} - negative carry")
+        mk = BONUS.rate(h["id"])
+        day = [((r_.get("obs") or {}).get(h["id"]) or {}).get("borrow_apy") for r_ in series if (NOW - datetime.fromisoformat(r_["ts"])).total_seconds() <= 86400]
+        day = [x for x in day if x is not None]
+        if cy is not None and len(day) >= 6:
+            b_, y_ = sum(day) / len(day) * 100 - mk["bor"], cy + mk["sup"]
+            if b_ > y_ + 0.25:
+                add("warn", h["id"] + ":carry", f"{name}: costs more than it earns; over the last 24h it borrowed at {b_:.1f}% against a {y_:.1f}% yield, bonuses included")
         # pendle-style expiry inside token symbol
         for tok in (h["sup"], h["bor"]):
             m = re.search(r"(\d{1,2})([A-Z]{3})(20\d\d)", tok or "")
@@ -1150,7 +1186,7 @@ tr:last-child td{border-bottom:0}th:first-child,td:first-child{text-align:left;p
 .alerts li.crit{border-left:3px solid var(--dn)}.alerts li.warn{border-left:3px solid var(--warn)}.alerts li.ok{border-left:3px solid var(--up)}
 .note{color:var(--mut);font-size:12px;margin:8px 2px}
 """
-PAGES = [("monitor.html", "Dashboard"), ("ledger.html", "Ledger"), ("details.html", "Details"), ("value.html", "Value over time"), ("returns.html", "Returns"), ("collateral.html", "Collateral"), ("snapshots.html", "Snapshots"), ("markets.html", "Markets"), ("reconcile.html", "Reconcile"), ("alerts.html", "Alerts")]
+PAGES = [("index.html", "Main page"), ("monitor.html", "All positions"), ("ledger.html", "Ledger"), ("details.html", "Details"), ("value.html", "Value over time"), ("returns.html", "Returns"), ("collateral.html", "Collateral"), ("snapshots.html", "Snapshots"), ("markets.html", "Markets"), ("reconcile.html", "Reconcile"), ("alerts.html", "Alerts")]
 
 
 def _page(fname, title, body, snap_ts, age_h):
@@ -2054,6 +2090,10 @@ def size_alerts(size, series):
                 continue
             if worst:
                 sev, ch, d_, pv, cur = worst
+                w7 = row.get(7)
+                if sev == "critical" and d_ >= 14 and w7 and w7[0] > SIZE_THR[7][0]:
+                    al.append({"sev": "warn", "key": "size:%s:%s" % (sy, src[:12]), "msg": "%s: %s %+.0f%% in %dd ($%.0fM -> $%.0fM), but only %+.0f%% in the last 7 days" % (sy, src, ch * 100, d_, pv / 1e6, cur / 1e6, w7[0] * 100)})
+                    continue
                 al.append({"sev": sev, "key": "size:%s:%s" % (sy, src[:12]),
                            "msg": "%s: %s %+.0f%% in %dd ($%.0fM -> $%.0fM)%s" % (sy, src, ch * 100, d_, pv / 1e6, cur / 1e6, " - money leaving" if sev == "critical" else "")})
     for src, x in llama_seen.items():
@@ -3268,6 +3308,12 @@ def build_ledger(days=35):
                 e_ = W_["per"].setdefault(pid, {"e": 0.0, "h": 0.0, "eq": 0.0})
                 e_["eq"] += max((a.get(pid) or {}).get("net", 0.0), 0.0) * i["gap_h"]
                 e_["hrs"] = e_.get("hrs", 0.0) + i["gap_h"]
+    days_ = [0.0] * 30
+    for i in ivs:
+        k = int((end - i["t1"]).total_seconds() // 86400)
+        if 0 <= k < 30:
+            days_[k] += i["e"]
+    res["daily"] = [(end - timedelta(days=k), days_[k] + BONUS.window(end - timedelta(days=k), 1)[0]) for k in range(29, -1, -1)]
     for w, W_ in res["windows"].items():
         bt, bper, bcl = BONUS.window(end, w)
         rw = sum(i["rw"] for i in ivs if i["t1"] > end - timedelta(days=w))
@@ -3543,7 +3589,7 @@ def write_digest(holds, alerts, snap_ts):
                      + ". pos/quote/scan/yield are Grokbot's browser jobs; Aave pages are read by the cloud job itself.")
     out = {"generated": NOW.isoformat(timespec="seconds"), "snapshot": snap_ts,
            "headline": "DeFi %s | %s | %d critical" % (_fm(rep_now), "7d earned " + _fm((W_.get(7) or {}).get("earned")), len(crit)),
-           "message": "\n".join(lines),
+           "message": CTX.get("digest_text") or "\n".join(lines),
            "critical": [{"key": a["key"], "msg": a["msg"],
                          "since": datetime.fromtimestamp(seen[a["key"]]["first"], timezone.utc).isoformat(timespec="seconds"),
                          "new": now_ts - seen[a["key"]]["first"] < 25 * 60} for a in crit],
@@ -3589,6 +3635,7 @@ def main():
     coins = fetch_coins(holds)
     yz = fetch_yieldz(holds)
     coins = coins_by_contract(holds, yz, coins)
+    wal, wal_nav, wal_yield = watch_wallet_tokens(coins)
     readings = load_readings()
     log_yzprime(readings)
     series = load_series()
@@ -3600,6 +3647,18 @@ def main():
     print('NAV sources:', {k: round(v, 5) for k, v in nav_now.items()}, '| still on Rabby mark:', [k.split('|')[2] for k, v in basis.items() if v != 'fund NAV'])
     div = divergence(holds_nav, holds, hist_nav)
     aum = fetch_aum(holds, yz, nav_now, coins, obs)
+    try:
+        BONUS.fetch(holds)
+    except Exception as e:  # noqa: BLE001
+        print("bonuses failed:", e, file=sys.stderr)
+    navs = {}       # NAV per token held, from the issuer or its on-chain rate
+    for h in holds:
+        v_ = nav_now.get(h["sup"]) or (yz.get(h["id"]) or {}).get("exchange_rate")
+        if v_ and h["sup"] not in navs:
+            navs[h["sup"]] = v_
+    for k_, v_ in wal_nav.items():
+        if v_ and k_ not in navs:
+            navs[k_] = v_
     alerts = evaluate(holds, obs, coins, readings, series)
     alerts += collateral_alerts(holds, coins, yz, series)
     alerts += aum_alerts(aum, series)
@@ -3628,6 +3687,7 @@ def main():
                    "aum": {k: round(v["usd"]) for k, v in aum.items() if v.get("usd")},
                    "supply": {k: round(v["supply"], 2) for k, v in aum.items()},
                    "size": {k: {n: round(x) for n, x in v["src"].items()} for k, v in size.items()},
+                   "nav": {k: round(v, 6) for k, v in navs.items()},
                    "div": {k: round(v["gap"], 5) for k, v in div.items() if v.get("gap") is not None}})
     with open(MON / "series.jsonl", "w") as fh:
         for r in series:
@@ -3651,10 +3711,6 @@ def main():
     rep = {o: reported_at(_T0 - timedelta(hours=o)) for o in MATRIX_OFFSETS}
     mx = matrix_html(matrix_data(holds_all, hist_nav, yz, apyh), rep)
     try:
-        BONUS.fetch(holds)
-    except Exception as e:  # noqa: BLE001
-        print("bonuses failed:", e, file=sys.stderr)
-    try:
         build_ledger()
     except Exception as e:  # noqa: BLE001
         print("ledger failed:", e, file=sys.stderr)
@@ -3676,9 +3732,16 @@ def main():
         except Exception as e:  # noqa: BLE001
             print("publish copy failed", _f, e, file=sys.stderr)
     try:
-        shutil.copy(ROOT / "docs" / "monitor.html", ROOT / "index.html")     # the main link opens this dashboard
+        import home
+        M_ = home.build(NOW, holds_nav, STATED, LEDGER, coins, series, navs, hist_nav, size_eval(size, series), size, alerts, BONUS, wal,
+                        reported_at(CTX["hist_end"]), wal_yield, (NOW - hist[-1][0]).total_seconds() / 3600.0 if hist else None)
+        CTX["digest_text"], CTX["home"] = home.digest(M_), M_
+        (ROOT / "index.html").write_text(home.page(M_))
+        (ROOT / "digest.html").write_text(home.digest_page(M_, CTX["digest_text"]))
     except Exception as e:  # noqa: BLE001
-        print("index copy failed", e, file=sys.stderr)
+        import traceback
+        traceback.print_exc()
+        print("home page failed:", e, file=sys.stderr)
     try:
         write_digest(holds_nav, alerts, snap_ts)
     except Exception as e:  # noqa: BLE001

@@ -173,10 +173,10 @@ class Bonuses:
         for r in self.rows:
             if not r.get("t0"):
                 continue
-            t1 = min(r["t1"], e_)
+            t1 = min(r["t1"], time.time())      # what was earned so far is spread from the campaign's start until now
             if t1 <= r["t0"]:
                 continue
-            x = r["earned_usd"] * max(0.0, t1 - max(r["t0"], s_)) / (t1 - r["t0"])
+            x = r["earned_usd"] * max(0.0, min(t1, e_) - max(r["t0"], s_)) / (t1 - r["t0"])
             if x > 0:
                 tot += x
                 per[r["pid"]] = per.get(r["pid"], 0.0) + x
