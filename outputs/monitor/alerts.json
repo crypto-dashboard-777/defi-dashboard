@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-26T19:14:01+00:00",
+ "ts": "2026-12-26T19:24:00+00:00",
  "alerts": [
   {
    "sev": "critical",
@@ -49,7 +49,7 @@
   {
    "sev": "warn",
    "key": "stale:snapshot",
-   "msg": "no fresh snapshot for 3.1 hours (the Mac may be asleep): every number on the dashboard is that old"
+   "msg": "no fresh snapshot for 3.3 hours (the Mac may be asleep): every number on the dashboard is that old"
   },
   {
    "sev": "warn",
@@ -59,22 +59,22 @@
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Arbitrum|sUSDai|GHO",
-   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 11816 min old"
+   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 11826 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Ethereum|reUSD|USDT",
-   "msg": "Fluid Ethereum reUSD/USDT: page reading is 11816 min old"
+   "msg": "Fluid Ethereum reUSD/USDT: page reading is 11826 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
-   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 11816 min old"
+   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 11826 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Plasma|sUSDai|USDT0",
-   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 11816 min old"
+   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 11826 min old"
   }
  ]
 }
