@@ -1,9 +1,9 @@
 {
- "generated": "2026-12-26T21:19:54+00:00",
- "snapshot": "2026-12-26 21:18:23",
- "headline": "DeFi $500.7k | 7d earned $1,740 | 2 critical",
+ "generated": "2026-12-26T21:29:54+00:00",
+ "snapshot": "2026-12-26 21:28:24",
+ "headline": "DeFi $500.7k | 7d earned $1,800 | 2 critical",
  "events": [],
- "message": "DeFi digest, Sat 26 Dec 21:19 UTC\n\nTOTAL $500,722\nEarned: +$144 in 24h, +$1,740 in 7 days, +$4,984 in 30 days (bonuses included, $834 of the 30-day figure).\nBonuses waiting to be claimed: $139.\n\nNEEDS ATTENTION\n- Close to liquidation: Aave V4 Ethereum syrupUSDG/USDG (health 1.010), Aave V4 Ethereum sUSDe/USDT (health 1.012)\n\nAPY: PROMISED VS ACTUAL\nWhole portfolio: promised 15.7%, actual 12.1% over 30 days.\n- Behind: PRIME/USDC on Loopscale, promised 41%, actual 14%\n- Behind: reUSD/USDT on Fluid, promised 19%, actual 9%\n- Behind: mF-ONE/USDC on Morpho, promised 9%, actual 2%\n- Behind: sUSDai/USDT0 on Fluid, promised 17%, actual 10%\n- Ahead: sUSDe/USDT on Aave V4, promised 9%, actual 28%\n- Ahead: sUSDai/GHO on Fluid, promised 20%, actual 36%\n\nMARKET CAP (CoinGecko)\n- sUSDe $813M: 0% 1d, \u22121% 7d, \u221228% 30d\n\nNAV VS MARKET PRICE\n- reUSDe trades \u22123.1% vs NAV ($1.4200 vs $1.4652)\n\nWORTH WATCHING\n- Morpho Ethereum mF-ONE/USDC: costs more than it earns; over the last 24h it borrowed at 8.2% against a 7.3% yield, bonuses included\n- reUSD: on-chain supply x price -52% in 30d ($317M -> $153M), but only -2% in the last 7 days\n- Health 1.02 to 1.04, normal for these loops: Aave V3 Monad syrupUSDC/GHO 1.023, Aave V3 Plasma sUSDe/USDT0 1.025, Fluid Arbitrum sUSDai/GHO 1.026, Kamino Solana PST/PYUSD 1.028, Fluid Arbitrum sUSDai/USDT0 1.032, Fluid Ethereum reUSD/USDT 1.039\n- sUSDe: market cap \u221228% over 30 days, now $813M (CoinGecko); \u22121% in the last 7.",
+ "message": "DeFi digest, Sat 26 Dec 21:29 UTC\n\nTOTAL $500,710\nEarned: +$138 in 24h, +$1,800 in 7 days, +$4,979 in 30 days (bonuses included, $834 of the 30-day figure).\nBonuses waiting to be claimed: $139.\n\nNEEDS ATTENTION\n- Close to liquidation: Aave V4 Ethereum syrupUSDG/USDG (health 1.010), Aave V4 Ethereum sUSDe/USDT (health 1.012)\n\nAPY: PROMISED VS ACTUAL\nWhole portfolio: promised 15.8%, actual 12.1% over 30 days.\n- Behind: PRIME/USDC on Loopscale, promised 41%, actual 14%\n- Behind: reUSD/USDT on Fluid, promised 19%, actual 9%\n- Behind: mF-ONE/USDC on Morpho, promised 9%, actual 2%\n- Behind: sUSDai/USDT0 on Fluid, promised 17%, actual 10%\n- Ahead: sUSDe/USDT on Aave V4, promised 9%, actual 28%\n- Ahead: sUSDai/GHO on Fluid, promised 20%, actual 36%\n\nMARKET CAP (CoinGecko)\n- ONyc $255M: \u2013 1d, \u2013 7d, +190% 30d\n- sUSDe $813M: 0% 1d, \u22121% 7d, \u221228% 30d\n- PRIME $304M: \u2013 1d, \u2013 7d, \u221227% 30d\n- sfrxUSD $32M: 0% 1d, +7% 7d, \u221265% 30d\n- reUSD $157M: 0% 1d, \u22123% 7d, \u221253% 30d\n\nNAV VS MARKET PRICE\n- reUSDe trades \u22123.1% vs NAV ($1.4200 vs $1.4652)\n- mGLOBAL trades \u22121.5% vs NAV ($1.0230 vs $1.0384), was \u22121.6% a week ago\n\nWORTH WATCHING\n- Morpho Ethereum mF-ONE/USDC: costs more than it earns; over the last 24h it borrowed at 8.2% against a 7.3% yield, bonuses included\n- reUSD: on-chain supply x price -52% in 30d ($317M -> $153M), but only -2% in the last 7 days\n- Health 1.02 to 1.04, normal for these loops: Aave V3 Monad syrupUSDC/GHO 1.023, Aave V3 Plasma sUSDe/USDT0 1.025, Fluid Arbitrum sUSDai/GHO 1.026, Kamino Solana PST/PYUSD 1.027, Fluid Arbitrum sUSDai/USDT0 1.032, Fluid Ethereum reUSD/USDT 1.039\n- sUSDe: market cap \u221228% over 30 days, now $813M (CoinGecko); \u22121% in the last 7.\n- PRIME: market cap \u221227% over 30 days, now $304M (CoinGecko).\n- sfrxUSD: market cap \u221265% over 30 days, now $32M (CoinGecko); +7% in the last 7.",
  "critical": [
   {
    "key": "AaveV4|Ethereum|syrupUSDG|USDG:hf",
@@ -49,14 +49,18 @@
   },
   {
    "key": "Kamino|Solana|PST|PYUSD:hf",
-   "msg": "Kamino Solana PST/PYUSD: health 1.028 (< 1.04)"
+   "msg": "Kamino Solana PST/PYUSD: health 1.027 (< 1.04)"
+  },
+  {
+   "key": "debtpeg:crvUSD",
+   "msg": "crvUSD (debt) trades at $0.9974, below 0.9975: valued at market"
   }
  ],
  "context": [],
  "stale": {
   "page": {
    "count": 4,
-   "oldest_h": 199.0,
+   "oldest_h": 199.2,
    "keys": [
     "Fluid|Arbitrum|sUSDai|GHO",
     "Fluid|Ethereum|reUSD|USDT",
@@ -65,22 +69,22 @@
    ]
   }
  },
- "total": 500722.1896843873,
- "change_24h": 255.77928087720647,
- "change_24h_span_h": 25.5,
- "change_7d": -7605.113584264298,
- "change_7d_span_h": 167.9,
+ "total": 500709.58159343316,
+ "change_24h": 243.17118992307223,
+ "change_24h_span_h": 25.6,
+ "change_7d": -7617.721675218432,
+ "change_7d_span_h": 168.0,
  "moves": {
-  "span_h": 25.5,
+  "span_h": 25.6,
   "positions": [
    {
     "id": "CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
     "name": "CurveLlamaLend Ethereum sfrxUSD/crvUSD",
     "net_then": 26962,
-    "net_now": 26890,
-    "change": -72,
+    "net_now": 26891,
+    "change": -71,
     "why": "price and interest",
-    "price_effect": -66
+    "price_effect": -65
    },
    {
     "id": "AaveV4|Ethereum|sUSDe|USDT",
@@ -146,15 +150,6 @@
     "price_effect": 39
    },
    {
-    "id": "Kamino|Solana|PST|PYUSD",
-    "name": "Kamino Solana PST/PYUSD",
-    "net_then": 28344,
-    "net_now": 28365,
-    "change": 21,
-    "why": "price and interest",
-    "price_effect": 48
-   },
-   {
     "id": "Loopscale|Solana|ONyc|USDC",
     "name": "Loopscale Solana ONyc/USDC",
     "net_then": 49617,
@@ -162,6 +157,15 @@
     "change": 19,
     "why": "price and interest",
     "price_effect": 47
+   },
+   {
+    "id": "Kamino|Solana|PST|PYUSD",
+    "name": "Kamino Solana PST/PYUSD",
+    "net_then": 28344,
+    "net_now": 28356,
+    "change": 12,
+    "why": "price and interest",
+    "price_effect": 39
    },
    {
     "id": "Fluid|Plasma|sUSDai|USDT0",
@@ -230,10 +234,10 @@
     "id": "AaveV3|Ethereum|mGLOBAL|RLUSD",
     "name": "AaveV3 Ethereum mGLOBAL/RLUSD",
     "net_then": 15166,
-    "net_now": 15168,
-    "change": 2,
+    "net_now": 15163,
+    "change": -2,
     "why": "price and interest",
-    "price_effect": 5
+    "price_effect": 1
    },
    {
     "id": "Morpho|Arc|syrupUSDC|USDC",
@@ -298,18 +302,18 @@
     "change_pct": 0.031
    },
    {
-    "token": "PST",
-    "price_then": 1.15645,
-    "price_now": 1.15669,
-    "usd_effect": 36,
-    "change_pct": 0.021
-   },
-   {
     "token": "sfrxUSD",
     "price_then": 1.22687,
-    "price_now": 1.22703,
-    "usd_effect": 31,
-    "change_pct": 0.013
+    "price_now": 1.22704,
+    "usd_effect": 32,
+    "change_pct": 0.014
+   },
+   {
+    "token": "PST",
+    "price_then": 1.15645,
+    "price_now": 1.15665,
+    "usd_effect": 29,
+    "change_pct": 0.017
    },
    {
     "token": "USDC",
@@ -370,11 +374,11 @@
   "2026-12-24T22:20+00:00"
  ],
  "earned": {
-  "24h": 144.0947892902035,
-  "7d": 1740.3311430723043,
-  "30d": 4984.226048247772
+  "24h": 138.35369754892866,
+  "7d": 1800.342208137848,
+  "30d": 4978.539480946493
  },
- "moved_7d": -9175.455042344518,
+ "moved_7d": -9177.69820759393,
  "positions": [
   {
    "id": "AaveV3|Ethereum|mGLOBAL|RLUSD",
@@ -428,14 +432,14 @@
   {
    "id": "Fluid|Ethereum|reUSD|USDT",
    "net": 17691,
-   "live_return_pct": 19.0,
-   "borrow_pct": 5.63,
+   "live_return_pct": 18.9,
+   "borrow_pct": 5.64,
    "health": 1.0386
   },
   {
    "id": "CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
-   "net": 26738,
-   "live_return_pct": 26.7,
+   "net": 27272,
+   "live_return_pct": 26.2,
    "borrow_pct": 2.22,
    "health": 1.0263
   },
@@ -505,56 +509,64 @@
   {
    "id": "Kamino|Solana|PST|PYUSD",
    "net": 28345,
-   "live_return_pct": 15.2,
+   "live_return_pct": 15.5,
    "borrow_pct": 6.51,
-   "health": 1.0275
+   "health": 1.0274
   }
  ],
  "size": {
   "ONyc": {
-   "on-chain supply x price": 237508446,
-   "issuer page TVL": 256380000
+   "on-chain supply x price": 237524185,
+   "issuer page TVL": 256380000,
+   "CoinGecko market cap": 254917614
   },
   "PRIME": {
-   "on-chain supply x price": 113073176,
-   "issuer page TVL": 277500000
+   "on-chain supply x price": 113004666,
+   "issuer page TVL": 277500000,
+   "CoinGecko market cap": 303540610
   },
   "PST": {
-   "CoinGecko market cap": 439933445
+   "CoinGecko market cap": 439948971
   },
   "mF-ONE": {
    "on-chain supply x price": 66343092,
-   "issuer page TVL": 66580000
+   "issuer page TVL": 66580000,
+   "CoinGecko market cap": 66320260
   },
   "mGLOBAL": {
    "on-chain supply x price": 53711541,
-   "issuer page TVL": 50780000
+   "issuer page TVL": 50780000,
+   "CoinGecko market cap": 247287577
   },
   "reUSD": {
-   "on-chain supply x price": 153051465,
+   "on-chain supply x price": 152954120,
    "issuer page TVL": 161660000,
+   "CoinGecko market cap": 156940657,
    "DefiLlama re protocol TVL (all its products)": 260127392
   },
   "sUSDai": {
    "on-chain supply x price": 19086221,
    "issuer page TVL": 435600000,
-   "CoinGecko market cap": 417151951
+   "CoinGecko market cap": 417335013
   },
   "sUSDe": {
    "on-chain supply x price": 100021483,
-   "CoinGecko market cap": 813300927,
+   "CoinGecko market cap": 813313469,
    "DefiLlama ethena-usde protocol TVL (all its products)": 5070404304
   },
   "sfrxUSD": {
-   "on-chain supply x price": 29373332,
+   "on-chain supply x price": 29373352,
+   "CoinGecko market cap": 32140711,
    "DefiLlama frax-usd protocol TVL (all its products)": 90105334
   },
   "syrupUSDC": {
-   "on-chain supply x price": 90687282,
+   "on-chain supply x price": 90687358,
    "issuer page TVL": 1080000000,
+   "CoinGecko market cap": 642919440,
    "DefiLlama maple protocol TVL (all its products)": 1810328914
   },
   "syrupUSDG": {
+   "CoinGecko market cap": 342692125,
    "DefiLlama maple protocol TVL (all its products)": 1810328914
   }
  }
