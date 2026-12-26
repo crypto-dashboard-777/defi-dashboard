@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-26T06:38:06+00:00",
+ "ts": "2026-12-26T15:27:59+00:00",
  "alerts": [
   {
    "sev": "critical",
@@ -10,6 +10,11 @@
    "sev": "critical",
    "key": "AaveV4|Ethereum|sUSDe|USDT:hf",
    "msg": "Aave V4 Ethereum sUSDe/USDT: health 1.012 (< 1.02)"
+  },
+  {
+   "sev": "critical",
+   "key": "Fluid|Plasma|sUSDai|USDT0:util",
+   "msg": "Fluid Plasma sUSDai/USDT0: utilization 50310250631300% - exits may be blocked"
   },
   {
    "sev": "warn",
@@ -34,7 +39,7 @@
   {
    "sev": "warn",
    "key": "Morpho|Ethereum|mF-ONE|USDC:carry",
-   "msg": "Morpho Ethereum mF-ONE/USDC: costs more than it earns; over the last 24h it borrowed at 9.5% against a 7.3% yield, bonuses included"
+   "msg": "Morpho Ethereum mF-ONE/USDC: costs more than it earns; over the last 24h it borrowed at 9.4% against a 7.3% yield, bonuses included"
   },
   {
    "sev": "warn",
@@ -53,43 +58,28 @@
   },
   {
    "sev": "warn",
-   "key": "colmcup24:sfrxUSD",
-   "msg": "sfrxUSD: market cap +8.0% in 24h (big jump)"
-  },
-  {
-   "sev": "warn",
-   "key": "aumup6:PRIME",
-   "msg": "PRIME: supply x NAV +3.4% in 6h (big inflow)"
-  },
-  {
-   "sev": "warn",
    "key": "size:reUSD:on-chain sup",
    "msg": "reUSD: on-chain supply x price -52% in 30d ($317M -> $153M), but only -2% in the last 7 days"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Arbitrum|sUSDai|GHO",
-   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 11060 min old"
+   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 11590 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Ethereum|reUSD|USDT",
-   "msg": "Fluid Ethereum reUSD/USDT: page reading is 11060 min old"
+   "msg": "Fluid Ethereum reUSD/USDT: page reading is 11590 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
-   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 11060 min old"
+   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 11590 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Plasma|sUSDai|USDT0",
-   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 11060 min old"
-  },
-  {
-   "sev": "warn",
-   "key": "debtpeg:crvUSD",
-   "msg": "crvUSD (debt) trades at $0.9973, below 0.9975: valued at market"
+   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 11590 min old"
   }
  ]
 }
