@@ -37,7 +37,7 @@ KAMINO_MARKETS = {"ONyc": "47tfyEG9SsdEnUm9cw5kY9BXngQGqu3LBoop9j5uTAv8"}  # OnR
 # symbol -> CoinGecko id. Unlisted assets simply get no market cap.
 CG_IDS = {
     "sUSDe": "ethena-staked-usde", "syrupUSDC": "syrupusdc", "syrupUSDT": "syrupusdt",
-    "GHO": "gho", "RLUSD": "ripple-usd", "PYUSD": "paypal-usd", "crvUSD": "crvusd",
+    "USDG": "global-dollar", "GHO": "gho", "RLUSD": "ripple-usd", "PYUSD": "paypal-usd", "crvUSD": "crvusd",
     "sfrxUSD": "staked-frax-usd", "USDT": "tether", "USDC": "usd-coin", "USDT0": "usdt0",
     "sUSDai": "susdai", "ONyc": "onyc", "mGLOBAL": "midas-fasanara-global-open",
     "syrupUSDG": "syrup-usdg", "reUSD": "re-protocol-reusd", "reUSDe": "re-protocol-reusde", "mF-ONE": "midas-mf-one",
@@ -1709,6 +1709,8 @@ VAULT_NAV = {  # ERC-4626 vaults whose real redemption rate is on-chain; Rabby's
     "syrupUSDT": "0x356B8d89c1e1239Cbbb9dE4815c39A1474d5BA7D",
     "syrupUSDC": "0x80ac24aA929eaF5013f6436cdA2a7ba190f5Cc0b",
     "syrupUSDG": "0x87b65c4aaffa76881f9e96f3e7ed945ddfc3cd7a",
+    "sfrxUSD": "0xcf62F905562626CfcDD2261162a51fd02Fc9c5b6",    # Rabby's mark flickers by $0.004 and back, about $800 on the Curve loop
+    "sUSDe": "0x9D39A5DE30e57443BfF2A8307A4256c8797A3497",
 }
 ARCHIVE_RPC = "https://eth.drpc.org"
 ARCHIVE_RPCS = ["https://eth.drpc.org", "https://rpc.mevblocker.io", "https://eth-mainnet.public.blastapi.io"]   # all serve historical state; rotate on rate limits
@@ -1758,10 +1760,9 @@ def vault_nav_series(sym, days=16):
                 cache[key] = v
             else:
                 blk = http("https://coins.llama.fi/block/ethereum/%d" % ts, timeout=20)["height"]
-                r = http(ARCHIVE_RPC, {"jsonrpc": "2.0", "id": 1, "method": "eth_call",
-                                       "params": [{"to": addr, "data": "0x07a2d13a" + hex(10 ** dec)[2:].rjust(64, "0")}, hex(blk)]}, timeout=40)
-                if r.get("result"):
-                    cache[key] = int(r["result"], 16) / 10 ** dec
+                r = archive_call(addr, "0x07a2d13a" + hex(10 ** dec)[2:].rjust(64, "0"), blk)      # rotates between archive nodes
+                if r:
+                    cache[key] = int(r, 16) / 10 ** dec
             new += 1
         except Exception as e:  # noqa: BLE001
             print("vault nav", sym, ts, str(e)[:60], file=sys.stderr)
@@ -2246,7 +2247,7 @@ def debt_unit_price(sym, ts, rabby_px, stable):
     return 1.0 if px >= 0.9975 else px
 
 
-STABLE_DEBT = {"USDC", "USDT", "USDT0", "GHO", "PYUSD", "RLUSD", "crvUSD", "USDe", "DAI", "USDS", "frxUSD", "AUSD"}
+STABLE_DEBT = {"USDC", "USDT", "USDT0", "GHO", "PYUSD", "RLUSD", "crvUSD", "USDe", "DAI", "USDS", "frxUSD", "AUSD", "USDG"}
 
 
 def to_nav_basis(holds, hist, yz, stable=None, nav_now=None):
