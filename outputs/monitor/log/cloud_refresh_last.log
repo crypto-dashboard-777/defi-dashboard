@@ -1,10 +1,12 @@
-2026-12-27 01:14:02 UTC
+2026-12-27 01:31:09 UTC
 exit code 0 after 1 tries
+[refresh] token_list failed: HTTP Error 429: TOO MANY REQUESTS
+[refresh] token_list fetch failed: HTTP Error 429: TOO MANY REQUESTS
 [refresh] Jupiter token meta failed: <urlopen error [Errno -5] No address associated with hostname>
 [refresh] Jupiter price API failed: HTTP Error 404: Not Found
 [refresh] Rabby returned 32 raw positions across 26 protocol/chain pairs
 [refresh] 17 positions after $50 filter
-[refresh] token_list empty; used cache_token_list (38 tokens)
+[refresh] wallet tokens not fetched: reusing the previous snapshot's 4 (marked stale)
 [refresh] 4 EVM wallet tokens over $50
 [refresh] 0 Solana wallet tokens over $50
 [refresh] Loopscale API: 2 active / 12 total loans
@@ -12,10 +14,10 @@ exit code 0 after 1 tries
 [refresh]   Loan AtaLmqYF: col=PRIME $296,627  bor=USDC $258,965  net=$37,662  health=4.2%
 [refresh] Kamino: scanning 53 markets for 36RwE5mM…
 [refresh] Kamino: found 1 obligation(s)
-[refresh]   Kamino EHcNT4bM: sup=PST $174,002  bor=PYUSD $145,645  net=$28,357  health=1.0274
-[refresh] Solana DeFi via REST API: 3 positions, net=$115,702
-[refresh] Saved snapshot to /home/runner/work/defi-dashboard/defi-dashboard/outputs/snapshots/2026-12-27T01-13-33Z.json
+[refresh]   Kamino EHcNT4bM: sup=PST $174,001  bor=PYUSD $145,647  net=$28,354  health=1.0274
+[refresh] Solana DeFi via REST API: 3 positions, net=$115,699
+[refresh] Saved snapshot to /home/runner/work/defi-dashboard/defi-dashboard/outputs/snapshots/2026-12-27T01-23-32Z.json
 [refresh] Appended to /home/runner/work/defi-dashboard/defi-dashboard/outputs/debank_positions_log.xlsx
-[refresh] Positions page (106,923 bytes, 5070 snapshots) → /home/runner/work/defi-dashboard/defi-dashboard/docs/index.html
+[refresh] Positions page (106,958 bytes, 5072 snapshots) → /home/runner/work/defi-dashboard/defi-dashboard/docs/index.html
 [refresh] History page (266,563 bytes) → /home/runner/work/defi-dashboard/defi-dashboard/docs/history.html
-[refresh] Net=$433,498  Supplied=$2,690,382  Borrowed=$2,256,885  Positions=20  LowestHR=1.0101  Reported=$384,987
+[refresh] Net=$433,494  Supplied=$2,690,459  Borrowed=$2,256,964  Positions=20  LowestHR=1.0101  Reported=$384,986
