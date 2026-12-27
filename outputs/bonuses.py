@@ -82,7 +82,7 @@ def debt_share(h, name):
 class Bonuses:
     def __init__(self, mon_dir, wallet):
         self.mon, self.wallet = mon_dir, wallet
-        self.rows, self.live, self.missed, self.px, self.ok = [], [], [], {}, False
+        self.rows, self.live, self.missed, self.px, self.ok, self.ends = [], [], [], {}, False, []
 
     # ------------------------------------------------------------------ fetch
     def fetch(self, holds):
@@ -115,12 +115,12 @@ class Bonuses:
                                           "earned_usd": (amt + pen) * px, "open_usd": (amt - cl + pen) * px})
         for r in self.rows:
             o, c = r["opp"], cache.get(r["camp"])
-            if (c is None or c["t1"] > now) and o not in opps:
+            if (c is None or c["t1"] > now - 4 * 86400) and o not in opps:      # just-ended ones too, to see whether they were renewed
                 try:
                     q = _get("/opportunities/%s/campaigns" % o)
                     opps[o] = {"status": q.get("status"), "apr": _num(q.get("apr")) or 0.0}
                     for x in q.get("campaigns") or []:
-                        cache[x["campaignId"]] = {"t0": int(x["startTimestamp"]), "t1": int(x["endTimestamp"]), "name": q.get("name"), "action": q.get("action")}
+                        cache[x["campaignId"]] = {"t0": int(x["startTimestamp"]), "t1": int(x["endTimestamp"]), "name": q.get("name"), "action": q.get("action"), "opp": o}
                     time.sleep(0.2)
                 except Exception as e:  # noqa: BLE001
                     opps[o] = {}
@@ -140,6 +140,16 @@ class Bonuses:
                         self.missed.append({"pid": pid, "name": q.get("name"), "apr": _num(q.get("apr"))})
             except Exception as e:  # noqa: BLE001
                 print("merkl live list failed", chain, str(e)[:80], file=sys.stderr)
+        # when each bonus ends, and whether a next round is already published
+        self.ends = []
+        for o in {r["opp"] for r in self.rows if r["pid"]}:
+            mine = [r for r in self.rows if r["opp"] == o and r.get("t1")]
+            if not mine or not opps.get(o):
+                continue
+            t1 = max(r["t1"] for r in mine)
+            nxt = [c for c in cache.values() if c.get("opp") == o and c["t1"] > t1 + 3600]
+            if t1 > now - 3 * 86400:
+                self.ends.append({"opp": o, "pid": mine[0]["pid"], "side": mine[0]["side"], "name": mine[0]["name"], "end": t1, "renewed": bool(nxt), "apr": opps[o]["apr"]})
         self.ok = good == len(CHAINS)
         try:
             cp.parent.mkdir(parents=True, exist_ok=True)

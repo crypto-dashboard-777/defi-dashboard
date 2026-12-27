@@ -3829,6 +3829,9 @@ def main():
         M_ = home.build(NOW, holds_nav, STATED, LEDGER, coins, series, navs, hist_nav, size_eval(size, series), size, alerts, BONUS, wal,
                         reported_at(CTX["hist_end"]), wal_yield, hist, chk, (NOW - hist[-1][0]).total_seconds() / 3600.0 if hist else None)
         CTX["digest_text"], CTX["home"] = home.digest(M_), M_
+        for x_ in M_["alerts"]["act"]:
+            if "bonus" in x_ or "loses money" in x_:
+                alerts.append({"sev": "critical", "key": "act:" + x_.split(":")[0].split(" loses")[0] + (":ended" if "ENDED" in x_ else ":ends" if " ends " in x_ else ":loss"), "msg": x_})
         (ROOT / "index.html").write_text(home.page(M_))
         (ROOT / "digest.html").write_text(home.digest_page(M_, CTX["digest_text"]))
     except Exception as e:  # noqa: BLE001

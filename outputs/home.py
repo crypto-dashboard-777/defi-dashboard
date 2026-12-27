@@ -218,6 +218,29 @@ def build(now, holds, stated, ledger, coins, series, navs, hist_nav, size_ev, si
             t["act"].append("%s: market cap %s in %d day%s, now %s (CoinGecko). You hold %s." % (c["sym"], pct(c["ch"][d], 0), d, "" if d == 1 else "s", big(c["mcap"]), usd(c["held"])))
         elif d30 is not None and d30 <= -25 and (c["sym"] + ":") not in named:
             t["watch"].append("%s: market cap %s over 30 days, now %s (CoinGecko)%s." % (c["sym"], pct(d30, 0), big(c["mcap"]), "" if d7 is None else "; %s in the last 7" % pct(d7, 0, True)))
+    # a bonus that ended or is about to, and any loop that loses money at today's rates
+    ends = {}
+    for x in bonus.ends:
+        p = next((p for p in pos if p["id"] == x["pid"]), None)
+        if not p:
+            continue
+        left, when = x["end"] - now.timestamp(), datetime.utcfromtimestamp(x["end"]).strftime("%a %d %b %H:%M UTC")
+        nm = "%s/%s on %s" % (p["sup"], p["bor"], p["proto"])
+        ends[p["id"]] = when + (", next round already published" if x["renewed"] else ", no next round published")
+        if x["renewed"]:
+            continue
+        if left <= 0:
+            t["act"].append("%s: the bonus ENDED %s and has not been renewed. At today's rates this now makes %s a year, about %s a day." % (
+                nm, when, pct(p["promised"]), usd(p["net"] * (p["promised"] or 0) / 100 / 365, True)))
+        elif left <= 4 * 86400 and x["apr"]:
+            dsum = p["net"] * ((p["lev"] or 1) - (0 if x["side"] == "sup" else 1)) * bonus.rate(p["id"])[x["side"]] / 100
+            after = p["promised"] - dsum / p["net"] * 100 if p["promised"] is not None and p["net"] else None
+            t["act"].append("%s: the bonus (%s) ends %s and no next round is published. Without it this goes from %s to about %s a year." % (nm, pct(x["apr"], 2), when, pct(p["promised"]), pct(after)))
+    told = " ".join(t["act"])
+    for p in pos:
+        p["bonus_end"] = ends.get(p["id"])
+        if p["promised"] is not None and p["promised"] < -1 and ("%s/%s on %s" % (p["sup"], p["bor"], p["proto"])) not in told:
+            t["act"].append("%s/%s on %s loses money at today's rates: %s a year, about %s a day." % (p["sup"], p["bor"], p["proto"], pct(p["promised"]), usd(p["net"] * p["promised"] / 100 / 365, True)))
     m["alerts"] = t
     for r in series:
         r.pop("_t", None)
@@ -405,7 +428,7 @@ def page(m):
         bt = " and ".join(x for x in ("%s on what you supply" % pct(b["sup"], 2) if b["sup"] else "", "%s off your borrow rate" % pct(b["bor"], 2) if b["bor"] else "") if x) or "none"
         dx = "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (k, v) for k, v in (
             ("Token yield, with bonus", pct(p["yield"], 2)), ("Borrow rate, after bonus", pct(p["borrow"], 2) if p["bor"] else "no debt"), ("Leverage", "%.1fx" % p["lev"] if p["lev"] else "–"),
-            ("Health", "%.3f" % p["health"] if p["health"] else "–"), ("Live bonus", bt), ("History used", "%.0f days" % p["days"])))
+            ("Health", "%.3f" % p["health"] if p["health"] else "–"), ("Live bonus", bt), ("Bonus ends", E(p["bonus_end"] or "–")), ("History used", "%.0f days" % p["days"])))
         for y in p["why"]:
             dx += "<div class='w bad'>Self-check, %s</div>" % E(y)
         if p["src"]:
