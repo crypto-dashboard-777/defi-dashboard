@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-27T10:12:07+00:00",
+ "generated": "2026-12-27T10:19:11+00:00",
  "every_minutes": 10,
  "rules": [
   "read the page in the browser, never an API",
@@ -28,7 +28,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 15156,
+   "expect_net_usd": 15157,
    "per_debt": true
   },
   {
@@ -50,7 +50,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 11197,
+   "expect_net_usd": 11194,
    "per_debt": true
   },
   {
@@ -72,7 +72,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 12296,
+   "expect_net_usd": 12277,
    "per_debt": true
   },
   {
@@ -93,7 +93,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 7680,
+   "expect_net_usd": 7676,
    "per_debt": false
   },
   {
@@ -114,7 +114,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 24721,
+   "expect_net_usd": 24712,
    "per_debt": false
   },
   {
@@ -135,7 +135,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 26876,
+   "expect_net_usd": 26860,
    "per_debt": false
   },
   {
@@ -172,7 +172,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 17513,
+   "expect_net_usd": 17506,
    "per_debt": false
   },
   {
@@ -194,22 +194,6 @@
     "borrow_apy"
    ],
    "expect_net_usd": 26888,
-   "per_debt": false
-  },
-  {
-   "key": "pos:maple-ethereum-usdc",
-   "protocol": "Maple",
-   "chain": "Ethereum",
-   "collateral": "USDC",
-   "debts": [],
-   "url": "",
-   "how": "",
-   "fields": [
-    "net_value_usd",
-    "implied_apy",
-    "pt_price"
-   ],
-   "expect_net_usd": 21583,
    "per_debt": false
   },
   {
@@ -246,7 +230,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 40415,
+   "expect_net_usd": 40398,
    "per_debt": false
   },
   {
@@ -267,7 +251,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 6545,
+   "expect_net_usd": 6542,
    "per_debt": false
   },
   {
@@ -288,7 +272,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 16013,
+   "expect_net_usd": 16011,
    "per_debt": false
   },
   {
@@ -309,7 +293,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 27628,
+   "expect_net_usd": 27609,
    "per_debt": false
   },
   {
@@ -330,7 +314,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 3073,
+   "expect_net_usd": 3071,
    "per_debt": false
   },
   {
@@ -355,15 +339,15 @@
    "per_debt": false
   },
   {
-   "key": "pos:loopscale-solana-prime-usdc",
-   "protocol": "Loopscale",
+   "key": "pos:kamino-solana-prime-pyusd",
+   "protocol": "Kamino",
    "chain": "Solana",
    "collateral": "PRIME",
    "debts": [
-    "USDC"
+    "PYUSD"
    ],
-   "url": "https://app.loopscale.com/",
-   "how": "portfolio / loans for the Solana wallet",
+   "url": "https://kamino.com/home",
+   "how": "",
    "fields": [
     "net_value_usd",
     "collateral_usd",
@@ -372,7 +356,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 37678,
+   "expect_net_usd": 6158,
    "per_debt": false
   },
   {
@@ -393,7 +377,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 28370,
+   "expect_net_usd": 28356,
    "per_debt": false
   }
  ],
