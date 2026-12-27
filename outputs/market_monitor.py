@@ -530,6 +530,71 @@ def fetch_coins(holds):
 CG_PLATFORM = {"Ethereum": "ethereum", "Mantle": "mantle", "Plasma": "plasma", "Monad": "monad", "Solana": "solana", "Base": "base"}
 
 
+YIELD_PAGE_MAX_H = 48      # an issuer-page reading older than this is history, not a live yield
+
+
+def fresh_yield(readings, sym):
+    r = readings.get("yield:" + str(sym)) or {}
+    try:
+        if (NOW - datetime.fromisoformat(r["ts"].replace("Z", "+00:00"))).total_seconds() <= YIELD_PAGE_MAX_H * 3600:
+            return f((r.get("values") or {}).get("apy"))
+    except Exception:  # noqa: BLE001
+        pass
+    return None
+
+
+def token_growth(syms, days=45):
+    """{token: (yearly % its price really grew, days measured)} from our own snapshots: median price of the first and the last day held."""
+    px = {}
+    for fp in sorted(SNAPS.glob("2*.json")):
+        try:
+            t = datetime.strptime(fp.name[:19], "%Y-%m-%dT%H-%M-%S").replace(tzinfo=timezone.utc)
+            if (NOW - t).days > days:
+                continue
+            for q in _with_wallet(json.load(open(fp))):
+                for x in q.get("supplied") or []:
+                    if x.get("token") in syms and x.get("amount") and (x.get("usd") or 0) > 500:
+                        px.setdefault(x["token"], []).append((t, x["usd"] / x["amount"]))
+        except Exception:  # noqa: BLE001
+            continue
+    out = {}
+    for sym, v in px.items():
+        a = sorted(p for t, p in v if (t - v[0][0]).total_seconds() < 86400)
+        b = sorted(p for t, p in v if (v[-1][0] - t).total_seconds() < 86400)
+        d = (v[-1][0] - v[0][0]).total_seconds() / 86400 - 1
+        if d >= 14:
+            out[sym] = (((b[len(b) // 2] / a[len(a) // 2]) ** (365.0 / d) - 1) * 100, d)
+    return out
+
+
+def live_yields(holds, obs, yz, readings):
+    """{token: (yearly %, where from)}: a page read in the last 2 days, else Aave's API, else yieldz, else the growth we measured."""
+    out, grow = {}, token_growth({h["sup"] for h in holds if h.get("bor") and h["sup"]})
+    for sy in VAULT_NAV:        # the vault's own on-chain rate over the last 7 days
+        v = _vnav_cached(sy)
+        a = [x for x in v if v[-1][0] - x[0] >= 6.5 * 86400] if v else []
+        if a and NOW.timestamp() - v[-1][0] < 3 * 86400:
+            grow[sy] = (((v[-1][1] / a[-1][1]) ** (365.0 * 86400 / (v[-1][0] - a[-1][0])) - 1) * 100, (v[-1][0] - a[-1][0]) / 86400)
+    CTX["growth"] = grow
+    for h in holds:
+        sy = h["sup"]
+        if not h.get("bor") or not sy or sy in out or sy.startswith("PT-"):
+            continue
+        same = [k["id"] for k in holds if k["sup"] == sy]
+        page = fresh_yield(readings, sy)
+        aave = next((f(obs[i]["underlying_apy"]) for i in same if (obs.get(i) or {}).get("underlying_apy")), None)
+        yzv = next(((yz[i]["supply_apy"] or 0) for i in same if ((yz.get(i) or {}).get("supply_apy") or 0) > 0.001), None)
+        if page is not None:
+            out[sy] = (page, "issuer page")
+        elif aave:
+            out[sy] = (aave * 100, "Aave's API, live")
+        elif yzv:
+            out[sy] = (yzv * 100, "yieldz, live")
+        elif sy in grow:
+            out[sy] = (grow[sy][0], "how much its price really grew over the last %.0f days" % grow[sy][1])
+    return out
+
+
 def watch_wallet_tokens(coins):
     """(wallet tokens, {token: NAV}, {token: own yield %}) for tokens idle in the wallet, so they stay watched when they leave a position."""
     try:
@@ -847,8 +912,7 @@ def evaluate(holds, obs, coins, readings, series):
             if ms and pms and pms > 50000 and ms / pms - 1 <= OUTFLOW_7D:
                 add("warn", h["id"] + ":out7", f"{name}: market deposits {ms/pms-1:+.0%} over 7d - outflow")
         # negative carry using a browser-read collateral yield (if Grokbot supplied one)
-        ry = readings.get("yield:" + (h["sup"] or ""))
-        cy = f(((ry or {}).get("values") or {}).get("apy"))
+        cy = ((CTX.get("yl") or {}).get(h["sup"]) or (None,))[0]
         mk = BONUS.rate(h["id"])
         day = [((r_.get("obs") or {}).get(h["id"]) or {}).get("borrow_apy") for r_ in series if (NOW - datetime.fromisoformat(r_["ts"])).total_seconds() <= 86400]
         day = [x for x in day if x is not None]
@@ -1762,7 +1826,7 @@ def vault_nav_series(sym, days=16):
                 blk = http("https://coins.llama.fi/block/ethereum/%d" % ts, timeout=20)["height"]
                 r = archive_call(addr, "0x07a2d13a" + hex(10 ** dec)[2:].rjust(64, "0"), blk)      # rotates between archive nodes
                 if r:
-                    cache[key] = int(r, 16) / 10 ** dec
+                    cache[key] = r / 10 ** dec
             new += 1
         except Exception as e:  # noqa: BLE001
             print("vault nav", sym, ts, str(e)[:60], file=sys.stderr)
@@ -2555,6 +2619,9 @@ def _loop_net(h, v, d, readings, Y):
     if "aave" in h["protocol"].lower() and (f(v.get("supply_apy")) is None or (v.get("_age") or 0) > PAGE_RATE_MAX_MIN):
         v = dict(v, supply_apy=mk["sup"])      # no fresh page: the bonus rate from Merkl
     ry = (readings.get("yield:" + str(h["sup"])) or {}).get("values") or {}
+    if fresh_yield(readings, h["sup"]) is None:
+        ry = {}
+    yl = (CTX.get("yl") or {}).get(h["sup"])
     rl = realised_yield(str(h["sup"]))
     if rl and rl.get(REALISED_DAYS) is not None:
         sup = rl[REALISED_DAYS]
@@ -2567,6 +2634,8 @@ def _loop_net(h, v, d, readings, Y):
             bonus = f(v.get("supply_apy")) or 0.0
             sup += bonus
             src = "issuer %.2f + Aave bonus %.2f" % (f(ry["apy"]), bonus)
+    elif yl:
+        sup, src = yl
     elif f((load_manual().get(str(h["sup"])) or {}).get("apy")) is not None:
         sup, src = f(load_manual()[str(h["sup"])]["apy"]), "typed from fund page"
         if "aave" in h["protocol"].lower():
@@ -3676,6 +3745,8 @@ def main():
     for k_, v_ in wal_nav.items():
         if v_ and k_ not in navs:
             navs[k_] = v_
+    CTX["yl"] = live_yields(holds, obs, yz, readings)
+    print("live yields:", {k: (round(v[0], 2), v[1][:24]) for k, v in CTX["yl"].items()})
     alerts = evaluate(holds, obs, coins, readings, series)
     alerts += collateral_alerts(holds, coins, yz, series)
     alerts += aum_alerts(aum, series)
@@ -3750,8 +3821,9 @@ def main():
             print("publish copy failed", _f, e, file=sys.stderr)
     try:
         import home
+        chk = {h["id"]: {"raw": next((q["net"] for q in holds if q["id"] == h["id"]), None), "growth": (CTX.get("growth") or {}).get(h["sup"]), "charged": measured_borrow(h["id"], 168)} for h in holds_nav}
         M_ = home.build(NOW, holds_nav, STATED, LEDGER, coins, series, navs, hist_nav, size_eval(size, series), size, alerts, BONUS, wal,
-                        reported_at(CTX["hist_end"]), wal_yield, hist, (NOW - hist[-1][0]).total_seconds() / 3600.0 if hist else None)
+                        reported_at(CTX["hist_end"]), wal_yield, hist, chk, (NOW - hist[-1][0]).total_seconds() / 3600.0 if hist else None)
         CTX["digest_text"], CTX["home"] = home.digest(M_), M_
         (ROOT / "index.html").write_text(home.page(M_))
         (ROOT / "digest.html").write_text(home.digest_page(M_, CTX["digest_text"]))

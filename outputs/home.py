@@ -105,7 +105,7 @@ def changes(hist, now, pos, blind):
     return sorted(out, key=lambda x: x["at"], reverse=True)
 
 
-def build(now, holds, stated, ledger, coins, series, navs, hist_nav, size_ev, size, alerts, bonus, wallet, reported, wallet_yield, hist, snap_age_h):
+def build(now, holds, stated, ledger, coins, series, navs, hist_nav, size_ev, size, alerts, bonus, wallet, reported, wallet_yield, hist, chk, snap_age_h):
     for r in series:
         r["_t"] = datetime.fromisoformat(r["ts"])
     W = ledger.get("windows") or {}
@@ -118,6 +118,18 @@ def build(now, holds, stated, ledger, coins, series, navs, hist_nav, size_ev, si
             continue
         net, st = h.get("net") or 0.0, stated.get(h["id"])
         p = st[0] if st and h.get("bor") else None
+        # self-check: a number that disagrees with its second source is not shown
+        c_, why = chk.get(h["id"]) or {}, []
+        if c_.get("raw") and abs(net - c_["raw"]) > max(300, 0.05 * abs(c_["raw"])):
+            why.append("value: %s from NAV vs %s from the wallet data, the second is shown" % (usd(net), usd(c_["raw"])))
+            net, p = c_["raw"], None
+        g_ = c_.get("growth")
+        if st and st[1] is not None and h.get("bor") and g_ and abs(st[1] - g_[0]) > 3:
+            why.append("yield: %s stated, but the token really grew %s a year" % (pct(st[1]), pct(g_[0])))
+            p = None
+        gross = st[2] + bonus.rate(h["id"])["bor"] if st and st[2] is not None else None
+        if gross is not None and c_.get("charged") and abs(gross - c_["charged"]) > max(3, 0.6 * c_["charged"]):
+            why.append("borrow rate: %s now, but %s was charged over the last 7 days" % (pct(gross), pct(c_["charged"])))
         q = (w30.get("per") or {}).get(h["id"]) or {}
         days = (q.get("hrs") or 0) / 24.0
         act = q["e"] / (q["eq"] / q["hrs"]) * 8760.0 / q["hrs"] * 100 if q.get("eq") and q.get("hrs") else None
@@ -127,8 +139,10 @@ def build(now, holds, stated, ledger, coins, series, navs, hist_nav, size_ev, si
             unknown += net
         pos.append({"id": h["id"], "proto": h["protocol"], "chain": h["chain"], "sup": h["sup"], "bor": h.get("bor"), "net": net, "promised": p,
                     "actual": act if days >= MIN_DAYS else None, "days": days, "earned": q.get("e"), "bonus": bonus.rate(h["id"]), "health": h.get("health"),
-                    "yield": st[1] if st else None, "borrow": st[2] if st else None, "lev": st[3] if st else None, "src": st[4] if st else ""})
+                    "yield": st[1] if st else None, "borrow": st[2] if st else None, "lev": st[3] if st else None, "src": st[4] if st else "", "why": why})
     pos.sort(key=lambda x: -x["net"])
+    s_ = sum(x["net"] for x in pos) + sum(t.get("usd") or 0 for t in wallet)
+    m["sumcheck"] = (s_, reported and abs(s_ / reported - 1) <= 0.01)
     m["pos"] = pos
     idle = 0.0
     m["wallet"] = []
@@ -361,6 +375,11 @@ def page(m):
              "<div><div class=k>Bonuses, 30 days</div><div class=v>%s</div><div class=n>%s waiting to be claimed</div></div>"
              "<div><div class=k>Earning nothing we can see</div><div class=v>%s</div><div class=n>idle stablecoins and deposits with no known yield</div></div></div>") % (
         pct(m["actual30"]), pct(m["promised"]), usd(m["bonus30"]), usd(m["open"]), usd(m["unknown"] + m["idle"]))
+    bad = [p for p in m["pos"] if p["why"]]
+    ok = m["sumcheck"][1] and not bad
+    chk = "<details class=more style='margin:14px 2px 0'><summary>Self-check: %s</summary><div style='max-width:80ch'>Every refresh compares each number with a second source: each position's value with the wallet data, its yield with how much the token really grew, its borrow rate with the interest really charged, and the sum of everything (%s) with Rabby's total (%s). A return that fails is hidden until it agrees.%s</div></details>" % (
+        "all %d positions and the total agree with a second source" % len(m["pos"]) if ok else "%d of %d positions agree with a second source%s" % (len(m["pos"]) - len(bad), len(m["pos"]), "" if m["sumcheck"][1] else "; the total does NOT match Rabby"),
+        usd(m["sumcheck"][0]), usd(m["total"]), "".join("<br>%s / %s on %s: %s." % (E(str(p["sup"])), E(str(p["bor"])), E(p["proto"]), E("; ".join(p["why"]))) for p in bad))
     a = m["alerts"]
     li = lambda xs: "<ul>" + "".join("<li>%s</li>" % E(x) for x in xs) + "</ul>"
     act = "<div class='act%s'><h2>%s</h2>%s%s</div>" % (
@@ -387,6 +406,8 @@ def page(m):
         dx = "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (k, v) for k, v in (
             ("Token yield, with bonus", pct(p["yield"], 2)), ("Borrow rate, after bonus", pct(p["borrow"], 2) if p["bor"] else "no debt"), ("Leverage", "%.1fx" % p["lev"] if p["lev"] else "–"),
             ("Health", "%.3f" % p["health"] if p["health"] else "–"), ("Live bonus", bt), ("History used", "%.0f days" % p["days"])))
+        for y in p["why"]:
+            dx += "<div class='w bad'>Self-check, %s</div>" % E(y)
         if p["src"]:
             dx += "<div class=w>Where the rates come from: %s</div>" % E(p["src"])
         rows += ("<details class=p><summary class=r><div class=nm><b>%s%s</b><span>%s, %s</span></div><div class=num>%s</div><div class=bar>%s</div><div class=num>%s</div><div class='num %s'>%s</div><div class='num %s'>%s</div></summary><dl class=dx style='margin:0'>%s</dl></details>") % (
@@ -414,7 +435,7 @@ def page(m):
     more = "<section id=more><h2>More detail</h2><div class=idx>%s</div></section>" % "".join("<a href=%s><b>%s</b><span>%s</span></a>" % (h, E(t), E(d)) for h, t, d in INDEX)
     ch = "".join("<tr><td>%s</td><td>%s</td></tr>" % (E(x["msg"]), x["at"].strftime("%d %b, %H:%M")) for x in m["changes"])
     chg = "<section><h2>New and closed positions</h2><p>Your wallets are re-read about every 10 minutes. If they could not be read for 4 hours, that shows up under what needs your attention.</p><div class='box t'><table style='min-width:0'><tbody>%s</tbody></table></div></section>" % (ch or "<tr><td>None in the last 7 days</td></tr>")
-    return _shell("My DeFi", nav + hero + facts + act + chg + apy + caps + navs + wal + more, m)
+    return _shell("My DeFi", nav + hero + facts + chk + act + chg + apy + caps + navs + wal + more, m)
 
 
 def digest_page(m, text):

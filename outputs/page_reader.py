@@ -185,6 +185,48 @@ def read_morpho(ctx, jobs, stamp):
     return out
 
 
+# token: (page, pattern of the yearly rate, pattern of the NAV or None). Text is the page's visible text joined with " | ".
+ISSUERS = {
+    "PRIME": ("https://www.hastra.io/prime", r"Current APY \| ([\d.]+)%", None),
+    "ONyc": ("https://app.onre.finance/earn", r"APY \| ([\d.]+)% \| AUM", r"Price NAV \| \$([\d.]+)"),
+    "mF-ONE": ("https://midas.app/mF-ONE", r"APY[^%]{0,60}?([\d.]+)%", r"Price \|? ?\$([\d.]+)"),
+    "mGLOBAL": ("https://midas.app/mGLOBAL", r"APY[^%]{0,60}?([\d.]+)%", r"Price \|? ?\$([\d.]+)"),
+}
+
+
+def read_issuers(ctx, jobs, old, stamp):
+    """The issuer's own page for tokens we hold: its live rate. Read at most once an hour."""
+    held, out = {str(j.get("collateral")) for j in jobs}, {}
+    for sym, (url, rx, nx) in ISSUERS.items():
+        key = "yield:" + sym
+        if sym not in held:
+            continue
+        try:
+            if (datetime.now(timezone.utc) - datetime.fromisoformat(old[key]["ts"].replace("Z", "+00:00"))).total_seconds() < 3000:
+                continue
+        except Exception:  # noqa: BLE001
+            pass
+        page = ctx.new_page()
+        try:
+            page.goto(url, wait_until="domcontentloaded", timeout=45000)
+            page.wait_for_timeout(8000)
+            t = re.sub(r"\s*\n+\s*", " | ", page.inner_text("body"))
+            m = re.search(rx, t)
+            if m and 0 < float(m.group(1)) < 40:
+                v = {"apy": float(m.group(1))}
+                n = re.search(nx, t) if nx else None
+                if n:
+                    v["nav"] = float(n.group(1))
+                out[key] = {"key": key, "label": sym, "url": url, "ts": stamp(), "source": "cloud browser", "values": v, "note": t[max(0, m.start() - 60):m.end() + 60]}
+                print("[pages] %s: %.2f%% %s" % (key, v["apy"], v.get("nav", "")))
+            else:
+                print("[pages] %s: no rate found on the page" % key)
+        except Exception as e:  # noqa: BLE001
+            print("[pages] %s FAILED: %s" % (key, str(e)[:100]))
+        page.close()
+    return out
+
+
 def main():
     try:
         jobs = json.load(open(ROOT / "grokbot_jobs.json")).get("positions", [])
@@ -202,7 +244,7 @@ def main():
     except Exception:  # noqa: BLE001
         old = {}
     live = {j["key"] for j in jobs}
-    old = {k: r for k, r in old.items() if k in live}       # drop readings of positions that no longer exist
+    old = {k: r for k, r in old.items() if k in live or k.startswith("yield:")}       # drop readings of positions that no longer exist
     done = 0
     with sync_playwright() as pw:
         browser = pw.chromium.launch(headless=True)
@@ -237,6 +279,10 @@ def main():
             done += len(mo)
         except Exception as e:  # noqa: BLE001
             print("[pages] Morpho FAILED:", str(e)[:150])
+        try:
+            old.update(read_issuers(ctx, jobs, old, lambda: datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")))
+        except Exception as e:  # noqa: BLE001
+            print("[pages] issuers FAILED:", str(e)[:150])
         browser.close()
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps({"readings": list(old.values())}, indent=1))
