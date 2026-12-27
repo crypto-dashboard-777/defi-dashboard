@@ -124,7 +124,7 @@ def build(now, holds, stated, ledger, coins, series, navs, hist_nav, size_ev, si
             why.append("value: %s from NAV vs %s from the wallet data, the second is shown" % (usd(net), usd(c_["raw"])))
             net, p = c_["raw"], None
         g_ = c_.get("growth")
-        if st and st[1] is not None and h.get("bor") and g_ and abs(st[1] - g_[0]) > 3:
+        if st and st[1] is not None and h.get("bor") and g_ and st[1] - g_[0] > 3 and not str(h["sup"]).startswith("PT-"):     # stated more than it really pays; a PT is fixed to maturity and its price swings on the way
             why.append("yield: %s stated, but the token really grew %s a year" % (pct(st[1]), pct(g_[0])))
             p = None
         gross = st[2] + bonus.rate(h["id"])["bor"] if st and st[2] is not None else None
