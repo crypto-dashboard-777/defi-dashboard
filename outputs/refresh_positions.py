@@ -2310,14 +2310,14 @@ def main():
     snapshot_time = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
 
     try:
-        for _try in range(4):
+        for _try in range(2):
             try:
                 reported_total = rabby_total_balance()
                 break
             except Exception:
-                if _try == 3:
+                if _try == 1:
                     raise
-                time.sleep(4 * (_try + 1))
+                time.sleep(20)
     except Exception as e:
         print(f"[refresh] total_balance fetch failed: {e}", file=sys.stderr)
         reported_total = None

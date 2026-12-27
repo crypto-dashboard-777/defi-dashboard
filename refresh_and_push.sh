@@ -1,5 +1,16 @@
 #!/bin/bash
 cd "/Users/gpichkhadze/New app/Dashboard"
+# The cloud does this every 30 minutes. The Mac is only a backup: it steps in when the newest cloud data is over 2 hours old.
+git fetch -q origin main 2>> /tmp/defi_refresh.log
+NEWEST=$(git ls-tree --name-only origin/main outputs/snapshots/ | grep '/2' | tail -1 | sed 's#.*/##; s/Z.json//')
+if [ -n "$NEWEST" ]; then
+  AGE=$(( $(date -u +%s) - $(date -j -u -f '%Y-%m-%dT%H-%M-%S' "$NEWEST" +%s 2>/dev/null || echo 0) ))
+  if [ "$AGE" -lt 7200 ]; then
+    git diff --quiet && git diff --cached --quiet && git merge -q --ff-only origin/main >> /tmp/defi_refresh.log 2>&1
+    echo "$(date -u '+%F %H:%M') cloud data is $((AGE / 60)) min old, nothing to do" >> /tmp/defi_refresh.log
+    exit 0
+  fi
+fi
 export DEBANK_WALLET="0xe16be042f9433779909a972669be3a2003956348"
 export SOL_WALLET="36RwE5mMFqZhkMrC445AYXSQpj8xDtRLC3QfnNx18e1F"
 export OFFCHAIN_USD=0

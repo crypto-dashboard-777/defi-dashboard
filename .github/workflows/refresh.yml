@@ -1,4 +1,5 @@
 name: Refresh DeFi Dashboard
+# Now: one run lasts ~2 hours, refreshing every 30 minutes (see INTERVAL_SECONDS / LOOP_SECONDS).
 
 # Cloud copy of refresh_and_push.sh, run as a continuous loop.
 #
@@ -40,8 +41,9 @@ env:
   TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
   TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
   TAKEOVER: ${{ inputs.takeover }}
-  INTERVAL_SECONDS: '600'
-  LOOP_SECONDS: '19200'
+  # Every 30 minutes: asking more often gets the position reads refused (429) for hours at a time.
+  INTERVAL_SECONDS: '1800'
+  LOOP_SECONDS: '7200'
 
 jobs:
   refresh:
@@ -115,7 +117,7 @@ jobs:
               python outputs/refresh_positions.py > /tmp/refresh.log 2>&1; RC=$?
               tail -15 /tmp/refresh.log
               [ $RC = 0 ] && break
-              sleep 40
+              sleep 150
             done
             [ $RC = 0 ] || echo "::warning::refresh_positions failed in iteration $I"
             mkdir -p outputs/monitor/log

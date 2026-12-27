@@ -69,6 +69,10 @@ Fetch `https://crypto-dashboard-777.github.io/defi-dashboard/digest.json` (rebui
 Send the push notification with title = `headline` and body = `message` (already plain text, under 1,800 characters).
 Do not rewrite the numbers; if the file is older than 2 hours say so at the top ("data is N hours old").
 
+## Always: is the monitor alive?
+When you fetch `digest.json`, compare its `generated` time with now. If it is more than 6 hours old, push once: "The DeFi monitor has
+stopped updating since <time>". Do not send an old digest as if it were new.
+
 ## Job 6, every 10 min: critical alerts, pushed immediately
 Fetch the same `digest.json`. Keep the list of `critical[].key` values you have already pushed. For every critical key you have
 not pushed yet, send a push right away (title "CRITICAL", body = its `msg`, in full) and remember the key. Each critical item

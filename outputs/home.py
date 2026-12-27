@@ -434,7 +434,7 @@ def page(m):
     wal = "<section><h2>In your wallet</h2><div class='box t'><table><thead><tr><th>Token</th><th>Chain</th><th>Amount</th><th>Value</th><th>Token's own yield</th></tr></thead><tbody>%s</tbody></table></div></section>" % wl if wl else ""
     more = "<section id=more><h2>More detail</h2><div class=idx>%s</div></section>" % "".join("<a href=%s><b>%s</b><span>%s</span></a>" % (h, E(t), E(d)) for h, t, d in INDEX)
     ch = "".join("<tr><td>%s</td><td>%s</td></tr>" % (E(x["msg"]), x["at"].strftime("%d %b, %H:%M")) for x in m["changes"])
-    chg = "<section><h2>New and closed positions</h2><p>Your wallets are re-read about every 10 minutes. If they could not be read for 4 hours, that shows up under what needs your attention.</p><div class='box t'><table style='min-width:0'><tbody>%s</tbody></table></div></section>" % (ch or "<tr><td>None in the last 7 days</td></tr>")
+    chg = "<section><h2>New and closed positions</h2><p>Your wallets are re-read about every 30 minutes, day and night. If they could not be read for 4 hours, that shows up under what needs your attention.</p><div class='box t'><table style='min-width:0'><tbody>%s</tbody></table></div></section>" % (ch or "<tr><td>None in the last 7 days</td></tr>")
     return _shell("My DeFi", nav + hero + facts + chk + act + chg + apy + caps + navs + wal + more, m)
 
 
