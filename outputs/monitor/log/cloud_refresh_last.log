@@ -1,22 +1,21 @@
-2026-12-27 23:03:34 UTC
+2026-12-27 23:27:59 UTC
 exit code 0 after 1 tries
-[refresh] token_list fetch failed: HTTP Error 429: TOO MANY REQUESTS
 [refresh] Jupiter token meta failed: <urlopen error [Errno -5] No address associated with hostname>
 [refresh] Jupiter price API failed: HTTP Error 404: Not Found
-[refresh] Rabby returned 32 raw positions across 26 protocol/chain pairs
-[refresh] 17 positions after $50 filter
-[refresh] wallet tokens not fetched: reusing the previous snapshot's 2 (marked stale)
-[refresh] 2 EVM wallet tokens over $50
+[refresh] Rabby returned 29 raw positions across 23 protocol/chain pairs
+[refresh] 15 positions after $50 filter
+[refresh] token_list empty; used cache_token_list (38 tokens)
+[refresh] 3 EVM wallet tokens over $50
 [refresh] 0 Solana wallet tokens over $50
 [refresh] Loopscale API: 1 active / 12 total loans
 [refresh]   Loan GyuNZRYj: col=ONYC $165,350  bor=USDC $115,696  net=$49,654  health=21.5%
 [refresh] Kamino: scanning 53 markets for 36RwE5mM…
 [refresh] Kamino: found 2 obligation(s)
-[refresh]   Kamino 94wfA6ZM: sup=PRIME $296,599  bor=PYUSD+USDG $260,893  net=$35,705  health=1.0345
-[refresh]   Kamino EHcNT4bM: sup=PST $174,033  bor=PYUSD $145,657  net=$28,376  health=1.0275
-[refresh] Solana DeFi via REST API: 3 positions, net=$113,735
-[refresh] Saved snapshot to /home/runner/work/defi-dashboard/defi-dashboard/outputs/snapshots/2026-12-27T22-56-54Z.json
+[refresh]   Kamino 94wfA6ZM: sup=PRIME $296,606  bor=PYUSD+USDG $260,896  net=$35,710  health=1.0346
+[refresh]   Kamino EHcNT4bM: sup=PST $174,038  bor=PYUSD $145,660  net=$28,377  health=1.0275
+[refresh] Solana DeFi via REST API: 3 positions, net=$113,742
+[refresh] Saved snapshot to /home/runner/work/defi-dashboard/defi-dashboard/outputs/snapshots/2026-12-27T23-27-26Z.json
 [refresh] Appended to /home/runner/work/defi-dashboard/defi-dashboard/outputs/debank_positions_log.xlsx
-[refresh] Positions page (103,632 bytes, 5113 snapshots) → /home/runner/work/defi-dashboard/defi-dashboard/docs/index.html
-[refresh] History page (267,403 bytes) → /home/runner/work/defi-dashboard/defi-dashboard/docs/history.html
-[refresh] Net=$452,071  Supplied=$2,710,971  Borrowed=$2,258,900  Positions=20  LowestHR=1.0101  Reported=$387,129
+[refresh] Positions page (102,624 bytes, 5116 snapshots) → /home/runner/work/defi-dashboard/defi-dashboard/docs/index.html
+[refresh] History page (267,411 bytes) → /home/runner/work/defi-dashboard/defi-dashboard/docs/history.html
+[refresh] Net=$408,727  Supplied=$2,667,680  Borrowed=$2,258,953  Positions=18  LowestHR=1.0079  Reported=$343,930
