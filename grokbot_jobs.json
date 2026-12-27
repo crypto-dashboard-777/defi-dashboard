@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-27T12:03:52+00:00",
+ "generated": "2026-12-27T12:33:51+00:00",
  "every_minutes": 10,
  "rules": [
   "read the page in the browser, never an API",
@@ -28,7 +28,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 15161,
+   "expect_net_usd": 15155,
    "per_debt": true
   },
   {
@@ -50,7 +50,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 11195,
+   "expect_net_usd": 11196,
    "per_debt": true
   },
   {
@@ -72,7 +72,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 12251,
+   "expect_net_usd": 12264,
    "per_debt": true
   },
   {
@@ -172,7 +172,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 17496,
+   "expect_net_usd": 17495,
    "per_debt": false
   },
   {
@@ -193,7 +193,23 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 26863,
+   "expect_net_usd": 26878,
+   "per_debt": false
+  },
+  {
+   "key": "pos:maple-ethereum-usdg",
+   "protocol": "Maple",
+   "chain": "Ethereum",
+   "collateral": "USDG",
+   "debts": [],
+   "url": "",
+   "how": "",
+   "fields": [
+    "net_value_usd",
+    "implied_apy",
+    "pt_price"
+   ],
+   "expect_net_usd": 41937,
    "per_debt": false
   },
   {
@@ -251,7 +267,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 6543,
+   "expect_net_usd": 6542,
    "per_debt": false
   },
   {
@@ -293,7 +309,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 27622,
+   "expect_net_usd": 27617,
    "per_debt": false
   },
   {
@@ -357,7 +373,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 35702,
+   "expect_net_usd": 35689,
    "per_debt": true
   },
   {
@@ -378,7 +394,7 @@
     "supply_apy",
     "borrow_apy"
    ],
-   "expect_net_usd": 28362,
+   "expect_net_usd": 28352,
    "per_debt": false
   }
  ],
@@ -386,6 +402,7 @@
   "ONyc",
   "PRIME",
   "PST",
+  "USDG",
   "mF-ONE",
   "mGLOBAL",
   "reUSD",
