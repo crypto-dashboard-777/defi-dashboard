@@ -174,7 +174,7 @@ def load_holdings():
             sup[0] = dict(sup[0], token="yzPrime")
         out.append({
             "id": pos_id(p, sup, bor, learn=True),
-            "protocol": p["protocol"], "chain": p["chain"], "poolId": p.get("poolId", ""),
+            "protocol": p["protocol"], "chain": p["chain"], "poolId": p.get("poolId", ""), "market": p.get("market"),
             "sup": sup[0]["token"] if sup else None, "bor": (pos_id(p, sup, bor).split("|")[3] if bor else None),
             "bors": [(t["token"], t["amount"]) for t in bor if t["usd"] >= 50],
             "sup_amt": sup[0]["amount"] if sup else None,
@@ -470,7 +470,7 @@ def fetch_kamino(holds):
     for h in holds:
         if h["protocol"] != "Kamino":
             continue
-        mk = KAMINO_MARKETS.get(h["sup"])
+        mk = h.get("market") or KAMINO_MARKETS.get(h["sup"])      # the market this loan is in, from Kamino itself
         if not mk:
             continue
         try:
@@ -483,7 +483,7 @@ def fetch_kamino(holds):
             c = [r for r in rs if r["liquidityToken"] == sym]
             return max(c, key=lambda r: f(r["totalSupplyUsd"], 0)) if c else None
         s, b = pick(h["sup"]), pick(h["bor"])
-        o = {"market": "OnRe market"}
+        o = {"market": "Kamino " + mk[:8]}
         if s:
             o["supply_apy"] = f(s["supplyApy"])
             o["market_supply_usd"] = f(s["totalSupplyUsd"])
@@ -494,6 +494,10 @@ def fetch_kamino(holds):
             o["utilization"] = (tb / ts) if ts > 1000 else None
             o["liquidity_usd"] = max(ts - tb, 0)
             o["market_debt_usd"] = tb
+        owed = [(a, pick(t)) for t, a in h.get("bors") or []]
+        if len(owed) > 1 and all(r for _a, r in owed):        # several debts: the rate blended over what is owed
+            o["borrow_apy"] = sum(a * (f(r["borrowApy"]) or 0) for a, r in owed) / sum(a for a, _r in owed)
+            o["borrow_mix"] = ", ".join("%s %.2f%%" % (t, (f(r["borrowApy"]) or 0) * 100) for (t, _a), (_b, r) in zip(h["bors"], owed))
         obs[h["id"]] = o
     return obs
 

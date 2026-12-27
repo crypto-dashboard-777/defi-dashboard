@@ -1759,40 +1759,27 @@ def solana_wallet_tokens(min_usd: float = FILTER_USD) -> list[dict]:
     if not mints:
         return []
 
-    try:
-        ids = ",".join(mints.keys())
-        req = urllib.request.Request(f"https://api.jup.ag/price/v2?ids={ids}",
-                                      headers={"accept": "application/json", "User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=20) as r:
-            price_data = json.loads(r.read()).get("data", {})
-    except Exception:
-        price_data = {}
-
-    try:
-        req = urllib.request.Request("https://tokens.jup.ag/tokens?tags=verified",
-                                      headers={"accept": "application/json", "User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=20) as r:
-            meta = {t["address"]: t for t in json.loads(r.read())}
-    except Exception:
-        meta = {}
-
+    # Prices from DefiLlama (Jupiter shut its free price and token APIs, which silently hid every Solana wallet token).
+    # Tokens DefiLlama does not price confidently are skipped: wallets collect spam tokens.
+    prices: dict[str, dict] = {}
+    keys = list(mints)
+    for i in range(0, len(keys), 40):
+        try:
+            url = "https://coins.llama.fi/prices/current/" + ",".join("solana:" + k for k in keys[i:i + 40])
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=25) as r:
+                prices.update({k.split(":", 1)[1]: v for k, v in (json.loads(r.read()).get("coins") or {}).items()})
+        except Exception as e:
+            print(f"[refresh] Solana wallet prices failed: {e}", file=sys.stderr)
     out = []
     for mint, amount in mints.items():
-        price_info = price_data.get(mint, {})
-        price = float(price_info.get("price") or 0)
-        usd = amount * price
-        if usd < min_usd:
+        q, known = prices.get(mint) or {}, KNOWN_SOL_MINTS.get(mint) or {}
+        price = float(q.get("price") or 0) if (q.get("confidence") or 0) >= 0.8 or known else 0.0
+        if not price and known.get("symbol") in ("USDC", "USDT"):
+            price = 1.0
+        if amount * price < min_usd:
             continue
-        tok_meta = meta.get(mint, {})
-        symbol = (tok_meta.get("symbol") or price_info.get("mintSymbol") or mint[:8]).upper()
-        out.append({
-            "chain": "Solana",
-            "chainId": "sol",
-            "token": symbol,
-            "id": mint.lower(),
-            "amount": amount,
-            "usd": usd,
-        })
+        out.append({"chain": "Solana", "chainId": "sol", "token": known.get("symbol") or q.get("symbol") or mint[:8],
+                    "id": mint, "amount": amount, "usd": amount * price})
 
     out.sort(key=lambda x: -x["usd"])
     return out
@@ -2130,13 +2117,20 @@ def kamino_positions() -> tuple[list[dict], float]:
     def _check_market(market):
         url = (f"https://api.kamino.finance/kamino-market/{market}/users"
                f"/{SOL_WALLET}/obligations?env=mainnet-beta")
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
-            with urllib.request.urlopen(req, timeout=10) as r:
-                obs = json.loads(r.read())
-            return obs if isinstance(obs, list) and obs else []
-        except Exception:
-            return []
+        for i in range(4):
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
+                with urllib.request.urlopen(req, timeout=15) as r:
+                    obs = json.loads(r.read())
+                return [dict(o, _market=market) for o in obs] if isinstance(obs, list) else []
+            except urllib.error.HTTPError as e:
+                if e.code in (400, 404):
+                    return []            # the market has nothing for this wallet
+                err = e
+            except Exception as e:
+                err = e
+            time.sleep(1.5 * (i + 1))
+        raise RuntimeError(f"market {market[:8]} could not be read: {err}")
 
     all_obligations = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
@@ -2163,8 +2157,7 @@ def kamino_positions() -> tuple[list[dict], float]:
             with urllib.request.urlopen(req, timeout=12) as r:
                 loan = json.loads(r.read())
         except Exception as e:
-            print(f"[refresh] Kamino loan {ob_addr[:8]} fetch failed: {e}", file=sys.stderr)
-            continue
+            raise RuntimeError(f"loan {ob_addr[:8]} could not be read: {e}")
 
         info = loan.get("loanInfo") or {}
         dep_entries = (info.get("collateral") or {}).get("deposits") or []
@@ -2198,6 +2191,7 @@ def kamino_positions() -> tuple[list[dict], float]:
             "borrowed":   borrowed,
             "rewards":    [],
             "description": f"Loan {ob_addr[:8]}",
+            "market":     ob.get("_market"),
             "_supSum":  sup_sum,
             "_borSum":  bor_sum,
             "_rewSum":  0.0,
@@ -2219,6 +2213,20 @@ def kamino_positions() -> tuple[list[dict], float]:
     return positions, total_net
 
 
+class SolanaReadError(RuntimeError):
+    """An app could not be read. Never the same as "no positions there"."""
+
+
+def _retry(fn, what, tries=3):
+    for i in range(tries):
+        try:
+            return fn()
+        except Exception as e:
+            if i == tries - 1:
+                raise SolanaReadError(f"{what}: {e}") from e
+            time.sleep(3 * (i + 1))
+
+
 def fetch_sol_defi_positions() -> tuple[list[dict], float]:
     """Primary entry-point for Solana DeFi positions.
 
@@ -2238,19 +2246,19 @@ def fetch_sol_defi_positions() -> tuple[list[dict], float]:
 
     # ── Loopscale REST API ──────────────────────────────────────────
     try:
-        ls_pos, ls_net = loopscale_positions(meta=meta)
+        ls_pos, ls_net = _retry(lambda: loopscale_positions(meta=meta), "Loopscale")
         positions.extend(ls_pos)
         total_net += ls_net
-    except Exception as e:
-        print(f"[refresh] Loopscale REST API failed: {e}", file=sys.stderr)
+    except SolanaReadError:
+        raise
 
     # ── Kamino REST API ─────────────────────────────────────────────
     try:
-        km_pos, km_net = kamino_positions()
+        km_pos, km_net = _retry(kamino_positions, "Kamino")
         positions.extend(km_pos)
         total_net += km_net
-    except Exception as e:
-        print(f"[refresh] Kamino REST API failed: {e}", file=sys.stderr)
+    except SolanaReadError:
+        raise
 
     if positions:
         print(f"[refresh] Solana DeFi via REST API: {len(positions)} positions, net=${total_net:,.0f}")
@@ -2394,7 +2402,10 @@ def main():
                 sol_defi_positions, sol_net_worth = _cached, _cached_net
         positions = positions + sol_defi_positions
     except Exception as e:
-        print(f"[refresh] Jupiter scrape failed: {e}", file=sys.stderr)
+        print(f"[refresh] Solana positions could not be read: {e}", file=sys.stderr)
+        if not os.environ.get("SOL_CACHE_OK"):
+            print("[refresh] not saving a snapshot with positions missing; the caller retries", file=sys.stderr)
+            return 1
         # Fall back to last known Solana positions from previous snapshot
         try:
             _sol_pos, sol_net_worth = _cached_sol_positions()
@@ -2415,8 +2426,8 @@ def main():
     source_label = "Rabby API + Jupiter"
 
     # Combine EVM reported total with Solana net worth for grand total
-    if reported_total is not None and sol_net_worth > 0:
-        combined_total = reported_total + sol_net_worth
+    if reported_total is not None:      # Rabby covers EVM only: add the Solana positions and what sits in the Solana wallet
+        combined_total = reported_total + sol_net_worth + sum(t.get("usd") or 0 for t in wallet_toks if t.get("chainId") == "sol")
     else:
         # Rabby's total was unavailable (rate limit): add it up ourselves. totals["net"] already includes the Solana
         # positions, so they must not be added again, and the wallet tokens must be.

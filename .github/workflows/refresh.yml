@@ -114,6 +114,7 @@ jobs:
             # Positions. The data provider rate-limits now and then, so try up to three times.
             RC=1
             for TRY in 1 2 3; do
+              [ $TRY = 3 ] && export SOL_CACHE_OK=1 || unset SOL_CACHE_OK     # last try: reuse the last known Solana positions
               python outputs/refresh_positions.py > /tmp/refresh.log 2>&1; RC=$?
               tail -15 /tmp/refresh.log
               [ $RC = 0 ] && break
