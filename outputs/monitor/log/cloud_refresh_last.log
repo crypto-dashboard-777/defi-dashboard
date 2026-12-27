@@ -1,23 +1,4 @@
-2026-12-27 14:21:37 UTC
-exit code 0 after 1 tries
-[refresh] token_list failed: HTTP Error 429: TOO MANY REQUESTS
-[refresh] token_list fetch failed: HTTP Error 429: TOO MANY REQUESTS
-[refresh] Jupiter token meta failed: <urlopen error [Errno -5] No address associated with hostname>
-[refresh] Jupiter price API failed: HTTP Error 404: Not Found
-[refresh] Rabby returned 32 raw positions across 26 protocol/chain pairs
-[refresh] 17 positions after $50 filter
-[refresh] wallet tokens not fetched: reusing the previous snapshot's 2 (marked stale)
-[refresh] 2 EVM wallet tokens over $50
-[refresh] 0 Solana wallet tokens over $50
-[refresh] Loopscale API: 1 active / 12 total loans
-[refresh]   Loan GyuNZRYj: col=ONYC $165,350  bor=USDC $115,667  net=$49,683  health=21.5%
-[refresh] Kamino: scanning 53 markets for 36RwE5mM…
-[refresh] Kamino: found 2 obligation(s)
-[refresh]   Kamino 94wfA6ZM: sup=PRIME $296,583  bor=PYUSD+USDG $260,897  net=$35,686  health=1.0345
-[refresh]   Kamino EHcNT4bM: sup=PST $174,019  bor=PYUSD $145,676  net=$28,343  health=1.0273
-[refresh] Solana DeFi via REST API: 3 positions, net=$113,712
-[refresh] Saved snapshot to /home/runner/work/defi-dashboard/defi-dashboard/outputs/snapshots/2026-12-27T14-13-49Z.json
-[refresh] Appended to /home/runner/work/defi-dashboard/defi-dashboard/outputs/debank_positions_log.xlsx
-[refresh] Positions page (103,453 bytes, 5103 snapshots) → /home/runner/work/defi-dashboard/defi-dashboard/docs/index.html
-[refresh] History page (267,125 bytes) → /home/runner/work/defi-dashboard/defi-dashboard/docs/history.html
-[refresh] Net=$451,888  Supplied=$2,710,851  Borrowed=$2,258,963  Positions=20  LowestHR=1.0101  Reported=$386,969
+2026-12-27 14:52:58 UTC
+exit code 1 after 3 tries
+[refresh] total_balance fetch failed: HTTP Error 429: TOO MANY REQUESTS
+[refresh] complex_protocol_list fetch failed: HTTP Error 429: TOO MANY REQUESTS
