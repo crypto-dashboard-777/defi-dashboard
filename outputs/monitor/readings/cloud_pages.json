@@ -4,12 +4,12 @@
    "key": "pos:aavev3-ethereum-mglobal-rlusd",
    "label": "Aave V3 Ethereum mGLOBAL",
    "url": "https://app.aave.com/dashboard/?marketName=proto_horizon_v3",
-   "ts": "2026-12-27T23:58:08Z",
+   "ts": "2026-12-28T00:34:12Z",
    "source": "cloud browser (watch-only)",
    "values": {
-    "net_apy": -14.8,
+    "net_apy": 1.12,
     "health": 1.07,
-    "net_value_usd": 15150.0,
+    "net_value_usd": 80680.0,
     "available_rewards_usd": 10.45,
     "supply_apy": 0.0,
     "collateral_usd": 59770.79,
@@ -19,35 +19,40 @@
       "amount": 57560.68,
       "usd": 59770.79,
       "apy": 0.0
+     },
+     "USDC": {
+      "amount": 65537.45,
+      "usd": 65528.4,
+      "apy": 4.81
      }
     },
     "debts": {
      "RLUSD": {
-      "amount": 23615.91,
-      "usd": 23613.7,
+      "amount": 23615.97,
+      "usd": 23613.77,
       "apy": 3.83
      },
      "USDC": {
-      "amount": 21011.5,
-      "usd": 21008.6,
-      "apy": 4.35
+      "amount": 21011.59,
+      "usd": 21008.69,
+      "apy": 4.36
      }
     },
-    "debt_usd": 44622.3,
-    "borrow_apy": 4.0748,
-    "borrow_apy_before_incentives": 5.02,
+    "debt_usd": 44622.46,
+    "borrow_apy": 4.0795,
+    "borrow_apy_before_incentives": 5.03,
     "borrow_power_used": 99.54
    },
-   "note": "Supply mGLOBAL 0.00% (row APY = Aave incentive/bonus). Borrow rows: RLUSD $23614 at 3.83%; USDC $21009 at 4.35%. Read by the cloud job in watch-only mode."
+   "note": "Supply mGLOBAL 0.00% (row APY = Aave incentive/bonus). Borrow rows: RLUSD $23614 at 3.83%; USDC $21009 at 4.36%. Read by the cloud job in watch-only mode."
   },
   {
    "key": "pos:aavev3-plasma-susde-usdt0",
    "label": "Aave V3 Plasma sUSDe",
    "url": "https://app.aave.com/dashboard/?marketName=proto_plasma_v3",
-   "ts": "2026-12-27T23:58:27Z",
+   "ts": "2026-12-28T00:34:32Z",
    "source": "cloud browser (watch-only)",
    "values": {
-    "net_apy": -41.45,
+    "net_apy": -41.39,
     "health": 1.02,
     "net_value_usd": 27500.0,
     "available_rewards_usd": 13.09,
@@ -65,15 +70,15 @@
      "USDT0": {
       "amount": 241770.0,
       "usd": 241600.0,
-      "apy": 4.12
+      "apy": 4.11
      }
     },
     "debt_usd": 241600.0,
-    "borrow_apy": 4.12,
-    "borrow_apy_before_incentives": 4.72,
+    "borrow_apy": 4.11,
+    "borrow_apy_before_incentives": 4.71,
     "borrow_power_used": 99.76
    },
-   "note": "Supply sUSDe 0.00% (row APY = Aave incentive/bonus). Borrow rows: USDT0 $241600 at 4.12%. Read by the cloud job in watch-only mode."
+   "note": "Supply sUSDe 0.00% (row APY = Aave incentive/bonus). Borrow rows: USDT0 $241600 at 4.11%. Read by the cloud job in watch-only mode."
   },
   {
    "key": "pos:morpho-arc-syrupusdc-usdc",
@@ -101,29 +106,29 @@
    "key": "pos:morpho-ethereum-mf-one-usdc",
    "label": "Morpho Ethereum mF-ONE",
    "url": "https://app.morpho.org/ethereum/variable/0xef2c308b5abecf5c8750a1aa82b47c558005feb7a03f4f8e1ad682d71ac8d0ba/usdc-mf-one",
-   "ts": "2026-12-27T23:58:44Z",
+   "ts": "2026-12-28T00:34:49Z",
    "source": "cloud browser (watch-only)",
    "values": {
-    "borrow_apy": 6.93,
+    "borrow_apy": 6.92,
     "health": 1.058,
     "utilization": 90.16,
     "debt_usd": 63060.0,
     "collateral_usd": 79040.0,
     "net_value_usd": 15980.0,
-    "accrued_interest_usd": 4755.29,
+    "accrued_interest_usd": 4755.63,
     "market_id": "0xef2c308b5abecf5c8750a1aa82b47c558005feb7a03f4f8e1ad682d71ac8d0ba",
-    "native_rate": 6.93,
+    "native_rate": 6.92,
     "instant_rate": 6.95,
     "avg_24h": 6.83,
     "avg_7d": 7.11
    },
-   "note": "Morpho market page: Borrow Rate (6h) 6.93%; instant 6.95%, 24h average 6.83%, 7D average 7.11% (market rates before any reward)."
+   "note": "Morpho market page: Borrow Rate (6h) 6.92%; instant 6.95%, 24h average 6.83%, 7D average 7.11% (market rates before any reward)."
   },
   {
    "key": "pos:morpho-ethereum-pt-reusd-20may2027-usdt",
    "label": "Morpho Ethereum PT-reUSD-20MAY2027",
    "url": "https://app.morpho.org/ethereum/variable/0xcafdf03ed1f5eeb2cce2107dd0ba55faa56b86757b8b4737dccc3b0734acf7ec/usdt-pt-reusd-20may2027",
-   "ts": "2026-12-27T23:58:58Z",
+   "ts": "2026-12-28T00:34:55Z",
    "source": "cloud browser (watch-only)",
    "values": {
     "borrow_apy": 4.29,
@@ -132,7 +137,7 @@
     "debt_usd": 42850.0,
     "collateral_usd": 49400.0,
     "net_value_usd": 6550.0,
-    "accrued_interest_usd": 48.7,
+    "accrued_interest_usd": 48.82,
     "market_id": "0xcafdf03ed1f5eeb2cce2107dd0ba55faa56b86757b8b4737dccc3b0734acf7ec",
     "native_rate": 4.29,
     "instant_rate": 4.29,
@@ -145,20 +150,20 @@
    "key": "pos:aavev3-monad-syrupusdc-gho",
    "label": "Aave V3 Monad syrupUSDC",
    "url": "https://app.aave.com/dashboard/?marketName=proto_monad_v3",
-   "ts": "2026-12-27T23:58:18Z",
+   "ts": "2026-12-28T00:34:22Z",
    "source": "cloud browser (watch-only)",
    "values": {
-    "net_apy": -39.53,
+    "net_apy": -39.54,
     "health": 1.02,
-    "net_value_usd": 40360.0,
-    "available_rewards_usd": 41.64,
+    "net_value_usd": 40340.0,
+    "available_rewards_usd": 0.0,
     "supply_apy": 1.16,
-    "collateral_usd": 399620.0,
+    "collateral_usd": 399610.0,
     "collateral_tokens": 333070.0,
     "supplies": {
      "syrupUSDC": {
       "amount": 333070.0,
-      "usd": 399620.0,
+      "usd": 399610.0,
       "apy": 1.16
      }
     },
@@ -180,24 +185,24 @@
    "key": "yield:PRIME",
    "label": "PRIME",
    "url": "https://www.hastra.io/prime",
-   "ts": "2026-12-27T23:29:07Z",
+   "ts": "2026-12-28T00:35:04Z",
    "source": "cloud browser",
    "values": {
-    "apy": 5.62
+    "apy": 5.72
    },
-   "note": "d by real-world HELOC lending. Powered by Figure\u2019s Prime. | Current APY | 5.62%* | Live Rate | Start Earning Now | Real-time yield calculat"
+   "note": "d by real-world HELOC lending. Powered by Figure\u2019s Prime. | Current APY | 5.72%* | Live Rate | Start Earning Now | Real-time yield calculat"
   },
   {
    "key": "yield:ONyc",
    "label": "ONyc",
    "url": "https://app.onre.finance/earn",
-   "ts": "2026-12-27T23:29:16Z",
+   "ts": "2026-12-28T00:35:12Z",
    "source": "cloud browser",
    "values": {
     "apy": 11.02,
-    "nav": 1.1803
+    "nav": 1.1806
    },
-   "note": "DeFi | Transparency | Leaderboard | AUM$261.42M | Connect | APY | 11.02% | AUM | $261.42M | Price NAV | $1.1803 | Powered by | Slippage | "
+   "note": "DeFi | Transparency | Leaderboard | AUM$261.45M | Connect | APY | 11.02% | AUM | $261.45M | Price NAV | $1.1806 | Powered by | Slippage | "
   },
   {
    "key": "yield:mF-ONE",
@@ -214,7 +219,7 @@
    "key": "yield:mGLOBAL",
    "label": "mGLOBAL",
    "url": "https://midas.app/mGLOBAL",
-   "ts": "2026-12-27T23:29:32Z",
+   "ts": "2026-12-28T00:35:29Z",
    "source": "cloud browser",
    "values": {
     "apy": 6.65,

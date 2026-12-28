@@ -1,13 +1,13 @@
 {
   "wallet": "0xe16be042f9433779909a972669be3a2003956348",
-  "capturedAt": "2026-12-27 23:57:26",
+  "capturedAt": "2026-12-28 00:27:26",
   "source": "Rabby API + Jupiter",
-  "reportedTotal": 500925.0390504892,
+  "reportedTotal": 501123.5761070143,
   "totals": {
-    "sup": 2558095.6294708718,
-    "bor": 2164606.9727872727,
-    "net": 393488.6566835991,
-    "count": 18,
+    "sup": 2571294.4925494962,
+    "bor": 2119005.7839573035,
+    "net": 452288.70859219274,
+    "count": 17,
     "lowest_hr": 1.0079,
     "walletTokensTotal": 107263.3901350944
   },
@@ -21,6 +21,11 @@
       "healthRate": 1.0716,
       "supplied": [
         {
+          "token": "USDC",
+          "amount": 65537.306545,
+          "usd": 65570.09159079539
+        },
+        {
           "token": "mGLOBAL",
           "amount": 57560.681708216965,
           "usd": 59806.676009614144
@@ -29,20 +34,20 @@
       "borrowed": [
         {
           "token": "USDC",
-          "amount": 21011.483426,
-          "usd": 21024.09788473084
+          "amount": 21011.528346,
+          "usd": 21022.03936568284
         },
         {
           "token": "RLUSD",
-          "amount": 23615.89781750186,
-          "usd": 23630.06735619236
+          "amount": 23615.928532203106,
+          "usd": 23630.098089322426
         }
       ],
       "description": "",
-      "supSum": 59806.676009614144,
-      "borSum": 44654.165240923205,
+      "supSum": 125376.76760040954,
+      "borSum": 44652.137455005264,
       "rewSum": 0,
-      "net": 15152.51076869094,
+      "net": 80724.63014540428,
       "poolId": "0xae05cd22df81871bc7cc2a04becfb516bfe332c8"
     },
     {
@@ -68,14 +73,14 @@
         {
           "token": "USDC",
           "amount": 94571.287529,
-          "usd": 94628.06436762057
+          "usd": 94618.59682741368
         }
       ],
       "description": "",
       "supSum": 167361.3521571035,
-      "borSum": 152753.37880117726,
+      "borSum": 152743.91126097037,
       "rewSum": 0,
-      "net": 14607.973355926253,
+      "net": 14617.440896133136,
       "poolId": "0x774b9655413c34809c1f1b16b654465a89ebe989"
     },
     {
@@ -89,26 +94,26 @@
         {
           "token": "sUSDe",
           "amount": 106251.15158020944,
-          "usd": 134570.23453234034
+          "usd": 134570.58909875553
         }
       ],
       "borrowed": [
         {
           "token": "USDC",
           "amount": 53130.352111,
-          "usd": 53162.24946067641
+          "usd": 53156.930576288134
         },
         {
           "token": "USDT",
           "amount": 69164.830316,
-          "usd": 69112.95669326301
+          "usd": 69116.4149347788
         }
       ],
       "description": "",
-      "supSum": 134570.23453234034,
-      "borSum": 122275.20615393942,
+      "supSum": 134570.58909875553,
+      "borSum": 122273.34551106693,
       "rewSum": 0,
-      "net": 12295.028378400923,
+      "net": 12297.243587688601,
       "poolId": "0xba1b3d55d249692b669a164024a838309b7508af"
     },
     {
@@ -117,26 +122,26 @@
       "chainId": "arb",
       "type": "Lending",
       "rabbyType": "Lending",
-      "healthRate": 1.0316,
+      "healthRate": 1.0317,
       "supplied": [
         {
           "token": "sUSDai",
           "amount": 53000.0,
-          "usd": 60167.93237943726
+          "usd": 60178.10423974569
         }
       ],
       "borrowed": [
         {
           "token": "USD\u20ae0",
           "amount": 52530.601668,
-          "usd": 52491.203716749
+          "usd": 52493.830246832404
         }
       ],
       "description": "",
-      "supSum": 60167.93237943726,
-      "borSum": 52491.203716749,
+      "supSum": 60178.10423974569,
+      "borSum": 52493.830246832404,
       "rewSum": 0,
-      "net": 7676.728662688263,
+      "net": 7684.273992913288,
       "poolId": "0x324c5dc1fc42c7a4d43d92df1eba58a54d13bf2d"
     },
     {
@@ -145,55 +150,27 @@
       "chainId": "arb",
       "type": "Lending",
       "rabbyType": "Lending",
-      "healthRate": 1.026,
+      "healthRate": 1.0262,
       "supplied": [
         {
           "token": "sUSDai",
           "amount": 177453.90000099997,
-          "usd": 201453.47652316204
+          "usd": 201487.53381150158
         }
       ],
       "borrowed": [
         {
           "token": "GHO",
           "amount": 176672.973609769,
-          "usd": 176714.29660347357
+          "usd": 176714.29659957052
         }
       ],
       "description": "",
-      "supSum": 201453.47652316204,
-      "borSum": 176714.29660347357,
+      "supSum": 201487.53381150158,
+      "borSum": 176714.29659957052,
       "rewSum": 0,
-      "net": 24739.179919688468,
+      "net": 24773.23721193106,
       "poolId": "0x324c5dc1fc42c7a4d43d92df1eba58a54d13bf2d"
-    },
-    {
-      "protocol": "Morpho",
-      "chain": "Arc",
-      "chainId": "arc",
-      "type": "Lending",
-      "rabbyType": "Lending",
-      "healthRate": 1.0551,
-      "supplied": [
-        {
-          "token": "syrupUSDC",
-          "amount": 43756.677504,
-          "usd": 52512.25346785511
-        }
-      ],
-      "borrowed": [
-        {
-          "token": "USDC",
-          "amount": 45537.701727,
-          "usd": 45565.04075145087
-        }
-      ],
-      "description": "",
-      "supSum": 52512.25346785511,
-      "borSum": 45565.04075145087,
-      "rewSum": 0,
-      "net": 6947.2127164042395,
-      "poolId": "0x34cd04070dd72b14e241112f6d83812df5af7fcd:lending"
     },
     {
       "protocol": "D2.finance",
@@ -206,15 +183,15 @@
         {
           "token": "USDC",
           "amount": 15692.47742,
-          "usd": 15701.898559135481
+          "usd": 15700.327583791894
         }
       ],
       "borrowed": [],
       "description": "HYPE++ Base",
-      "supSum": 15701.898559135481,
+      "supSum": 15700.327583791894,
       "borSum": 0,
       "rewSum": 0,
-      "net": 15701.898559135481,
+      "net": 15700.327583791894,
       "poolId": "0x2406aacbdf8463176deb285adaa81768415b6c7e"
     },
     {
@@ -235,14 +212,14 @@
         {
           "token": "USDT",
           "amount": 114235.657134,
-          "usd": 114149.9803911495
+          "usd": 114155.6921740062
         }
       ],
       "description": "",
       "supSum": 131743.25971084493,
-      "borSum": 114149.9803911495,
+      "borSum": 114155.6921740062,
       "rewSum": 0,
-      "net": 17593.27931969543,
+      "net": 17587.56753683873,
       "poolId": "0x324c5dc1fc42c7a4d43d92df1eba58a54d13bf2d"
     },
     {
@@ -256,21 +233,21 @@
         {
           "token": "sfrxUSD",
           "amount": 191717.31462212422,
-          "usd": 235276.56375145627
+          "usd": 235277.20616115053
         }
       ],
       "borrowed": [
         {
           "token": "crvUSD",
           "amount": 208594.63077260173,
-          "usd": 208290.6597276714
+          "usd": 208267.41131692842
         }
       ],
       "description": "",
-      "supSum": 235276.56375145627,
-      "borSum": 208290.6597276714,
+      "supSum": 235277.20616115053,
+      "borSum": 208267.41131692842,
       "rewSum": 0,
-      "net": 26985.904023784882,
+      "net": 27009.79484422211,
       "poolId": "0x3de37c38739dfb83b7a902842bf5393040f7bf50"
     },
     {
@@ -284,15 +261,15 @@
         {
           "token": "USDC",
           "amount": 44450.46723,
-          "usd": 44477.15352211327
+          "usd": 44472.70358179089
         }
       ],
       "borrowed": [],
       "description": "Redeem",
-      "supSum": 44477.15352211327,
+      "supSum": 44472.70358179089,
       "borSum": 0,
       "rewSum": 0,
-      "net": 44477.15352211327,
+      "net": 44472.70358179089,
       "poolId": "0x44b0440e35c596e858cea433d0d82f5a985fd19c"
     },
     {
@@ -313,24 +290,24 @@
         {
           "token": "USDT0",
           "amount": 0.683115,
-          "usd": 0.68260266375
+          "usd": 0.6826368195
         },
         {
           "token": "AUSD",
           "amount": 0.015611,
-          "usd": 0.015617248477975264
+          "usd": 0.015617242833974827
         },
         {
           "token": "GHO",
           "amount": 359258.78827820276,
-          "usd": 359342.8172518653
+          "usd": 359342.81724392856
         }
       ],
       "description": "",
       "supSum": 399712.1092612506,
-      "borSum": 359343.51547177753,
+      "borSum": 359343.5154979909,
       "rewSum": 0,
-      "net": 40368.59378947306,
+      "net": 40368.593763259705,
       "poolId": "0x69a5f9ad4f96ebf0a0c792dd42a01cc5c0102fef"
     },
     {
@@ -344,21 +321,21 @@
         {
           "token": "PT-reUSD-20MAY2027",
           "amount": 51070.68029104076,
-          "usd": 49390.3102293528
+          "usd": 49388.84096015966
         }
       ],
       "borrowed": [
         {
           "token": "USDT",
           "amount": 42884.868897,
-          "usd": 42852.70524532725
+          "usd": 42854.849488772095
         }
       ],
       "description": "",
-      "supSum": 49390.3102293528,
-      "borSum": 42852.70524532725,
+      "supSum": 49388.84096015966,
+      "borSum": 42854.849488772095,
       "rewSum": 0,
-      "net": 6537.604984025551,
+      "net": 6533.991471387562,
       "poolId": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb:lending"
     },
     {
@@ -379,14 +356,14 @@
         {
           "token": "USDC",
           "amount": 63078.586215,
-          "usd": 63116.4560886532
+          "usd": 63110.141285642814
         }
       ],
       "description": "",
       "supSum": 79118.92456473885,
-      "borSum": 63116.4560886532,
+      "borSum": 63110.141285642814,
       "rewSum": 0,
-      "net": 16002.468476085647,
+      "net": 16008.783279096031,
       "poolId": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb:lending"
     },
     {
@@ -400,21 +377,21 @@
         {
           "token": "sUSDe",
           "amount": 212753.16514456534,
-          "usd": 269189.70789885503
+          "usd": 269237.41782680695
         }
       ],
       "borrowed": [
         {
           "token": "USDT0",
           "amount": 241767.399466,
-          "usd": 241586.0739164005
+          "usd": 241598.1622863738
         }
       ],
       "description": "",
-      "supSum": 269189.70789885503,
-      "borSum": 241586.0739164005,
+      "supSum": 269237.41782680695,
+      "borSum": 241598.1622863738,
       "rewSum": 0,
-      "net": 27603.633982454543,
+      "net": 27639.255540433165,
       "poolId": "0x925a2a7214ed92428b5b1b090f80b25700095e12"
     },
     {
@@ -423,7 +400,7 @@
       "chainId": "plasma",
       "type": "Lending",
       "rabbyType": "Lending",
-      "healthRate": 1.049,
+      "healthRate": 1.0489,
       "supplied": [
         {
           "token": "sUSDai",
@@ -435,14 +412,14 @@
         {
           "token": "USDT0",
           "amount": 18567.861009,
-          "usd": 18553.93511324325
+          "usd": 18554.8635062937
         }
       ],
       "description": "",
       "supSum": 21625.335720645064,
-      "borSum": 18553.93511324325,
+      "borSum": 18554.8635062937,
       "rewSum": 0,
-      "net": 3071.4006074018143,
+      "net": 3070.4722143513645,
       "poolId": "0x324c5dc1fc42c7a4d43d92df1eba58a54d13bf2d"
     },
     {
@@ -457,7 +434,7 @@
         {
           "token": "ONYC",
           "amount": 140096.318211064,
-          "usd": 165350.05251252674
+          "usd": 165397.41767675075
         }
       ],
       "borrowed": [
@@ -468,10 +445,10 @@
         }
       ],
       "description": "Loan GyuNZRYj",
-      "supSum": 165350.05251252674,
+      "supSum": 165397.41767675075,
       "borSum": 115695.788987,
       "rewSum": 0.0,
-      "net": 49654.26352552674,
+      "net": 49701.62868975074,
       "poolId": "GyuNZRYj"
     },
     {
@@ -480,31 +457,31 @@
       "chainId": "sol",
       "type": "Lending",
       "rabbyType": "Lending",
-      "healthRate": 1.0345,
+      "healthRate": 1.0346,
       "supplied": [
         {
           "token": "PRIME",
           "amount": 274989.39979,
-          "usd": 296602.4851137738
+          "usd": 296607.75441082276
         }
       ],
       "borrowed": [
         {
           "token": "PYUSD",
-          "amount": 83246.36316284347,
-          "usd": 83217.2252708092
+          "amount": 83246.64535413242,
+          "usd": 83210.87593555664
         },
         {
           "token": "USDG",
-          "amount": 177681.76640583703,
-          "usd": 177681.76640583703
+          "amount": 177682.36871739491,
+          "usd": 177682.36871739491
         }
       ],
       "description": "Loan 94wfA6ZM",
       "market": "CqAoLuqWtavaVE8deBjMKe8ZfSt9ghR6Vb8nfsyabyHA",
-      "supSum": 296602.4851137738,
-      "borSum": 260898.99167664623,
-      "net": 35703.49343712756,
+      "supSum": 296607.75441082276,
+      "borSum": 260893.24465295154,
+      "net": 35714.509757871216,
       "poolId": "94wfA6ZM",
       "rewSum": 0.0
     },
@@ -514,26 +491,26 @@
       "chainId": "sol",
       "type": "Lending",
       "rabbyType": "Lending",
-      "healthRate": 1.0275,
+      "healthRate": 1.0276,
       "supplied": [
         {
           "token": "PST",
           "amount": 150432.767488,
-          "usd": 174035.90355666648
+          "usd": 174038.84818322767
         }
       ],
       "borrowed": [
         {
           "token": "PYUSD",
-          "amount": 145716.57861853825,
-          "usd": 145665.57490169018
+          "amount": 145717.2054567393,
+          "usd": 145654.59368789865
         }
       ],
       "description": "Loan EHcNT4bM",
       "market": "CyyFApdfEzHM5dVowALutPiL3fZepMrThtQUed77A1KN",
-      "supSum": 174035.90355666648,
-      "borSum": 145665.57490169018,
-      "net": 28370.3286549763,
+      "supSum": 174038.84818322767,
+      "borSum": 145654.59368789865,
+      "net": 28384.25449532902,
       "poolId": "EHcNT4bM",
       "rewSum": 0.0
     }
@@ -545,7 +522,8 @@
       "token": "USDC",
       "id": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
       "amount": 58564.874235,
-      "usd": 58600.03425555334
+      "usd": 58600.03425555334,
+      "stale": true
     },
     {
       "chain": "Ethereum",
@@ -553,7 +531,8 @@
       "token": "reUSDe",
       "id": "0xddc0f880ff6e4e22e4b74632fbb43ce4df6ccc5a",
       "amount": 33674.3508923593,
-      "usd": 48597.70932141357
+      "usd": 48597.70932141357,
+      "stale": true
     },
     {
       "chain": "Monad",
@@ -561,7 +540,8 @@
       "token": "USDT0",
       "id": "0xe7cd86e13ac4309349f30b3435a9d337750fc82d",
       "amount": 65.69583,
-      "usd": 65.6465581275
+      "usd": 65.6465581275,
+      "stale": true
     }
   ]
 }
