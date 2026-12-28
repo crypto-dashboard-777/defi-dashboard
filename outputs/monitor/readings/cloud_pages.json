@@ -4,7 +4,7 @@
    "key": "pos:aavev3-plasma-susde-usdt0",
    "label": "Aave V3 Plasma sUSDe",
    "url": "https://app.aave.com/dashboard/?marketName=proto_plasma_v3",
-   "ts": "2026-12-28T08:30:15Z",
+   "ts": "2026-12-28T09:00:42Z",
    "source": "cloud browser (watch-only)",
    "values": {
     "net_apy": -41.28,
@@ -39,7 +39,7 @@
    "key": "pos:morpho-ethereum-mf-one-usdc",
    "label": "Morpho Ethereum mF-ONE",
    "url": "https://app.morpho.org/ethereum/variable/0xef2c308b5abecf5c8750a1aa82b47c558005feb7a03f4f8e1ad682d71ac8d0ba/usdc-mf-one",
-   "ts": "2026-12-28T08:30:32Z",
+   "ts": "2026-12-28T09:00:58Z",
    "source": "cloud browser (watch-only)",
    "values": {
     "borrow_apy": 6.95,
@@ -48,7 +48,7 @@
     "debt_usd": 63070.0,
     "collateral_usd": 79040.0,
     "net_value_usd": 15970.0,
-    "accrued_interest_usd": 4759.57,
+    "accrued_interest_usd": 4759.81,
     "market_id": "0xef2c308b5abecf5c8750a1aa82b47c558005feb7a03f4f8e1ad682d71ac8d0ba",
     "native_rate": 6.95,
     "instant_rate": 6.83,
@@ -61,7 +61,7 @@
    "key": "pos:morpho-ethereum-pt-reusd-20may2027-usdt",
    "label": "Morpho Ethereum PT-reUSD-20MAY2027",
    "url": "https://app.morpho.org/ethereum/variable/0xcafdf03ed1f5eeb2cce2107dd0ba55faa56b86757b8b4737dccc3b0734acf7ec/usdt-pt-reusd-20may2027",
-   "ts": "2026-12-28T08:30:39Z",
+   "ts": "2026-12-28T09:01:05Z",
    "source": "cloud browser (watch-only)",
    "values": {
     "borrow_apy": 4.29,
@@ -70,7 +70,7 @@
     "debt_usd": 42840.0,
     "collateral_usd": 49400.0,
     "net_value_usd": 6560.0,
-    "accrued_interest_usd": 50.44,
+    "accrued_interest_usd": 50.55,
     "market_id": "0xcafdf03ed1f5eeb2cce2107dd0ba55faa56b86757b8b4737dccc3b0734acf7ec",
     "native_rate": 4.29,
     "instant_rate": 4.29,
@@ -83,13 +83,13 @@
    "key": "pos:aavev3-monad-syrupusdc-gho",
    "label": "Aave V3 Monad syrupUSDC",
    "url": "https://app.aave.com/dashboard/?marketName=proto_monad_v3",
-   "ts": "2026-12-28T08:30:05Z",
+   "ts": "2026-12-28T09:00:32Z",
    "source": "cloud browser (watch-only)",
    "values": {
     "net_apy": -39.54,
     "health": 1.02,
     "net_value_usd": 40350.0,
-    "available_rewards_usd": 4.32,
+    "available_rewards_usd": 4.29,
     "supply_apy": 1.16,
     "collateral_usd": 399620.0,
     "collateral_tokens": 333070.0,
@@ -102,17 +102,17 @@
     },
     "debts": {
      "GHO": {
-      "amount": 359270.0,
-      "usd": 359270.0,
+      "amount": 359280.0,
+      "usd": 359280.0,
       "apy": 4.44
      }
     },
-    "debt_usd": 359270.0,
+    "debt_usd": 359280.0,
     "borrow_apy": 4.44,
     "borrow_apy_before_incentives": 4.44,
     "borrow_power_used": 99.89
    },
-   "note": "Supply syrupUSDC 1.16% (row APY = Aave incentive/bonus). Borrow rows: GHO $359270 at 4.44%. Read by the cloud job in watch-only mode."
+   "note": "Supply syrupUSDC 1.16% (row APY = Aave incentive/bonus). Borrow rows: GHO $359280 at 4.44%. Read by the cloud job in watch-only mode."
   },
   {
    "key": "yield:PRIME",
@@ -164,7 +164,7 @@
    "key": "pos:aavev3-ethereum-usdc-rlusd",
    "label": "Aave V3 Ethereum USDC",
    "url": "https://app.aave.com/dashboard/?marketName=proto_horizon_v3",
-   "ts": "2026-12-28T08:29:55Z",
+   "ts": "2026-12-28T09:00:22Z",
    "source": "cloud browser (watch-only)",
    "values": {
     "net_apy": 1.12,
@@ -172,8 +172,8 @@
     "net_value_usd": 80670.0,
     "available_rewards_usd": 10.83,
     "supply_apy": 4.81,
-    "collateral_usd": 65526.09,
-    "collateral_tokens": 65540.23,
+    "collateral_usd": 65526.27,
+    "collateral_tokens": 65540.41,
     "supplies": {
      "mGLOBAL": {
       "amount": 57560.68,
@@ -181,24 +181,24 @@
       "apy": 0.0
      },
      "USDC": {
-      "amount": 65540.23,
-      "usd": 65526.09,
+      "amount": 65540.41,
+      "usd": 65526.27,
       "apy": 4.81
      }
     },
     "debts": {
      "RLUSD": {
-      "amount": 23616.78,
-      "usd": 23615.32,
+      "amount": 23616.83,
+      "usd": 23615.37,
       "apy": 3.85
      },
      "USDC": {
-      "amount": 21012.77,
-      "usd": 21008.23,
+      "amount": 21012.84,
+      "usd": 21008.31,
       "apy": 4.36
      }
     },
-    "debt_usd": 44623.55,
+    "debt_usd": 44623.68,
     "borrow_apy": 4.0901,
     "borrow_apy_before_incentives": 5.04,
     "borrow_power_used": 99.54
