@@ -51,6 +51,10 @@
    "msg": "reUSD: on-chain supply x price -52% in 30d ($317M -> $153M), but only -2% in the last 7 days"
   },
   {
+   "key": "AaveV3|Ethereum|USDC|RLUSD:carry",
+   "msg": "Aave V3 Ethereum USDC/RLUSD: costs more than it earns; over the last 24h it borrowed at 4.7% against a -0.1% yield, bonuses included"
+  },
+  {
    "key": "Fluid|Arbitrum|sUSDai|USDT0:hf",
    "msg": "Fluid Arbitrum sUSDai/USDT0: health 1.032 (< 1.04)"
   },
@@ -311,6 +315,13 @@
     "price_now": 1.1806,
     "usd_effect": 47,
     "change_pct": 0.029
+   },
+   {
+    "token": "sUSDe",
+    "price_then": 1.26523,
+    "price_now": 1.26506,
+    "usd_effect": -45,
+    "change_pct": -0.013
    },
    {
     "token": "PST",
