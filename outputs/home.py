@@ -118,6 +118,9 @@ def build(now, holds, stated, ledger, coins, series, navs, hist_nav, size_ev, si
             continue
         net, st = h.get("net") or 0.0, stated.get(h["id"])
         p = st[0] if st and h.get("bor") else None
+        flat = (chk.get(h["id"]) or {}).get("flat")
+        if flat and not h.get("bor"):
+            p = flat[0]
         # self-check: a number that disagrees with its second source is not shown
         c_, why = chk.get(h["id"]) or {}, []
         if c_.get("raw") and abs(net - c_["raw"]) > max(300, 0.05 * abs(c_["raw"])):
@@ -139,7 +142,8 @@ def build(now, holds, stated, ledger, coins, series, navs, hist_nav, size_ev, si
             unknown += net
         pos.append({"id": h["id"], "proto": h["protocol"], "chain": h["chain"], "sup": h["sup"], "bor": h.get("bor"), "net": net, "promised": p,
                     "actual": act if days >= MIN_DAYS else None, "days": days, "earned": q.get("e"), "bonus": bonus.rate(h["id"]), "health": h.get("health"),
-                    "yield": st[1] if st else None, "borrow": st[2] if st else None, "lev": st[3] if st else None, "src": st[4] if st else "", "why": why})
+                    "yield": st[1] if st else None, "borrow": st[2] if st else None, "lev": st[3] if st else None, "src": (flat[1] if flat else st[4] if st else ""), "why": why, "desc": h.get("desc") if not h.get("bor") else "",
+                    "redeem": bool(flat and "redeemed" in flat[1])})
     pos.sort(key=lambda x: -x["net"])
     s_ = sum(x["net"] for x in pos) + sum(t.get("usd") or 0 for t in wallet)
     m["sumcheck"] = (s_, reported and abs(s_ / reported - 1) <= 0.01)
@@ -157,7 +161,7 @@ def build(now, holds, stated, ledger, coins, series, navs, hist_nav, size_ev, si
         else:
             idle += t["usd"]
     m["promised"] = prom / m["total"] if m["total"] else None                 # whole portfolio: money with no known yield counts as 0
-    m["unknown"], m["idle"] = unknown, idle
+    m["unknown"], m["idle"], m["redeem"] = unknown, idle, sum(x["net"] for x in pos if x["redeem"])
     avg = m["total"]
     m["actual30"] = w30["earned"] / avg * 365.25 / 30 * 100 if w30.get("earned") is not None and avg else None
     m["actual7"] = w7["earned"] / avg * 365.25 / 7 * 100 if w7.get("earned") is not None and avg else None
@@ -396,8 +400,9 @@ def page(m):
     facts = ("<div class=facts><div><div class=k>Actual APY</div><div class=v>%s</div><div class=n>on everything you own, last 30 days; one good or bad day moves it a point or two</div></div>"
              "<div><div class=k>Promised APY</div><div class=v>%s</div><div class=n>if today's rates held, on the same total</div></div>"
              "<div><div class=k>Bonuses, 30 days</div><div class=v>%s</div><div class=n>%s waiting to be claimed</div></div>"
-             "<div><div class=k>Earning nothing we can see</div><div class=v>%s</div><div class=n>idle stablecoins and deposits with no known yield</div></div></div>") % (
-        pct(m["actual30"]), pct(m["promised"]), usd(m["bonus30"]), usd(m["open"]), usd(m["unknown"] + m["idle"]))
+             "<div><div class=k>Not earning</div><div class=v>%s</div><div class=n>%s</div></div></div>") % (
+        pct(m["actual30"]), pct(m["promised"]), usd(m["bonus30"]), usd(m["open"]), usd(m["unknown"] + m["idle"] + m["redeem"]),
+        "; ".join(x for x in ("%s waiting to be redeemed" % usd(m["redeem"]) if m["redeem"] >= 1 else "", "%s idle in the wallet" % usd(m["idle"]) if m["idle"] >= 1 else "", "%s with no yield source" % usd(m["unknown"]) if m["unknown"] >= 1 else "") if x) or "everything is working")
     bad = [p for p in m["pos"] if p["why"]]
     ok = m["sumcheck"][1] and not bad
     chk = "<details class=more style='margin:14px 2px 0'><summary>Self-check: %s</summary><div style='max-width:80ch'>Every refresh compares each number with a second source: each position's value with the wallet data, its yield with how much the token really grew, its borrow rate with the interest really charged, and the sum of everything (%s) with Rabby's total (%s). A return that fails is hidden until it agrees.%s</div></details>" % (
@@ -423,7 +428,7 @@ def page(m):
             bar += "<i style='left:%.1f%%;width:%.1f%%'></i>" % (z, max(0.6, x - z)) if ac >= 0 else "<i class=neg style='left:%.1f%%;width:%.1f%%'></i>" % (x, max(0.6, z - x))
         if pr is not None:
             bar += "<u style='left:%.1f%%'></u>" % at(pr)
-        act_txt = pct(ac) if ac is not None else "<span class=mut title='less than two weeks of history, too little to work out a yearly rate'>%.0f days</span>" % p["days"] if p["days"] else "<span class=mut>new</span>"
+        act_txt = "<span class=mut>redeeming</span>" if p["redeem"] else "<span class=mut title='gains are booked when the period ends'>at period end</span>" if "period ends" in p["src"] or "as read on" in p["src"] else pct(ac) if ac is not None else "<span class=mut title='less than two weeks of history, too little to work out a yearly rate'>%.0f days</span>" % p["days"] if p["days"] else "<span class=mut>new</span>"
         b = p["bonus"]
         bt = " and ".join(x for x in ("%s on what you supply" % pct(b["sup"], 2) if b["sup"] else "", "%s off your borrow rate" % pct(b["bor"], 2) if b["bor"] else "") if x) or "none"
         dx = "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (k, v) for k, v in (
@@ -434,7 +439,7 @@ def page(m):
         if p["src"]:
             dx += "<div class=w>Where the rates come from: %s</div>" % E(p["src"])
         rows += ("<details class=p><summary class=r><div class=nm><b>%s%s</b><span>%s, %s</span></div><div class=num>%s</div><div class=bar>%s</div><div class=num>%s</div><div class='num %s'>%s</div><div class='num %s'>%s</div></summary><dl class=dx style='margin:0'>%s</dl></details>") % (
-            E(str(p["sup"])), " / " + E(p["bor"]) if p["bor"] else "", E(p["proto"]), E(p["chain"]), usd(p["net"]), bar, pct(pr), "bad" if ac is not None and ac < 0 else "", act_txt,
+            E(str(p["sup"])), " / " + E(p["bor"]) if p["bor"] else "", E(p["proto"]), E(p["chain"]) + (", " + E(p["desc"]) if p["desc"] else ""), usd(p["net"]), bar, pct(pr), "bad" if ac is not None and ac < 0 else "", act_txt,
             "good" if (p["earned"] or 0) > 0 else "bad" if (p["earned"] or 0) < -20 else "", usd(p["earned"], True) if p["earned"] is not None else "–", dx)
     apy = ("<section><h2>Promised vs actual APY</h2><p>Promised is what today's rates add up to, with leverage and bonuses. Actual is what the position really earned, per year, over up to 30 days; positions younger than 14 days show their age instead, because a few days of price ticks give silly yearly rates. Tap a row for its rates.</p>"
            "<div class=key><span><i></i>Actual</span><span><u></u>Promised</span></div><div class=box><div class='r hd'><div>Position</div><div class=num>Value</div><div></div><div class=num>Promised</div><div class=num>Actual</div><div class=num>Earned</div></div>%s</div></section>") % rows

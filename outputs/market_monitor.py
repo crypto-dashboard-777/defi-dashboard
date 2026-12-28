@@ -174,7 +174,7 @@ def load_holdings():
             sup[0] = dict(sup[0], token="yzPrime")
         out.append({
             "id": pos_id(p, sup, bor, learn=True),
-            "protocol": p["protocol"], "chain": p["chain"], "poolId": p.get("poolId", ""), "market": p.get("market"),
+            "protocol": p["protocol"], "chain": p["chain"], "poolId": p.get("poolId", ""), "market": p.get("market"), "ptype": "%s %s" % (p.get("type") or "", p.get("rabbyType") or ""),
             "sup": sup[0]["token"] if sup else None, "bor": (pos_id(p, sup, bor).split("|")[3] if bor else None),
             "bors": [(t["token"], t["amount"]) for t in bor if t["usd"] >= 50],
             "sup_amt": sup[0]["amount"] if sup else None,
@@ -596,6 +596,32 @@ def live_yields(holds, obs, yz, readings):
             out[sy] = (yzv * 100, "yieldz, live")
         elif sy in grow:
             out[sy] = (grow[sy][0], "how much its price really grew over the last %.0f days" % grow[sy][1])
+    return out
+
+
+def flat_yields(holds, readings):
+    """{position id: (yearly % or None, note)} for deposits without a loan."""
+    out = {}
+    for h in holds:
+        if h.get("bor") or h["protocol"] == "Wallet":
+            continue
+        desc, pool = str(h.get("desc") or ""), str(h.get("poolId") or "").lower()
+        if "redeem" in desc.lower():
+            out[h["id"]] = (0.0, "waiting to be redeemed")
+            continue
+        page, man = fresh_yield(readings, h["protocol"]), load_manual().get(h["protocol"]) or {}
+        if page is not None:
+            out[h["id"]] = (page, "%s, from its own page; gains are booked when its trading period ends" % (desc or h["protocol"]))
+            continue
+        if man.get("apy") is not None:
+            out[h["id"]] = (f(man["apy"]), "%s, as read on %s" % (desc or h["protocol"], man.get("asof")))
+            continue
+        for sy, addr in VAULT_NAV.items():
+            if pool.startswith(addr.lower()[:12]):
+                v = _vnav_cached(sy) or vault_nav_series(sy)
+                a = [x for x in v if v[-1][0] - x[0] >= 6.5 * 86400]
+                if a:
+                    out[h["id"]] = (((v[-1][1] / a[-1][1]) ** (365.0 * 86400 / (v[-1][0] - a[-1][0])) - 1) * 100, "%s, its on-chain rate over the last 7 days" % sy)
     return out
 
 
@@ -3826,6 +3852,8 @@ def main():
     try:
         import home
         chk = {h["id"]: {"raw": next((q["net"] for q in holds if q["id"] == h["id"]), None), "growth": (CTX.get("growth") or {}).get(h["sup"]), "charged": measured_borrow(h["id"], 168)} for h in holds_nav}
+        for k_, v_ in flat_yields(holds, readings).items():
+            chk.setdefault(k_, {})["flat"] = v_
         M_ = home.build(NOW, holds_nav, STATED, LEDGER, coins, series, navs, hist_nav, size_eval(size, series), size, alerts, BONUS, wal,
                         reported_at(CTX["hist_end"]), wal_yield, hist, chk, (NOW - hist[-1][0]).total_seconds() / 3600.0 if hist else None)
         CTX["digest_text"], CTX["home"] = home.digest(M_), M_

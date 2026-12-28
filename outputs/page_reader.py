@@ -191,12 +191,14 @@ ISSUERS = {
     "ONyc": ("https://app.onre.finance/earn", r"APY \| ([\d.]+)% \| AUM", r"Price NAV \| \$([\d.]+)"),
     "mF-ONE": ("https://midas.app/mF-ONE", r"APY[^%]{0,60}?([\d.]+)%", r"Price \|? ?\$([\d.]+)"),
     "mGLOBAL": ("https://midas.app/mGLOBAL", r"APY[^%]{0,60}?([\d.]+)%", r"Price \|? ?\$([\d.]+)"),
+    # D2's vault on Base (HYPE++ Base): lifetime APR. Its value only moves when a trading period ends, so its page is the only live source.
+    "D2.finance": ("https://d2.finance/strategies", r"\| Base \| FLAGSHIP \| USDC \|[^%]*% \| ([\d.]+)%", None),
 }
 
 
 def read_issuers(ctx, jobs, old, stamp):
     """The issuer's own page for tokens we hold: its live rate. Read at most once an hour."""
-    held, out = {str(j.get("collateral")) for j in jobs}, {}
+    held, out = {str(j.get(k)) for j in jobs for k in ("collateral", "protocol")}, {}
     for sym, (url, rx, nx) in ISSUERS.items():
         key = "yield:" + sym
         if sym not in held:
