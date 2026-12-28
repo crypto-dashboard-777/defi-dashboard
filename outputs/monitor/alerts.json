@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-28T02:50:40+00:00",
+ "ts": "2026-12-28T02:55:23+00:00",
  "alerts": [
   {
    "sev": "critical",
@@ -10,6 +10,11 @@
    "sev": "critical",
    "key": "AaveV4|Ethereum|sUSDe|USDT:hf",
    "msg": "Aave V4 Ethereum sUSDe/USDT: health 1.012 (< 1.02)"
+  },
+  {
+   "sev": "warn",
+   "key": "AaveV3|Ethereum|USDC|RLUSD:carry",
+   "msg": "Aave V3 Ethereum USDC/RLUSD: costs more than it earns; over the last 24h it borrowed at 3.7% against a -0.2% yield, bonuses included"
   },
   {
    "sev": "warn",
@@ -24,7 +29,7 @@
   {
    "sev": "warn",
    "key": "Fluid|Ethereum|reUSD|USDT:hf",
-   "msg": "Fluid Ethereum reUSD/USDT: health 1.038 (< 1.04)"
+   "msg": "Fluid Ethereum reUSD/USDT: health 1.039 (< 1.04)"
   },
   {
    "sev": "warn",
@@ -39,12 +44,12 @@
   {
    "sev": "warn",
    "key": "Kamino|Solana|PRIME|PYUSD:hf",
-   "msg": "Kamino Solana PRIME/PYUSD: health 1.034 (< 1.04)"
+   "msg": "Kamino Solana PRIME/PYUSD: health 1.035 (< 1.04)"
   },
   {
    "sev": "warn",
    "key": "Kamino|Solana|PST|PYUSD:hf",
-   "msg": "Kamino Solana PST/PYUSD: health 1.027 (< 1.04)"
+   "msg": "Kamino Solana PST/PYUSD: health 1.028 (< 1.04)"
   },
   {
    "sev": "warn",
@@ -54,22 +59,22 @@
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Arbitrum|sUSDai|GHO",
-   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 13713 min old"
+   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 13718 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Ethereum|reUSD|USDT",
-   "msg": "Fluid Ethereum reUSD/USDT: page reading is 13713 min old"
+   "msg": "Fluid Ethereum reUSD/USDT: page reading is 13718 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
-   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 13713 min old"
+   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 13718 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Plasma|sUSDai|USDT0",
-   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 13713 min old"
+   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 13718 min old"
   }
  ]
 }
