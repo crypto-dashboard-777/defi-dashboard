@@ -4,7 +4,7 @@
    "key": "pos:aavev3-plasma-susde-usdt0",
    "label": "Aave V3 Plasma sUSDe",
    "url": "https://app.aave.com/dashboard/?marketName=proto_plasma_v3",
-   "ts": "2026-12-29T19:15:18Z",
+   "ts": "2026-12-29T19:45:22Z",
    "source": "cloud browser (watch-only)",
    "values": {
     "net_apy": -42.29,
@@ -39,29 +39,29 @@
    "key": "pos:morpho-ethereum-mf-one-usdc",
    "label": "Morpho Ethereum mF-ONE",
    "url": "https://app.morpho.org/ethereum/variable/0xef2c308b5abecf5c8750a1aa82b47c558005feb7a03f4f8e1ad682d71ac8d0ba/usdc-mf-one",
-   "ts": "2026-12-29T19:15:35Z",
+   "ts": "2026-12-29T19:45:39Z",
    "source": "cloud browser (watch-only)",
    "values": {
-    "borrow_apy": 7.36,
+    "borrow_apy": 7.38,
     "health": 1.059,
-    "utilization": 90.21,
+    "utilization": 90.86,
     "debt_usd": 63080.0,
     "collateral_usd": 79120.0,
     "net_value_usd": 16040.0,
-    "accrued_interest_usd": 4776.02,
+    "accrued_interest_usd": 4776.31,
     "market_id": "0xef2c308b5abecf5c8750a1aa82b47c558005feb7a03f4f8e1ad682d71ac8d0ba",
-    "native_rate": 7.36,
-    "instant_rate": 7.07,
+    "native_rate": 7.38,
+    "instant_rate": 8.4,
     "avg_24h": 6.71,
     "avg_7d": 7.19
    },
-   "note": "Morpho market page: Borrow Rate (6h) 7.36%; instant 7.07%, 24h average 6.71%, 7D average 7.19% (market rates before any reward)."
+   "note": "Morpho market page: Borrow Rate (6h) 7.38%; instant 8.4%, 24h average 6.71%, 7D average 7.19% (market rates before any reward)."
   },
   {
    "key": "pos:morpho-ethereum-pt-reusd-20may2027-usdt",
    "label": "Morpho Ethereum PT-reUSD-20MAY2027",
    "url": "https://app.morpho.org/ethereum/variable/0xcafdf03ed1f5eeb2cce2107dd0ba55faa56b86757b8b4737dccc3b0734acf7ec/usdt-pt-reusd-20may2027",
-   "ts": "2026-12-29T19:15:42Z",
+   "ts": "2026-12-29T19:45:46Z",
    "source": "cloud browser (watch-only)",
    "values": {
     "borrow_apy": 4.41,
@@ -70,7 +70,7 @@
     "debt_usd": 42840.0,
     "collateral_usd": 49410.0,
     "net_value_usd": 6570.0,
-    "accrued_interest_usd": 57.88,
+    "accrued_interest_usd": 57.99,
     "market_id": "0xcafdf03ed1f5eeb2cce2107dd0ba55faa56b86757b8b4737dccc3b0734acf7ec",
     "native_rate": 4.41,
     "instant_rate": 4.41,
@@ -83,20 +83,20 @@
    "key": "pos:aavev3-monad-syrupusdc-gho",
    "label": "Aave V3 Monad syrupUSDC",
    "url": "https://app.aave.com/dashboard/?marketName=proto_monad_v3",
-   "ts": "2026-12-29T19:15:08Z",
+   "ts": "2026-12-29T19:45:12Z",
    "source": "cloud browser (watch-only)",
    "values": {
-    "net_apy": -39.56,
+    "net_apy": -39.51,
     "health": 1.02,
-    "net_value_usd": 40340.0,
-    "available_rewards_usd": 25.32,
+    "net_value_usd": 40390.0,
+    "available_rewards_usd": 25.73,
     "supply_apy": 1.16,
-    "collateral_usd": 399670.0,
+    "collateral_usd": 399730.0,
     "collateral_tokens": 333070.0,
     "supplies": {
      "syrupUSDC": {
       "amount": 333070.0,
-      "usd": 399670.0,
+      "usd": 399730.0,
       "apy": 1.16
      }
     },
@@ -110,7 +110,7 @@
     "debt_usd": 359340.0,
     "borrow_apy": 4.44,
     "borrow_apy_before_incentives": 4.44,
-    "borrow_power_used": 99.9
+    "borrow_power_used": 99.88
    },
    "note": "Supply syrupUSDC 1.16% (row APY = Aave incentive/bonus). Borrow rows: GHO $359340 at 4.44%. Read by the cloud job in watch-only mode."
   },
@@ -141,12 +141,12 @@
    "key": "yield:mF-ONE",
    "label": "mF-ONE",
    "url": "https://midas.app/mF-ONE",
-   "ts": "2026-12-29T08:45:35Z",
+   "ts": "2026-12-29T19:45:55Z",
    "source": "cloud browser",
    "values": {
-    "apy": 7.0
+    "apy": 6.88
    },
-   "note": "ntegrations | mGLO | Asset-Backed Credit | TVL | $259.45M | APY | 7.00% | October 1-31 | i | Network | +3 | Integrations | mF-ONE |"
+   "note": "ntegrations | mGLO | Asset-Backed Credit | TVL | $259.45M | APY | 6.88% | November 1-30 | i | Network | +3 | Integrations | mF-ONE "
   },
   {
    "key": "yield:mGLOBAL",
@@ -175,7 +175,7 @@
    "key": "pos:aavev3-ethereum-usdc",
    "label": "Aave V3 Ethereum USDC",
    "url": "https://app.aave.com/dashboard/?marketName=proto_horizon_v3",
-   "ts": "2026-12-29T19:14:57Z",
+   "ts": "2026-12-29T19:45:02Z",
    "source": "cloud browser (watch-only)",
    "values": {
     "net_apy": 4.73,
@@ -183,12 +183,12 @@
     "net_value_usd": 80390.0,
     "available_rewards_usd": 0.0,
     "supply_apy": 4.73,
-    "collateral_usd": 80392.9,
-    "collateral_tokens": 80413.73,
+    "collateral_usd": 80393.11,
+    "collateral_tokens": 80413.94,
     "supplies": {
      "USDC": {
-      "amount": 80413.73,
-      "usd": 80392.9,
+      "amount": 80413.94,
+      "usd": 80393.11,
       "apy": 4.73
      }
     }
