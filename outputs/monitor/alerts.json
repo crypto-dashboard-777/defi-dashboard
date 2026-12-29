@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-29T01:33:06+00:00",
+ "ts": "2026-12-29T07:05:49+00:00",
  "alerts": [
   {
    "sev": "critical",
@@ -10,6 +10,11 @@
    "sev": "critical",
    "key": "AaveV4|Ethereum|sUSDe|USDT:hf",
    "msg": "Aave V4 Ethereum sUSDe/USDT: health 1.011 (< 1.02)"
+  },
+  {
+   "sev": "critical",
+   "key": "stale:snapshot",
+   "msg": "no fresh snapshot for 6.2 hours (the Mac may be asleep): every number on the dashboard is that old"
   },
   {
    "sev": "warn",
@@ -28,6 +33,11 @@
   },
   {
    "sev": "warn",
+   "key": "CurveLlamaLend|Ethereum|sfrxUSD|crvUSD:hf",
+   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: health 1.026 (< 1.04)"
+  },
+  {
+   "sev": "warn",
    "key": "AaveV3|Monad|syrupUSDC|GHO:hf",
    "msg": "Aave V3 Monad syrupUSDC/GHO: health 1.023 (< 1.04)"
   },
@@ -35,6 +45,11 @@
    "sev": "warn",
    "key": "AaveV3|Plasma|sUSDe|USDT0:hf",
    "msg": "Aave V3 Plasma sUSDe/USDT0: health 1.025 (< 1.04)"
+  },
+  {
+   "sev": "warn",
+   "key": "AaveV3|Plasma|sUSDe|USDT0:util",
+   "msg": "Aave V3 Plasma sUSDe/USDT0: utilization 91.9%, above 91.5% for 12h or more"
   },
   {
    "sev": "warn",
@@ -48,38 +63,98 @@
   },
   {
    "sev": "warn",
+   "key": "stale:pos:aavev3-plasma-susde-usdt0",
+   "msg": "Grokbot reading 'pos:aavev3-plasma-susde-usdt0' is 5.6h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:pos:morpho-ethereum-mf-one-usdc",
+   "msg": "Grokbot reading 'pos:morpho-ethereum-mf-one-usdc' is 5.6h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:pos:morpho-ethereum-pt-reusd-20may2027-usdt",
+   "msg": "Grokbot reading 'pos:morpho-ethereum-pt-reusd-20may2027-usdt' is 5.6h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:pos:aavev3-monad-syrupusdc-gho",
+   "msg": "Grokbot reading 'pos:aavev3-monad-syrupusdc-gho' is 5.6h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:yield:PRIME",
+   "msg": "Grokbot reading 'yield:PRIME' is 5.6h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:yield:ONyc",
+   "msg": "Grokbot reading 'yield:ONyc' is 5.6h old"
+  },
+  {
+   "sev": "warn",
    "key": "stale:yield:mF-ONE",
-   "msg": "Grokbot reading 'yield:mF-ONE' is 5.9h old"
+   "msg": "Grokbot reading 'yield:mF-ONE' is 11.4h old"
   },
   {
    "sev": "warn",
    "key": "stale:yield:mGLOBAL",
-   "msg": "Grokbot reading 'yield:mGLOBAL' is 7.5h old"
+   "msg": "Grokbot reading 'yield:mGLOBAL' is 13.0h old"
   },
   {
    "sev": "warn",
-   "key": "size:reUSD:on-chain sup",
-   "msg": "reUSD: on-chain supply x price -52% in 30d ($317M -> $153M), but only -1% in the last 7 days"
+   "key": "stale:yield:D2.finance",
+   "msg": "Grokbot reading 'yield:D2.finance' is 5.5h old"
+  },
+  {
+   "sev": "warn",
+   "key": "stale:pos:aavev3-ethereum-usdc",
+   "msg": "Grokbot reading 'pos:aavev3-ethereum-usdc' is 5.6h old"
+  },
+  {
+   "sev": "warn",
+   "key": "pgstale:AaveV3|Ethereum|USDC|-",
+   "msg": "Aave V3 Ethereum USDC/-: page reading is 334 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Arbitrum|sUSDai|GHO",
-   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 15075 min old"
+   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 15408 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Ethereum|reUSD|USDT",
-   "msg": "Fluid Ethereum reUSD/USDT: page reading is 15075 min old"
+   "msg": "Fluid Ethereum reUSD/USDT: page reading is 15408 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
-   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 15075 min old"
+   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 15408 min old"
+  },
+  {
+   "sev": "warn",
+   "key": "pgstale:AaveV3|Monad|syrupUSDC|GHO",
+   "msg": "Aave V3 Monad syrupUSDC/GHO: page reading is 334 min old"
+  },
+  {
+   "sev": "warn",
+   "key": "pgstale:Morpho|Ethereum|PT-reUSD-20MAY2027|USDT",
+   "msg": "Morpho Ethereum PT-reUSD-20MAY2027/USDT: page reading is 333 min old"
+  },
+  {
+   "sev": "warn",
+   "key": "pgstale:Morpho|Ethereum|mF-ONE|USDC",
+   "msg": "Morpho Ethereum mF-ONE/USDC: page reading is 333 min old"
+  },
+  {
+   "sev": "warn",
+   "key": "pgstale:AaveV3|Plasma|sUSDe|USDT0",
+   "msg": "Aave V3 Plasma sUSDe/USDT0: page reading is 334 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Plasma|sUSDai|USDT0",
-   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 15075 min old"
+   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 15408 min old"
   }
  ]
 }
