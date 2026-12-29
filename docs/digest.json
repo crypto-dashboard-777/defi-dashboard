@@ -1,9 +1,9 @@
 {
- "generated": "2026-12-29T07:05:49+00:00",
+ "generated": "2026-12-29T07:44:19+00:00",
  "snapshot": "2026-12-29 00:52:56",
  "headline": "DeFi $500.9k | 7d earned $1,691 | 3 critical",
  "events": [],
- "message": "DeFi digest, Tue 29 Dec 07:05 UTC\n\nTOTAL $500,891\nEarned: +$66 in 24h, +$1,691 in 7 days, +$4,487 in 30 days (bonuses included, $0 of the 30-day figure).\nYou took out $298 in the last 24h; not counted as a loss.\n\nNEEDS ATTENTION\n- Close to liquidation: Aave V4 Ethereum syrupUSDG/USDG (health 1.008), Aave V4 Ethereum sUSDe/USDT (health 1.011)\n\nAPY: PROMISED VS ACTUAL\nWhole portfolio: promised 8.9%, actual 10.9% over 30 days.\n- Behind: sUSDai/USDT0 on Fluid, promised 39%, actual 9%\n- Behind: sUSDai/GHO on Fluid, promised 46%, actual 30%\n- Behind: USDC/None on D2.finance, promised 10%, actual 0%\n\nMARKET CAP (CoinGecko)\n- No big moves.\n\nNAV VS MARKET PRICE\n- Every token is within 0.5% of NAV.\n\nWORTH WATCHING\n- Aave V3 Plasma sUSDe/USDT0: utilization 91.9%, above 91.5% for 12h or more\n- Health 1.02 to 1.04, normal for these loops: Aave V3 Monad syrupUSDC/GHO 1.023, Aave V3 Plasma sUSDe/USDT0 1.025, Fluid Arbitrum sUSDai/GHO 1.026, Curve LlamaLend Ethereum sfrxUSD/crvUSD 1.026, Kamino Solana PST/PYUSD 1.028, Fluid Arbitrum sUSDai/USDT0 1.032, Kamino Solana PRIME/PYUSD 1.034, Fluid Ethereum reUSD/USDT 1.039",
+ "message": "DeFi digest, Tue 29 Dec 07:44 UTC\n\nTOTAL $500,891\nEarned: +$66 in 24h, +$1,691 in 7 days, +$4,487 in 30 days (bonuses included, $0 of the 30-day figure).\nYou took out $298 in the last 24h; not counted as a loss.\n\nNEEDS ATTENTION\n- Close to liquidation: Aave V4 Ethereum syrupUSDG/USDG (health 1.008), Aave V4 Ethereum sUSDe/USDT (health 1.011)\n\nAPY: PROMISED VS ACTUAL\nWhole portfolio: promised 0.3%, actual 10.9% over 30 days.\n- Behind: USDC/None on D2.finance, promised 10%, actual 0%\n\nMARKET CAP (CoinGecko)\n- No big moves.\n\nNAV VS MARKET PRICE\n- Every token is within 0.5% of NAV.\n\nWORTH WATCHING\n- Health 1.02 to 1.04, normal for these loops: Aave V3 Monad syrupUSDC/GHO 1.023, Aave V3 Plasma sUSDe/USDT0 1.025, Fluid Arbitrum sUSDai/GHO 1.026, Curve LlamaLend Ethereum sfrxUSD/crvUSD 1.026, Kamino Solana PST/PYUSD 1.028, Fluid Arbitrum sUSDai/USDT0 1.032, Kamino Solana PRIME/PYUSD 1.034, Fluid Ethereum reUSD/USDT 1.039",
  "critical": [
   {
    "key": "AaveV4|Ethereum|syrupUSDG|USDG:hf",
@@ -19,9 +19,9 @@
   },
   {
    "key": "stale:snapshot",
-   "msg": "no fresh snapshot for 6.2 hours (the Mac may be asleep): every number on the dashboard is that old",
+   "msg": "no fresh snapshot for 6.9 hours (the Mac may be asleep): every number on the dashboard is that old",
    "since": "2026-12-29T07:13:46+00:00",
-   "new": true
+   "new": false
   }
  ],
  "warnings": [
@@ -56,10 +56,6 @@
   {
    "key": "Kamino|Solana|PST|PYUSD:hf",
    "msg": "Kamino Solana PST/PYUSD: health 1.028 (< 1.04)"
-  },
-  {
-   "key": "AaveV3|Plasma|sUSDe|USDT0:util",
-   "msg": "Aave V3 Plasma sUSDe/USDT0: utilization 91.9%, above 91.5% for 12h or more"
   }
  ],
  "context": [],
@@ -73,7 +69,7 @@
   },
   "pos": {
    "count": 5,
-   "oldest_h": 5.6,
+   "oldest_h": 6.2,
    "keys": [
     "pos:aavev3-plasma-susde-usdt0",
     "pos:morpho-ethereum-mf-one-usdc",
@@ -84,7 +80,7 @@
   },
   "yield": {
    "count": 5,
-   "oldest_h": 13.0,
+   "oldest_h": 13.6,
    "keys": [
     "yield:PRIME",
     "yield:ONyc",
@@ -95,7 +91,7 @@
   },
   "page": {
    "count": 9,
-   "oldest_h": 256.8,
+   "oldest_h": 257.4,
    "keys": [
     "AaveV3|Ethereum|USDC|-",
     "Fluid|Arbitrum|sUSDai|GHO",
@@ -414,29 +410,29 @@
   {
    "id": "AaveV4|Ethereum|syrupUSDG|USDG",
    "net": 14583,
-   "live_return_pct": 15.0,
-   "borrow_pct": 3.98,
+   "live_return_pct": null,
+   "borrow_pct": null,
    "health": 1.008
   },
   {
    "id": "AaveV4|Ethereum|sUSDe|USDT",
    "net": 12199,
-   "live_return_pct": 13.0,
-   "borrow_pct": 4.37,
+   "live_return_pct": null,
+   "borrow_pct": null,
    "health": 1.0113
   },
   {
    "id": "Fluid|Arbitrum|sUSDai|USDT0",
    "net": 7714,
-   "live_return_pct": 45.1,
-   "borrow_pct": 5.77,
+   "live_return_pct": null,
+   "borrow_pct": null,
    "health": 1.0323
   },
   {
    "id": "Fluid|Arbitrum|sUSDai|GHO",
    "net": 24724,
-   "live_return_pct": 45.9,
-   "borrow_pct": 5.97,
+   "live_return_pct": null,
+   "borrow_pct": null,
    "health": 1.0258
   },
   {
@@ -449,15 +445,15 @@
   {
    "id": "Fluid|Ethereum|reUSD|USDT",
    "net": 17607,
-   "live_return_pct": 9.1,
-   "borrow_pct": 5.53,
+   "live_return_pct": null,
+   "borrow_pct": null,
    "health": 1.0389
   },
   {
    "id": "CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
    "net": 26771,
-   "live_return_pct": 23.6,
-   "borrow_pct": 2.22,
+   "live_return_pct": null,
+   "borrow_pct": null,
    "health": 1.0265
   },
   {
@@ -470,57 +466,57 @@
   {
    "id": "AaveV3|Monad|syrupUSDC|GHO",
    "net": 40468,
-   "live_return_pct": 2.3,
-   "borrow_pct": 4.44,
+   "live_return_pct": null,
+   "borrow_pct": null,
    "health": 1.0233
   },
   {
    "id": "Morpho|Ethereum|PT-reUSD-20MAY2027|USDT",
    "net": 6545,
    "live_return_pct": null,
-   "borrow_pct": 4.18,
+   "borrow_pct": null,
    "health": 1.0565
   },
   {
    "id": "Morpho|Ethereum|mF-ONE|USDC",
    "net": 16057,
-   "live_return_pct": 9.1,
-   "borrow_pct": 6.46,
+   "live_return_pct": null,
+   "borrow_pct": null,
    "health": 1.0593
   },
   {
    "id": "AaveV3|Plasma|sUSDe|USDT0",
    "net": 27536,
-   "live_return_pct": 9.1,
-   "borrow_pct": 4.7,
+   "live_return_pct": null,
+   "borrow_pct": null,
    "health": 1.0247
   },
   {
    "id": "Fluid|Plasma|sUSDai|USDT0",
    "net": 3074,
-   "live_return_pct": 38.7,
-   "borrow_pct": 6.2,
+   "live_return_pct": null,
+   "borrow_pct": null,
    "health": 1.0491
   },
   {
    "id": "Loopscale|Solana|ONyc|USDC",
    "net": 49720,
-   "live_return_pct": 15.1,
-   "borrow_pct": 9.25,
+   "live_return_pct": null,
+   "borrow_pct": null,
    "health": 1.215
   },
   {
    "id": "Kamino|Solana|PRIME|PYUSD",
    "net": 35708,
-   "live_return_pct": 8.3,
-   "borrow_pct": 5.5,
+   "live_return_pct": null,
+   "borrow_pct": null,
    "health": 1.0345
   },
   {
    "id": "Kamino|Solana|PST|PYUSD",
    "net": 28380,
    "live_return_pct": null,
-   "borrow_pct": 6.59,
+   "borrow_pct": null,
    "health": 1.0275
   }
  ],
