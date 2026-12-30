@@ -4,7 +4,7 @@
    "key": "pos:aavev3-plasma-susde-usdt0",
    "label": "Aave V3 Plasma sUSDe",
    "url": "https://app.aave.com/dashboard/?marketName=proto_plasma_v3",
-   "ts": "2026-12-30T21:47:43Z",
+   "ts": "2026-12-30T22:17:44Z",
    "source": "cloud browser (watch-only)",
    "values": {
     "net_apy": -42.18,
@@ -30,7 +30,7 @@
     },
     "debt_usd": 242090.0,
     "borrow_apy": 4.11,
-    "borrow_apy_before_incentives": 4.7,
+    "borrow_apy_before_incentives": 4.71,
     "borrow_power_used": 99.96
    },
    "note": "Supply sUSDe 0.00% (row APY = Aave incentive/bonus). Borrow rows: USDT0 $242090 at 4.11%. Read by the cloud job in watch-only mode."
@@ -39,10 +39,10 @@
    "key": "pos:morpho-ethereum-mf-one-usdc",
    "label": "Morpho Ethereum mF-ONE",
    "url": "https://app.morpho.org/ethereum/variable/0xef2c308b5abecf5c8750a1aa82b47c558005feb7a03f4f8e1ad682d71ac8d0ba/usdc-mf-one",
-   "ts": "2026-12-30T21:48:00Z",
+   "ts": "2026-12-30T22:18:01Z",
    "source": "cloud browser (watch-only)",
    "values": {
-    "borrow_apy": 7.28,
+    "borrow_apy": 7.17,
     "health": 1.059,
     "utilization": 88.87,
     "debt_usd": 63100.0,
@@ -50,18 +50,18 @@
     "net_value_usd": 16040.0,
     "accrued_interest_usd": 4790.0,
     "market_id": "0xef2c308b5abecf5c8750a1aa82b47c558005feb7a03f4f8e1ad682d71ac8d0ba",
-    "native_rate": 7.28,
+    "native_rate": 7.17,
     "instant_rate": 6.59,
-    "avg_24h": 7.45,
+    "avg_24h": 7.43,
     "avg_7d": 7.32
    },
-   "note": "Morpho market page: Borrow Rate (6h) 7.28%; instant 6.59%, 24h average 7.45%, 7D average 7.32% (market rates before any reward)."
+   "note": "Morpho market page: Borrow Rate (6h) 7.17%; instant 6.59%, 24h average 7.43%, 7D average 7.32% (market rates before any reward)."
   },
   {
    "key": "pos:morpho-ethereum-pt-reusd-20may2027-usdt",
    "label": "Morpho Ethereum PT-reUSD-20MAY2027",
    "url": "https://app.morpho.org/ethereum/variable/0xcafdf03ed1f5eeb2cce2107dd0ba55faa56b86757b8b4737dccc3b0734acf7ec/usdt-pt-reusd-20may2027",
-   "ts": "2026-12-30T21:48:06Z",
+   "ts": "2026-12-30T22:18:07Z",
    "source": "cloud browser (watch-only)",
    "values": {
     "borrow_apy": 4.25,
@@ -70,26 +70,26 @@
     "debt_usd": 42850.0,
     "collateral_usd": 49440.0,
     "net_value_usd": 6590.0,
-    "accrued_interest_usd": 63.31,
+    "accrued_interest_usd": 63.41,
     "market_id": "0xcafdf03ed1f5eeb2cce2107dd0ba55faa56b86757b8b4737dccc3b0734acf7ec",
     "native_rate": 4.25,
     "instant_rate": 4.25,
-    "avg_24h": 4.26,
+    "avg_24h": 4.25,
     "avg_7d": 4.25
    },
-   "note": "Morpho market page: Borrow Rate (6h) 4.25%; instant 4.25%, 24h average 4.26%, 7D average 4.25% (market rates before any reward)."
+   "note": "Morpho market page: Borrow Rate (6h) 4.25%; instant 4.25%, 24h average 4.25%, 7D average 4.25% (market rates before any reward)."
   },
   {
    "key": "pos:aavev3-monad-syrupusdc-gho",
    "label": "Aave V3 Monad syrupUSDC",
    "url": "https://app.aave.com/dashboard/?marketName=proto_monad_v3",
-   "ts": "2026-12-30T21:47:33Z",
+   "ts": "2026-12-30T22:17:34Z",
    "source": "cloud browser (watch-only)",
    "values": {
     "net_apy": -39.48,
     "health": 1.02,
     "net_value_usd": 40400.0,
-    "available_rewards_usd": 38.74,
+    "available_rewards_usd": 38.86,
     "supply_apy": 1.16,
     "collateral_usd": 399780.0,
     "collateral_tokens": 333070.0,
@@ -175,7 +175,7 @@
    "key": "pos:aavev3-ethereum-usdc",
    "label": "Aave V3 Ethereum USDC",
    "url": "https://app.aave.com/dashboard/?marketName=proto_horizon_v3",
-   "ts": "2026-12-30T21:47:23Z",
+   "ts": "2026-12-30T22:17:23Z",
    "source": "cloud browser (watch-only)",
    "values": {
     "net_apy": 2.94,
@@ -183,12 +183,12 @@
     "net_value_usd": 80410.0,
     "available_rewards_usd": 0.0,
     "supply_apy": 2.94,
-    "collateral_usd": 80407.82,
-    "collateral_tokens": 80421.5,
+    "collateral_usd": 80407.96,
+    "collateral_tokens": 80421.63,
     "supplies": {
      "USDC": {
-      "amount": 80421.5,
-      "usd": 80407.82,
+      "amount": 80421.63,
+      "usd": 80407.96,
       "apy": 2.94
      }
     }
