@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-31T15:27:47+00:00",
+ "ts": "2026-12-31T15:58:13+00:00",
  "alerts": [
   {
    "sev": "critical",
@@ -12,6 +12,11 @@
    "msg": "Aave V4 Ethereum sUSDe/USDT: health 1.011 (< 1.02)"
   },
   {
+   "sev": "critical",
+   "key": "Morpho|Ethereum|mF-ONE|USDC:out24",
+   "msg": "Morpho Ethereum mF-ONE/USDC: market deposits 17.66M -> 15.89M (-10%) in 24h - OUTFLOW"
+  },
+  {
    "sev": "warn",
    "key": "Fluid|Arbitrum|sUSDai|USDT0:hf",
    "msg": "Fluid Arbitrum sUSDai/USDT0: health 1.032 (< 1.04)"
@@ -19,7 +24,7 @@
   {
    "sev": "warn",
    "key": "Fluid|Arbitrum|sUSDai|GHO:hf",
-   "msg": "Fluid Arbitrum sUSDai/GHO: health 1.025 (< 1.04)"
+   "msg": "Fluid Arbitrum sUSDai/GHO: health 1.026 (< 1.04)"
   },
   {
    "sev": "warn",
@@ -54,12 +59,12 @@
   {
    "sev": "warn",
    "key": "stale:yield:mF-ONE",
-   "msg": "Grokbot reading 'yield:mF-ONE' is 43.7h old"
+   "msg": "Grokbot reading 'yield:mF-ONE' is 44.2h old"
   },
   {
    "sev": "warn",
    "key": "stale:yield:mGLOBAL",
-   "msg": "Grokbot reading 'yield:mGLOBAL' is 69.4h old"
+   "msg": "Grokbot reading 'yield:mGLOBAL' is 69.9h old"
   },
   {
    "sev": "warn",
@@ -74,22 +79,22 @@
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Arbitrum|sUSDai|GHO",
-   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 18790 min old"
+   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 18821 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Ethereum|reUSD|USDT",
-   "msg": "Fluid Ethereum reUSD/USDT: page reading is 18790 min old"
+   "msg": "Fluid Ethereum reUSD/USDT: page reading is 18821 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
-   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 18790 min old"
+   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 18821 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Plasma|sUSDai|USDT0",
-   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 18790 min old"
+   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 18821 min old"
   }
  ]
 }
