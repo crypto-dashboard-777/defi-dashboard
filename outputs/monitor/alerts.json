@@ -13,8 +13,8 @@
   },
   {
    "sev": "critical",
-   "key": "aum6:sUSDe",
-   "msg": "sUSDe: supply x NAV -3.9% in 6h ($100.5M -> $96.6M) - redemptions/withdrawals"
+   "key": "Morpho|Ethereum|PT-reUSD-20MAY2027|USDT:util",
+   "msg": "Morpho Ethereum PT-reUSD-20MAY2027/USDT: utilization 98% - exits may be blocked"
   },
   {
    "sev": "warn",
@@ -24,12 +24,12 @@
   {
    "sev": "warn",
    "key": "Fluid|Arbitrum|sUSDai|GHO:hf",
-   "msg": "Fluid Arbitrum sUSDai/GHO: health 1.026 (< 1.04)"
+   "msg": "Fluid Arbitrum sUSDai/GHO: health 1.025 (< 1.04)"
   },
   {
    "sev": "warn",
    "key": "Fluid|Ethereum|reUSD|USDT:hf",
-   "msg": "Fluid Ethereum reUSD/USDT: health 1.040 (< 1.04)"
+   "msg": "Fluid Ethereum reUSD/USDT: health 1.039 (< 1.04)"
   },
   {
    "sev": "warn",
@@ -38,8 +38,18 @@
   },
   {
    "sev": "warn",
+   "key": "Morpho|Ethereum|PT-reUSD-20MAY2027|USDT:bjump",
+   "msg": "Morpho Ethereum PT-reUSD-20MAY2027/USDT: borrow APY 4.25% -> 15.48% in 24h"
+  },
+  {
+   "sev": "warn",
    "key": "AaveV3|Plasma|sUSDe|USDT0:hf",
    "msg": "Aave V3 Plasma sUSDe/USDT0: health 1.023 (< 1.04)"
+  },
+  {
+   "sev": "warn",
+   "key": "AaveV3|Plasma|sUSDe|USDT0:util",
+   "msg": "Aave V3 Plasma sUSDe/USDT0: utilization 93.3% (target is about 90%)"
   },
   {
    "sev": "warn",
