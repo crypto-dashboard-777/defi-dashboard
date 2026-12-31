@@ -4,10 +4,10 @@
    "key": "pos:aavev3-plasma-susde-usdt0",
    "label": "Aave V3 Plasma sUSDe",
    "url": "https://app.aave.com/dashboard/?marketName=proto_plasma_v3",
-   "ts": "2026-12-31T12:37:44Z",
+   "ts": "2026-12-31T12:43:05Z",
    "source": "cloud browser (watch-only)",
    "values": {
-    "net_apy": -54.94,
+    "net_apy": -54.6,
     "health": 1.02,
     "net_value_usd": 26990.0,
     "available_rewards_usd": 27.61,
@@ -25,52 +25,52 @@
      "USDT0": {
       "amount": 242380.0,
       "usd": 242110.0,
-      "apy": 5.52
+      "apy": 5.48
      }
     },
     "debt_usd": 242110.0,
-    "borrow_apy": 5.52,
-    "borrow_apy_before_incentives": 6.12,
+    "borrow_apy": 5.48,
+    "borrow_apy_before_incentives": 6.09,
     "borrow_power_used": 99.97
    },
-   "note": "Supply sUSDe 0.00% (row APY = Aave incentive/bonus). Borrow rows: USDT0 $242110 at 5.52%. Read by the cloud job in watch-only mode."
+   "note": "Supply sUSDe 0.00% (row APY = Aave incentive/bonus). Borrow rows: USDT0 $242110 at 5.48%. Read by the cloud job in watch-only mode."
   },
   {
    "key": "pos:morpho-ethereum-mf-one-usdc",
    "label": "Morpho Ethereum mF-ONE",
    "url": "https://app.morpho.org/ethereum/variable/0xef2c308b5abecf5c8750a1aa82b47c558005feb7a03f4f8e1ad682d71ac8d0ba/usdc-mf-one",
-   "ts": "2026-12-31T12:38:00Z",
+   "ts": "2026-12-31T12:43:21Z",
    "source": "cloud browser (watch-only)",
    "values": {
     "borrow_apy": 6.56,
     "health": 1.059,
-    "utilization": 87.09,
-    "debt_usd": 63110.0,
+    "utilization": 88.65,
+    "debt_usd": 63100.0,
     "collateral_usd": 79130.0,
-    "net_value_usd": 16020.0,
+    "net_value_usd": 16030.0,
     "accrued_interest_usd": 4790.0,
     "market_id": "0xef2c308b5abecf5c8750a1aa82b47c558005feb7a03f4f8e1ad682d71ac8d0ba",
     "native_rate": 6.56,
-    "instant_rate": 6.48,
+    "instant_rate": 6.57,
     "avg_24h": 7.08,
     "avg_7d": 7.3
    },
-   "note": "Morpho market page: Borrow Rate (6h) 6.56%; instant 6.48%, 24h average 7.08%, 7D average 7.3% (market rates before any reward)."
+   "note": "Morpho market page: Borrow Rate (6h) 6.56%; instant 6.57%, 24h average 7.08%, 7D average 7.3% (market rates before any reward)."
   },
   {
    "key": "pos:morpho-ethereum-pt-reusd-20may2027-usdt",
    "label": "Morpho Ethereum PT-reUSD-20MAY2027",
    "url": "https://app.morpho.org/ethereum/variable/0xcafdf03ed1f5eeb2cce2107dd0ba55faa56b86757b8b4737dccc3b0734acf7ec/usdt-pt-reusd-20may2027",
-   "ts": "2026-12-31T12:38:06Z",
+   "ts": "2026-12-31T12:43:28Z",
    "source": "cloud browser (watch-only)",
    "values": {
     "borrow_apy": 4.33,
     "health": 1.057,
     "utilization": 84.61,
     "debt_usd": 42840.0,
-    "collateral_usd": 49450.0,
-    "net_value_usd": 6610.0,
-    "accrued_interest_usd": 66.51,
+    "collateral_usd": 49440.0,
+    "net_value_usd": 6600.0,
+    "accrued_interest_usd": 66.53,
     "market_id": "0xcafdf03ed1f5eeb2cce2107dd0ba55faa56b86757b8b4737dccc3b0734acf7ec",
     "native_rate": 4.33,
     "instant_rate": 4.06,
@@ -83,7 +83,7 @@
    "key": "pos:aavev3-monad-syrupusdc-gho",
    "label": "Aave V3 Monad syrupUSDC",
    "url": "https://app.aave.com/dashboard/?marketName=proto_monad_v3",
-   "ts": "2026-12-31T12:37:33Z",
+   "ts": "2026-12-31T12:42:54Z",
    "source": "cloud browser (watch-only)",
    "values": {
     "net_apy": -39.83,
@@ -175,7 +175,7 @@
    "key": "pos:aavev3-ethereum-usdc",
    "label": "Aave V3 Ethereum USDC",
    "url": "https://app.aave.com/dashboard/?marketName=proto_horizon_v3",
-   "ts": "2026-12-31T12:37:22Z",
+   "ts": "2026-12-31T12:42:44Z",
    "source": "cloud browser (watch-only)",
    "values": {
     "net_apy": 3.13,
@@ -183,12 +183,12 @@
     "net_value_usd": 80410.0,
     "available_rewards_usd": 0.0,
     "supply_apy": 3.13,
-    "collateral_usd": 80407.25,
-    "collateral_tokens": 80425.9,
+    "collateral_usd": 80407.28,
+    "collateral_tokens": 80425.93,
     "supplies": {
      "USDC": {
-      "amount": 80425.9,
-      "usd": 80407.25,
+      "amount": 80425.93,
+      "usd": 80407.28,
       "apy": 3.13
      }
     }
