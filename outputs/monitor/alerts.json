@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-31T21:20:10+00:00",
+ "ts": "2026-12-31T21:56:52+00:00",
  "alerts": [
   {
    "sev": "critical",
@@ -14,17 +14,17 @@
   {
    "sev": "critical",
    "key": "Morpho|Ethereum|mF-ONE|USDC:out24",
-   "msg": "Morpho Ethereum mF-ONE/USDC: market deposits 17.40M -> 15.33M (-12%) in 24h - OUTFLOW"
+   "msg": "Morpho Ethereum mF-ONE/USDC: market deposits 17.40M -> 15.34M (-12%) in 24h - OUTFLOW"
   },
   {
    "sev": "critical",
    "key": "coldep6:mF-ONE",
-   "msg": "mF-ONE: deposits across lending markets -11.9% in 6h - money leaving"
+   "msg": "mF-ONE: deposits across lending markets -12.5% in 6h - money leaving"
   },
   {
    "sev": "critical",
    "key": "coldep24:mF-ONE",
-   "msg": "mF-ONE: deposits across lending markets -12.1% in 24h - money leaving"
+   "msg": "mF-ONE: deposits across lending markets -10.8% in 24h - money leaving"
   },
   {
    "sev": "warn",
@@ -49,12 +49,12 @@
   {
    "sev": "warn",
    "key": "Morpho|Ethereum|mF-ONE|USDC:bjump",
-   "msg": "Morpho Ethereum mF-ONE/USDC: borrow APY 6.59% -> 10.36% in 24h"
+   "msg": "Morpho Ethereum mF-ONE/USDC: borrow APY 6.59% -> 10.28% in 24h"
   },
   {
    "sev": "warn",
    "key": "Morpho|Ethereum|mF-ONE|USDC:carry",
-   "msg": "Morpho Ethereum mF-ONE/USDC: costs more than it earns; over the last 24h it borrowed at 7.5% against a 6.9% yield, bonuses included"
+   "msg": "Morpho Ethereum mF-ONE/USDC: costs more than it earns; over the last 24h it borrowed at 7.6% against a 6.9% yield, bonuses included"
   },
   {
    "sev": "warn",
@@ -69,7 +69,7 @@
   {
    "sev": "warn",
    "key": "Kamino|Solana|PRIME|PYUSD:hf",
-   "msg": "Kamino Solana PRIME/PYUSD: health 1.035 (< 1.04)"
+   "msg": "Kamino Solana PRIME/PYUSD: health 1.034 (< 1.04)"
   },
   {
    "sev": "warn",
@@ -79,17 +79,12 @@
   {
    "sev": "warn",
    "key": "stale:yield:mF-ONE",
-   "msg": "Grokbot reading 'yield:mF-ONE' is 3.8h old"
+   "msg": "Grokbot reading 'yield:mF-ONE' is 4.4h old"
   },
   {
    "sev": "warn",
    "key": "stale:yield:mGLOBAL",
-   "msg": "Grokbot reading 'yield:mGLOBAL' is 75.2h old"
-  },
-  {
-   "sev": "warn",
-   "key": "aumup6:syrupUSDC",
-   "msg": "syrupUSDC: supply x NAV +4.6% in 6h (big inflow)"
+   "msg": "Grokbot reading 'yield:mGLOBAL' is 75.8h old"
   },
   {
    "sev": "warn",
@@ -99,27 +94,22 @@
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Arbitrum|sUSDai|GHO",
-   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 19142 min old"
+   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 19179 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Ethereum|reUSD|USDT",
-   "msg": "Fluid Ethereum reUSD/USDT: page reading is 19142 min old"
+   "msg": "Fluid Ethereum reUSD/USDT: page reading is 19179 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
-   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 19142 min old"
+   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 19179 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Plasma|sUSDai|USDT0",
-   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 19142 min old"
-  },
-  {
-   "sev": "warn",
-   "key": "debtpeg:crvUSD",
-   "msg": "crvUSD (debt) trades at $0.9973, below 0.9975: valued at market"
+   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 19179 min old"
   }
  ]
 }
