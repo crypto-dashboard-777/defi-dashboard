@@ -64,10 +64,17 @@ sUSDai/USDT0 Plasma; sUSDai/USDC and USDT Arbitrum. Plus the top 10 loop strateg
 ## Job 4, watchdog
 `python3 outputs/market_monitor.py` runs on the Mac (launchd, every 30 min) and in GitHub Actions.
 
-## Job 5, daily (08:00 local): the digest, delivered by push
-Fetch `https://crypto-dashboard-777.github.io/defi-dashboard/digest.json` (rebuilt every 30 min by the monitor).
-Send the push notification with title = `headline` and body = `message` (already plain text, under 1,800 characters).
-Do not rewrite the numbers; if the file is older than 2 hours say so at the top ("data is N hours old").
+## Job 5, daily (08:00 Israel time): the full rundown
+Fetch `https://crypto-dashboard-777.github.io/defi-dashboard/digest.json` (rebuilt about every 30 min by the monitor).
+Send `message` IN FULL, exactly as written: balance and what changed it, what needs attention, every position with its rate and what
+it earned over 24 hours, 7 and 30 days, borrow-rate moves, promised vs actual APY, market caps, NAV gaps. Do not shorten it, merge
+positions or change numbers. If it does not fit in one message, split it between sections. If `generated` is more than 2 hours old,
+say so on the first line.
+
+## Job 7, every 6 hours (02:00, 08:00, 14:00, 20:00 Israel time): borrow rates
+Fetch the same `digest.json` and read `rates_6h`. If `changed` is true, send `rates_6h.message` exactly as written. If it is false,
+send nothing. "Drastic" is already decided by the monitor: a move of 1 point or more, or of half a point when that is at least a
+quarter of the rate.
 
 ## Always: is the monitor alive?
 When you fetch `digest.json`, compare its `generated` time with now. If it is more than 6 hours old, push once: "The DeFi monitor has

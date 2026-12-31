@@ -118,6 +118,8 @@ def build(now, holds, stated, ledger, coins, series, navs, hist_nav, size_ev, si
             continue
         net, st = h.get("net") or 0.0, stated.get(h["id"])
         p = st[0] if st and h.get("bor") else None
+        if p is None and st and st[0] and h["protocol"].startswith("Aave"):      # supplied without a loan: Aave's supply rate
+            p = st[0]
         flat = (chk.get(h["id"]) or {}).get("flat")
         if flat and not h.get("bor"):
             p = flat[0]
@@ -141,10 +143,12 @@ def build(now, holds, stated, ledger, coins, series, navs, hist_nav, size_ev, si
         else:
             unknown += net
         pos.append({"id": h["id"], "proto": h["protocol"], "chain": h["chain"], "sup": h["sup"], "bor": h.get("bor"), "net": net, "promised": p,
-                    "actual": act if days >= MIN_DAYS else None, "days": days, "earned": q.get("e"), "bonus": bonus.rate(h["id"]), "health": h.get("health"),
+                    "actual": act if days >= MIN_DAYS else None, "days": days, "earned": q.get("e"), "e1": (((W.get(1) or {}).get("per") or {}).get(h["id"]) or {}).get("e"), "e7": ((w7.get("per") or {}).get(h["id"]) or {}).get("e"),
+                    "debt": h.get("bor_usd") or 0.0, "bonus": bonus.rate(h["id"]), "health": h.get("health"),
                     "yield": st[1] if st else None, "borrow": st[2] if st else None, "lev": st[3] if st else None, "src": (flat[1] if flat else st[4] if st else ""), "why": why, "desc": h.get("desc") if not h.get("bor") else "",
                     "redeem": bool(flat and "redeemed" in flat[1])})
     pos.sort(key=lambda x: -x["net"])
+    m["rates6"] = rates_6h(pos, series, now)
     s_ = sum(x["net"] for x in pos) + sum(t.get("usd") or 0 for t in wallet)
     m["sumcheck"] = (s_, reported and abs(s_ / reported - 1) <= 0.01)
     m["pos"] = pos
@@ -251,13 +255,45 @@ def build(now, holds, stated, ledger, coins, series, navs, hist_nav, size_ev, si
     return m
 
 
+def name(p):
+    if p.get("redeem"):
+        return "%s, being redeemed" % p["proto"]
+    return "%s%s on %s%s" % (p["sup"], "/" + p["bor"] if p["bor"] else "", p["proto"], " " + p["chain"])
+
+
+def rates_6h(pos, series, now, hours=6):
+    """Borrow rates now vs `hours` ago, each the average of about an hour of readings from the lending protocol itself, so one
+    jumpy reading does not count. A move is drastic at 1 point or more, or at half a point when that is a quarter of the rate."""
+    def avg(pid, lo, hi):
+        v = [((r.get("obs") or {}).get(pid) or {}).get("borrow_apy") for r in series if lo <= (now - r["_t"]).total_seconds() / 3600 <= hi]
+        v = [x * 100 for x in v if x is not None]
+        return sum(v) / len(v) if v else None
+    items = []
+    for p in pos:
+        if not p["bor"]:
+            continue
+        a, b = avg(p["id"], hours - 1.2, hours + 1.2), avg(p["id"], 0, 1.1)
+        if a is None or b is None:
+            continue
+        d = b - a
+        items.append({"name": name(p), "then": round(a, 2), "now": round(b, 2), "change": round(d, 2), "usd_day": round(-p["debt"] * d / 100 / 365, 2),
+                      "return_now": None if p["promised"] is None else round(p["promised"], 1), "drastic": abs(d) >= 1.0 or (abs(d) >= 0.5 and a > 0 and abs(d) / a >= 0.25)})
+    big_ = sorted((x for x in items if x["drastic"]), key=lambda x: x["usd_day"])
+    L = ["Borrow rates, last %d hours (%s UTC)" % (hours, now.strftime("%a %d %b %H:%M"))]
+    for x in big_:
+        L.append("- %s: %s to %s, %s a day for you%s" % (x["name"], pct(x["then"]), pct(x["now"]), ("+" if x["usd_day"] >= 0 else "−") + "$%.2f" % abs(x["usd_day"]),
+                                                      "" if x["return_now"] is None else ". The position now pays %s a year" % pct(x["return_now"])))
+    return {"changed": bool(big_), "checked": len(items), "message": "\n".join(L) if big_ else "No drastic borrow-rate changes in the last %d hours (%d loans checked)." % (hours, len(items)), "all": items}
+
+
 # ------------------------------------------------------------------ digest
 def digest(m):
     L = ["DeFi digest, %s UTC" % m["now"].strftime("%a %d %b %H:%M"), ""]
-    L.append("TOTAL %s" % usd(m["total"]))
+    L.append("BALANCE %s" % usd(m["total"]))
+    if m["earned1"] is not None:
+        mv = m.get("moved1") or 0.0
+        L.append("Change in 24h: %s, of which %s earned and %s moved in or out by you." % (usd(m["earned1"] + mv, True), usd(m["earned1"], True), usd(mv, True)))
     L.append("Earned: %s in 24h, %s in 7 days, %s in 30 days (bonuses included, %s of the 30-day figure)." % (usd(m["earned1"], True), usd(m["earned7"], True), usd(m["earned30"], True), usd(m["bonus30"])))
-    if m.get("moved1") and abs(m["moved1"]) >= 200:
-        L.append("You %s %s in the last 24h; not counted as a %s." % ("took out" if m["moved1"] < 0 else "added", usd(abs(m["moved1"])), "loss" if m["moved1"] < 0 else "gain"))
     if m["open"] >= 1:
         L.append("Bonuses waiting to be claimed: %s." % usd(m["open"]))
     L += ["", "NEEDS ATTENTION"]
@@ -265,8 +301,19 @@ def digest(m):
     new = [x for x in m["changes"] if (m["now"] - x["at"]).total_seconds() <= 86400]
     if new:
         L += ["", "NEW AND CLOSED POSITIONS, 24H"] + ["- " + x["msg"] for x in new]
+    L += ["", "EVERY POSITION (value | rate a year now | earned 24h, 7 days, 30 days)"]
+    for p in m["pos"]:
+        rate = "no yield" if p["redeem"] or p["promised"] is None else pct(p["promised"])
+        how = " (earns %s, borrows at %s, %.1fx)" % (pct(p["yield"]), pct(p["borrow"]), p["lev"]) if p["bor"] and p["yield"] is not None and p["borrow"] is not None and p["lev"] else ""
+        got = "booked when its period ends" if "period ends" in (p["src"] or "") or "as read on" in (p["src"] or "") else "nothing until redeemed" if p["redeem"] else "%s, %s, %s" % (usd(p["e1"], True), usd(p["e7"], True), usd(p["earned"], True))
+        L.append("- %s: %s | %s%s | %s" % (name(p), usd(p["net"]), rate, how, got))
+    for w in m["wallet"]:
+        if w["usd"] >= 500:
+            L.append("- %s in your wallet: %s | %s" % (w["sym"], usd(w["usd"]), pct(w["yield"]) if w["yield"] else "no yield"))
+    r6 = m["rates6"]
+    L += ["", "BORROW RATES, LAST 6 HOURS"] + (r6["message"].split("\n")[1:] if r6["changed"] else ["- " + r6["message"]])
     L += ["", "APY: PROMISED VS ACTUAL", "Whole portfolio: promised %s, actual %s over 30 days." % (pct(m["promised"]), pct(m["actual30"]))]
-    r = [p for p in m["pos"] if p["promised"] is not None and p["actual"] is not None]
+    r = [p for p in m["pos"] if p["bor"] and p["promised"] is not None and p["actual"] is not None]
     lag = sorted(r, key=lambda p: p["actual"] - p["promised"])
     for p in [p for p in lag if p["actual"] < p["promised"] - 5][:4]:
         L.append("- Behind: %s/%s on %s, promised %s, actual %s" % (p["sup"], p["bor"], p["proto"], pct(p["promised"], 0), pct(p["actual"], 0)))

@@ -2794,7 +2794,7 @@ def measured_borrow(pid, hours):
             r = x["da"] / prev[1] - 1
             # the wallet data refreshes a debt figure in jumps (flat for hours, then a catch-up), so judge a step only by its size:
             # interest is at most a few hundredths of a percent per day, a borrow or a repay is far larger
-            if 0 < dt <= 48 * 3600 and -2e-5 <= r <= 0.0015 + 0.6 * dt / 31557600.0:
+            if 0 < dt <= 48 * 3600 and -2e-5 <= r <= 0.0003 + 0.6 * dt / 31557600.0:
                 lg += math.log(1 + r)
                 secs += dt
         prev = (t, x["da"])
@@ -3338,6 +3338,23 @@ def _ledger_resized(a, b):
     return False
 
 
+def _ledger_earned(a, b, gap_h):
+    """Dollars a position earned between two snapshots, token by token: the price change on what was already there, plus growth
+    small enough to be interest. Any other change in a token count is money moved in or out, however small, not a gain or a loss."""
+    lim = 0.0003 + 0.6 * gap_h / 8766.0        # the wallet data books interest in jumps, so allow a few hours' worth at once
+    e_ = 0.0
+    for side, sg in (("sup", 1), ("bor", -1)):
+        for tk, (q0, u0) in a[side].items():
+            q1, u1 = b[side].get(tk, (0.0, 0.0))
+            if not q0:
+                continue
+            p0, p1 = u0 / q0, (u1 / q1 if q1 else u0 / q0)
+            e_ += sg * q0 * (p1 - p0)
+            if q1 and -2e-5 <= q1 / q0 - 1 <= lim:
+                e_ += sg * (q1 - q0) * p1
+    return e_
+
+
 def build_ledger(days=35):
     """Chain-link every pair of consecutive snapshots. Per position the gain is its change in net value while its token counts did
     not change (so only price/NAV moves and interest, valued at NAV and the stablecoin rule); any change in token counts, a new or a closed
@@ -3368,8 +3385,13 @@ def build_ledger(days=35):
             n0, n1 = (x["net"] if x else 0.0), (y["net"] if y else 0.0)
             if pid.startswith("Rewards|"):
                 continue      # second pass below
-            if x and y and gap_h <= 30 and not _ledger_resized(x, y) and not pid.startswith("Wallet"):
-                earned[pid] = n1 - n0
+            if x and y and gap_h <= 30 and not pid.startswith("Wallet"):
+                earned[pid] = _ledger_earned(x, y, gap_h)
+                mv_ = n1 - n0 - earned[pid]
+                if abs(mv_) > 0.01:
+                    moved[pid] = mv_
+                    if abs(mv_) >= 150:
+                        det.append((pid, mv_))
             else:
                 moved[pid] = n1 - n0
                 if abs(n1 - n0) >= 150:
@@ -3698,6 +3720,7 @@ def write_digest(holds, alerts, snap_ts):
     out = {"generated": NOW.isoformat(timespec="seconds"), "snapshot": snap_ts,
            "headline": "DeFi %s | %s | %d critical" % (_fm(rep_now), "7d earned " + _fm((W_.get(7) or {}).get("earned")), len(crit)),
            "events": [{"key": x["key"], "msg": x["msg"], "at": x["at"].isoformat(timespec="minutes")} for x in ((CTX.get("home") or {}).get("changes") or []) if (NOW - x["at"]).total_seconds() <= 86400],
+           "rates_6h": (CTX.get("home") or {}).get("rates6"),
            "message": CTX.get("digest_text") or "\n".join(lines),
            "critical": [{"key": a["key"], "msg": a["msg"],
                          "since": datetime.fromtimestamp(seen[a["key"]]["first"], timezone.utc).isoformat(timespec="seconds"),
