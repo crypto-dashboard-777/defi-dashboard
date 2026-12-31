@@ -4,10 +4,10 @@
    "key": "pos:aavev3-plasma-susde-usdt0",
    "label": "Aave V3 Plasma sUSDe",
    "url": "https://app.aave.com/dashboard/?marketName=proto_plasma_v3",
-   "ts": "2026-12-31T10:03:09Z",
+   "ts": "2026-12-31T10:33:09Z",
    "source": "cloud browser (watch-only)",
    "values": {
-    "net_apy": -41.72,
+    "net_apy": -41.73,
     "health": 1.02,
     "net_value_usd": 26990.0,
     "available_rewards_usd": 27.61,
@@ -39,64 +39,64 @@
    "key": "pos:morpho-ethereum-mf-one-usdc",
    "label": "Morpho Ethereum mF-ONE",
    "url": "https://app.morpho.org/ethereum/variable/0xef2c308b5abecf5c8750a1aa82b47c558005feb7a03f4f8e1ad682d71ac8d0ba/usdc-mf-one",
-   "ts": "2026-12-31T10:03:25Z",
+   "ts": "2026-12-31T10:33:25Z",
    "source": "cloud browser (watch-only)",
    "values": {
-    "borrow_apy": 6.6,
+    "borrow_apy": 6.59,
     "health": 1.059,
-    "utilization": 88.92,
+    "utilization": 89.33,
     "debt_usd": 63100.0,
     "collateral_usd": 79130.0,
     "net_value_usd": 16030.0,
     "accrued_interest_usd": 4790.0,
     "market_id": "0xef2c308b5abecf5c8750a1aa82b47c558005feb7a03f4f8e1ad682d71ac8d0ba",
-    "native_rate": 6.6,
-    "instant_rate": 6.59,
-    "avg_24h": 7.12,
+    "native_rate": 6.59,
+    "instant_rate": 6.61,
+    "avg_24h": 7.1,
     "avg_7d": 7.31
    },
-   "note": "Morpho market page: Borrow Rate (6h) 6.60%; instant 6.59%, 24h average 7.12%, 7D average 7.31% (market rates before any reward)."
+   "note": "Morpho market page: Borrow Rate (6h) 6.59%; instant 6.61%, 24h average 7.1%, 7D average 7.31% (market rates before any reward)."
   },
   {
    "key": "pos:morpho-ethereum-pt-reusd-20may2027-usdt",
    "label": "Morpho Ethereum PT-reUSD-20MAY2027",
    "url": "https://app.morpho.org/ethereum/variable/0xcafdf03ed1f5eeb2cce2107dd0ba55faa56b86757b8b4737dccc3b0734acf7ec/usdt-pt-reusd-20may2027",
-   "ts": "2026-12-31T10:03:31Z",
+   "ts": "2026-12-31T10:33:31Z",
    "source": "cloud browser (watch-only)",
    "values": {
-    "borrow_apy": 5.0,
+    "borrow_apy": 4.98,
     "health": 1.057,
     "utilization": 86.66,
-    "debt_usd": 42850.0,
+    "debt_usd": 42840.0,
     "collateral_usd": 49430.0,
-    "net_value_usd": 6580.0,
-    "accrued_interest_usd": 66.0,
+    "net_value_usd": 6590.0,
+    "accrued_interest_usd": 66.1,
     "market_id": "0xcafdf03ed1f5eeb2cce2107dd0ba55faa56b86757b8b4737dccc3b0734acf7ec",
-    "native_rate": 5.0,
+    "native_rate": 4.98,
     "instant_rate": 4.14,
     "avg_24h": 4.44,
     "avg_7d": 4.31
    },
-   "note": "Morpho market page: Borrow Rate (6h) 5.00%; instant 4.14%, 24h average 4.44%, 7D average 4.31% (market rates before any reward)."
+   "note": "Morpho market page: Borrow Rate (6h) 4.98%; instant 4.14%, 24h average 4.44%, 7D average 4.31% (market rates before any reward)."
   },
   {
    "key": "pos:aavev3-monad-syrupusdc-gho",
    "label": "Aave V3 Monad syrupUSDC",
    "url": "https://app.aave.com/dashboard/?marketName=proto_monad_v3",
-   "ts": "2026-12-31T10:02:59Z",
+   "ts": "2026-12-31T10:32:59Z",
    "source": "cloud browser (watch-only)",
    "values": {
-    "net_apy": -39.68,
+    "net_apy": -39.83,
     "health": 1.02,
-    "net_value_usd": 40370.0,
-    "available_rewards_usd": 43.65,
+    "net_value_usd": 40350.0,
+    "available_rewards_usd": 48.41,
     "supply_apy": 1.16,
-    "collateral_usd": 399780.0,
+    "collateral_usd": 399760.0,
     "collateral_tokens": 333070.0,
     "supplies": {
      "syrupUSDC": {
       "amount": 333070.0,
-      "usd": 399780.0,
+      "usd": 399760.0,
       "apy": 1.16
      }
     },
@@ -104,32 +104,32 @@
      "GHO": {
       "amount": 359410.0,
       "usd": 359410.0,
-      "apy": 4.46
+      "apy": 4.47
      }
     },
     "debt_usd": 359410.0,
-    "borrow_apy": 4.46,
-    "borrow_apy_before_incentives": 4.46,
-    "borrow_power_used": 99.89
+    "borrow_apy": 4.47,
+    "borrow_apy_before_incentives": 4.47,
+    "borrow_power_used": 99.9
    },
-   "note": "Supply syrupUSDC 1.16% (row APY = Aave incentive/bonus). Borrow rows: GHO $359410 at 4.46%. Read by the cloud job in watch-only mode."
+   "note": "Supply syrupUSDC 1.16% (row APY = Aave incentive/bonus). Borrow rows: GHO $359410 at 4.47%. Read by the cloud job in watch-only mode."
   },
   {
    "key": "yield:PRIME",
    "label": "PRIME",
    "url": "https://www.hastra.io/prime",
-   "ts": "2026-12-31T09:27:22Z",
+   "ts": "2026-12-31T10:33:40Z",
    "source": "cloud browser",
    "values": {
-    "apy": 5.94
+    "apy": 6.04
    },
-   "note": "d by real-world HELOC lending. Powered by Figure\u2019s Prime. | Current APY | 5.94%* | Live Rate | Start Earning Now | Real-time yield calculat"
+   "note": "d by real-world HELOC lending. Powered by Figure\u2019s Prime. | Current APY | 6.04%* | Live Rate | Start Earning Now | Real-time yield calculat"
   },
   {
    "key": "yield:ONyc",
    "label": "ONyc",
    "url": "https://app.onre.finance/earn",
-   "ts": "2026-12-31T09:27:30Z",
+   "ts": "2026-12-31T10:33:49Z",
    "source": "cloud browser",
    "values": {
     "apy": 11.02,
@@ -164,18 +164,18 @@
    "key": "yield:D2.finance",
    "label": "D2.finance",
    "url": "https://d2.finance/strategies",
-   "ts": "2026-12-31T09:27:47Z",
+   "ts": "2026-12-31T10:34:05Z",
    "source": "cloud browser",
    "values": {
     "apy": 10.38
    },
-   "note": " days | $8.66M | 8.66M / 10.00M USDC | \u2014 | Alpha Strategies | Base | FLAGSHIP | USDC | TRADING | 14d 22h left | +9.71% | 10.38% | 13.05% on trading days | $2.38M | 2.38M / 2.69M USDC | \u2014 "
+   "note": " days | $8.66M | 8.66M / 10.00M USDC | \u2014 | Alpha Strategies | Base | FLAGSHIP | USDC | TRADING | 14d 21h left | +9.71% | 10.38% | 13.05% on trading days | $2.38M | 2.38M / 2.69M USDC | \u2014 "
   },
   {
    "key": "pos:aavev3-ethereum-usdc",
    "label": "Aave V3 Ethereum USDC",
    "url": "https://app.aave.com/dashboard/?marketName=proto_horizon_v3",
-   "ts": "2026-12-31T10:02:48Z",
+   "ts": "2026-12-31T10:32:48Z",
    "source": "cloud browser (watch-only)",
    "values": {
     "net_apy": 5.4,
@@ -183,12 +183,12 @@
     "net_value_usd": 80410.0,
     "available_rewards_usd": 0.0,
     "supply_apy": 5.4,
-    "collateral_usd": 80406.41,
-    "collateral_tokens": 80425.05,
+    "collateral_usd": 80406.65,
+    "collateral_tokens": 80425.3,
     "supplies": {
      "USDC": {
-      "amount": 80425.05,
-      "usd": 80406.41,
+      "amount": 80425.3,
+      "usd": 80406.65,
       "apy": 5.4
      }
     }
