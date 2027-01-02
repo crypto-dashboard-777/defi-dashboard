@@ -1,5 +1,5 @@
 {
- "ts": "2027-01-02T20:21:15+00:00",
+ "ts": "2027-01-02T20:51:26+00:00",
  "alerts": [
   {
    "sev": "critical",
@@ -10,6 +10,11 @@
    "sev": "critical",
    "key": "AaveV4|Ethereum|sUSDe|USDT:hf",
    "msg": "Aave V4 Ethereum sUSDe/USDT: health 1.011 (< 1.02)"
+  },
+  {
+   "sev": "critical",
+   "key": "Morpho|Ethereum|PT-reUSD-20MAY2027|USDT:util",
+   "msg": "Morpho Ethereum PT-reUSD-20MAY2027/USDT: utilization 95% - exits may be blocked"
   },
   {
    "sev": "warn",
@@ -34,7 +39,7 @@
   {
    "sev": "warn",
    "key": "Morpho|Ethereum|PT-reUSD-20MAY2027|USDT:bjump",
-   "msg": "Morpho Ethereum PT-reUSD-20MAY2027/USDT: borrow APY 4.20% -> 7.91% in 24h"
+   "msg": "Morpho Ethereum PT-reUSD-20MAY2027/USDT: borrow APY 4.20% -> 11.55% in 24h"
   },
   {
    "sev": "warn",
@@ -49,22 +54,22 @@
   {
    "sev": "warn",
    "key": "Kamino|Solana|PRIME|PYUSD:hf",
-   "msg": "Kamino Solana PRIME/PYUSD: health 1.034 (< 1.04)"
+   "msg": "Kamino Solana PRIME/PYUSD: health 1.035 (< 1.04)"
   },
   {
    "sev": "warn",
    "key": "Kamino|Solana|PST|PYUSD:hf",
-   "msg": "Kamino Solana PST/PYUSD: health 1.027 (< 1.04)"
+   "msg": "Kamino Solana PST/PYUSD: health 1.028 (< 1.04)"
   },
   {
    "sev": "warn",
    "key": "stale:yield:mGLOBAL",
-   "msg": "Grokbot reading 'yield:mGLOBAL' is 122.3h old"
+   "msg": "Grokbot reading 'yield:mGLOBAL' is 122.8h old"
   },
   {
    "sev": "warn",
    "key": "stale:pos:aavev3-ethereum-usdc",
-   "msg": "Grokbot reading 'pos:aavev3-ethereum-usdc' is 30.7h old"
+   "msg": "Grokbot reading 'pos:aavev3-ethereum-usdc' is 31.2h old"
   },
   {
    "sev": "warn",
@@ -74,27 +79,27 @@
   {
    "sev": "warn",
    "key": "pgstale:AaveV3|Ethereum|USDC|-",
-   "msg": "Aave V3 Ethereum USDC/-: page reading is 1843 min old"
+   "msg": "Aave V3 Ethereum USDC/-: page reading is 1873 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Arbitrum|sUSDai|GHO",
-   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 21964 min old"
+   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 21994 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Ethereum|reUSD|USDT",
-   "msg": "Fluid Ethereum reUSD/USDT: page reading is 21964 min old"
+   "msg": "Fluid Ethereum reUSD/USDT: page reading is 21994 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
-   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 21964 min old"
+   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 21994 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Plasma|sUSDai|USDT0",
-   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 21964 min old"
+   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 21994 min old"
   }
  ]
 }
