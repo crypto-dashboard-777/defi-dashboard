@@ -1,5 +1,5 @@
 {
- "ts": "2027-01-02T08:49:32+00:00",
+ "ts": "2027-01-02T09:19:58+00:00",
  "alerts": [
   {
    "sev": "critical",
@@ -10,6 +10,11 @@
    "sev": "critical",
    "key": "AaveV4|Ethereum|sUSDe|USDT:hf",
    "msg": "Aave V4 Ethereum sUSDe/USDT: health 1.011 (< 1.02)"
+  },
+  {
+   "sev": "critical",
+   "key": "coldep6:mF-ONE",
+   "msg": "mF-ONE: deposits across lending markets -5.4% in 6h - money leaving"
   },
   {
    "sev": "warn",
@@ -54,22 +59,22 @@
   {
    "sev": "warn",
    "key": "stale:yield:mF-ONE",
-   "msg": "Grokbot reading 'yield:mF-ONE' is 17.0h old"
+   "msg": "Grokbot reading 'yield:mF-ONE' is 17.5h old"
   },
   {
    "sev": "warn",
    "key": "stale:yield:mGLOBAL",
-   "msg": "Grokbot reading 'yield:mGLOBAL' is 110.7h old"
+   "msg": "Grokbot reading 'yield:mGLOBAL' is 111.2h old"
   },
   {
    "sev": "warn",
    "key": "stale:pos:aavev3-ethereum-usdc",
-   "msg": "Grokbot reading 'pos:aavev3-ethereum-usdc' is 19.2h old"
+   "msg": "Grokbot reading 'pos:aavev3-ethereum-usdc' is 19.7h old"
   },
   {
    "sev": "warn",
    "key": "aumup6:PRIME",
-   "msg": "PRIME: supply x NAV +8.3% in 6h (big inflow)"
+   "msg": "PRIME: supply x NAV +8.4% in 6h (big inflow)"
   },
   {
    "sev": "warn",
@@ -79,27 +84,27 @@
   {
    "sev": "warn",
    "key": "pgstale:AaveV3|Ethereum|USDC|-",
-   "msg": "Aave V3 Ethereum USDC/-: page reading is 1151 min old"
+   "msg": "Aave V3 Ethereum USDC/-: page reading is 1182 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Arbitrum|sUSDai|GHO",
-   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 21272 min old"
+   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 21302 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Ethereum|reUSD|USDT",
-   "msg": "Fluid Ethereum reUSD/USDT: page reading is 21272 min old"
+   "msg": "Fluid Ethereum reUSD/USDT: page reading is 21302 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
-   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 21272 min old"
+   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 21302 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Plasma|sUSDai|USDT0",
-   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 21272 min old"
+   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 21302 min old"
   }
  ]
 }
