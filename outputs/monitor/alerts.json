@@ -1,5 +1,5 @@
 {
- "ts": "2027-01-02T00:15:06+00:00",
+ "ts": "2027-01-02T00:45:33+00:00",
  "alerts": [
   {
    "sev": "critical",
@@ -14,7 +14,12 @@
   {
    "sev": "warn",
    "key": "Fluid|Arbitrum|sUSDai|USDT0:hf",
-   "msg": "Fluid Arbitrum sUSDai/USDT0: health 1.032 (< 1.04)"
+   "msg": "Fluid Arbitrum sUSDai/USDT0: health 1.033 (< 1.04)"
+  },
+  {
+   "sev": "warn",
+   "key": "Fluid|Arbitrum|sUSDai|USDT0:carry",
+   "msg": "Fluid Arbitrum sUSDai/USDT0: costs more than it earns; over the last 24h it borrowed at 7.0% against a 6.7% yield, bonuses included"
   },
   {
    "sev": "warn",
@@ -54,17 +59,17 @@
   {
    "sev": "warn",
    "key": "stale:yield:mF-ONE",
-   "msg": "Grokbot reading 'yield:mF-ONE' is 8.4h old"
+   "msg": "Grokbot reading 'yield:mF-ONE' is 8.9h old"
   },
   {
    "sev": "warn",
    "key": "stale:yield:mGLOBAL",
-   "msg": "Grokbot reading 'yield:mGLOBAL' is 102.2h old"
+   "msg": "Grokbot reading 'yield:mGLOBAL' is 102.7h old"
   },
   {
    "sev": "warn",
    "key": "stale:pos:aavev3-ethereum-usdc",
-   "msg": "Grokbot reading 'pos:aavev3-ethereum-usdc' is 10.6h old"
+   "msg": "Grokbot reading 'pos:aavev3-ethereum-usdc' is 11.1h old"
   },
   {
    "sev": "warn",
@@ -74,27 +79,32 @@
   {
    "sev": "warn",
    "key": "pgstale:AaveV3|Ethereum|USDC|-",
-   "msg": "Aave V3 Ethereum USDC/-: page reading is 637 min old"
+   "msg": "Aave V3 Ethereum USDC/-: page reading is 667 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Arbitrum|sUSDai|GHO",
-   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 20757 min old"
+   "msg": "Fluid Arbitrum sUSDai/GHO: page reading is 20788 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Ethereum|reUSD|USDT",
-   "msg": "Fluid Ethereum reUSD/USDT: page reading is 20757 min old"
+   "msg": "Fluid Ethereum reUSD/USDT: page reading is 20788 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:CurveLlamaLend|Ethereum|sfrxUSD|crvUSD",
-   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 20757 min old"
+   "msg": "Curve LlamaLend Ethereum sfrxUSD/crvUSD: page reading is 20788 min old"
   },
   {
    "sev": "warn",
    "key": "pgstale:Fluid|Plasma|sUSDai|USDT0",
-   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 20757 min old"
+   "msg": "Fluid Plasma sUSDai/USDT0: page reading is 20788 min old"
+  },
+  {
+   "sev": "warn",
+   "key": "debtpeg:crvUSD",
+   "msg": "crvUSD (debt) trades at $0.9974, below 0.9975: valued at market"
   }
  ]
 }
